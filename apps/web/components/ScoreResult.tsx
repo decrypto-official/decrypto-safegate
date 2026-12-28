@@ -1,382 +1,238 @@
 'use client';
 
-import { VERDICT_WORDS, type Score, type Signal, type Axis, type SignalState } from '@safegate/types.js';
-import { AxesRadar, CoverageRing, severity } from './Figures';
-import { CountUp } from './CountUp';
+import { AXES, VERDICT_WORDS, type Capability, type Score, type SignalState, type VerdictLevel } from '@safegate/types.js';
 import { CopyAddress } from './CopyAddress';
-import { vars } from './vars';
+import { Mark } from './Mark';
 
 /**
- * The result view.
+ * The report: the verdict, why, then everything behind it.
  *
- * A bare score must be impossible to see. Every axis renders with its coverage
- * adjacent, every signal renders with its reasoning and its source, and the
- * limitations are on the page rather than behind a link. There is no compact
- * mode and no summary card, because those are what gets screenshotted as
- * "Safegate says safe".
+ * The verdict never appears without its reasons, and the reasons it rests on
+ * are never folded away. What is folded is the working: each power's reading,
+ * the limits and the provenance.
  */
 
-const AXES: Axis[] = ['control', 'transparency', 'exit'];
-
-const AXIS_QUESTION: Record<Axis, string> = {
-  control: 'How much do you have to trust them not to act against you?',
-  transparency: 'How much can you check for yourself?',
-  exit: 'If this goes bad, can you get out?',
+export const SUMMARY: Record<VerdictLevel, string> = {
+  high: 'We found at least one serious warning sign.',
+  caution: 'Nothing here proves a scam, but look at this first.',
+  low: 'The checks we rely on found no serious problem. That does not make it safe.',
+  unknown: 'We could not make every check, so we will not guess.',
 };
 
-/** One line on what a state means, shown on hover and focus. The reasoning below each signal stays visible regardless. */
-const TIP: Record<SignalState, string> = {
-  PRESENT: 'The capability exists and nothing in the registry justifies it.',
-  EXPECTED: 'The capability exists and the registry records why this token must have it.',
-  ABSENT: 'Checked, and it is not there.',
-  UNKNOWN: 'Could not check. Counts against coverage and never as clean.',
+const POWER: Record<Capability, string> = {
+  'mint-authority': 'Create new tokens',
+  'freeze-authority': 'Freeze a holder',
+  'admin-authority': 'Control the contract',
+  'upgradeability': 'Replace the code',
+  'transfer-restriction': 'Stop or seize transfers',
+  'fee-control': 'Charge a fee on trades',
+  'metadata-mutability': 'Change the name or displayed balance',
 };
+
+const ANSWER: Record<SignalState, string> = {
+  PRESENT: 'Yes',
+  EXPECTED: 'Yes, expected',
+  ABSENT: 'No',
+  UNKNOWN: 'Not known',
+};
+
+const STATE_ORDER: Record<SignalState, number> = { PRESENT: 0, UNKNOWN: 1, EXPECTED: 2, ABSENT: 3 };
 
 export function ScoreResult({ score }: { score: Score }) {
-  const signals = AXES.flatMap((axis) => score.axes[axis].signals);
-  const order = { PRESENT: 0, UNKNOWN: 1, EXPECTED: 2, ABSENT: 3 };
-  const sorted = [...signals].sort((a, b) => order[a.state] - order[b.state]);
+  const signals = AXES.flatMap((axis) => score.axes[axis].signals).sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state]);
+  const { verdict } = score;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)' }}>
-      {/* header */}
-      <div className="panel enter">
-        <div className="panel-body" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'baseline' }}>
-          <div>
-            <h1 style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-bold)', letterSpacing: '-0.02em', margin: 0 }}>
-              {score.symbol ?? 'Unknown token'}
-              {score.name && score.name !== score.symbol && (
-                <span style={{ color: 'var(--text-dim)', fontWeight: 'var(--fw-normal)', fontSize: 'var(--fs-lg)' }}>
-                  {' '}
-                  {score.name}
-                </span>
-              )}
-            </h1>
-            <CopyAddress chain={score.chain} address={score.address} />
-          </div>
+    <article className="report">
+      <h1 className="token">
+        {/* One line each. The token's author wrote these, and they sit above our verdict. */}
+        <span>{score.symbol ?? 'Unnamed token'}</span>
+        {score.name && score.name !== score.symbol && <small>{score.name}</small>}
+        <CopyAddress chain={score.chain} address={score.address} />
+      </h1>
 
-          <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
-            {score.registryEntry ? (
-              <>
-                <div className="tag">registry: {score.registryEntry.archetype}</div>
-                <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-faint)', marginTop: 6 }}>
-                  verified {score.registryEntry.verifiedAt} by {score.registryEntry.approvedBy}
-                </div>
-              </>
-            ) : (
-              /* Neutral, not a warning. Most legitimate tokens have no entry. */
-              <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-faint)' }}>
-                No registry entry. Scored on structure alone.
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {score.verdict && (
-        <section className="panel enter">
-          <div className="panel-head">
-            <h2 className="panel-title">Verdict: {VERDICT_WORDS[score.verdict.level]}</h2>
-          </div>
-          <ul className="panel-body reason" style={{ margin: 0, paddingLeft: 32, display: 'grid', gap: 6 }}>
-            {score.verdict.reasons.map((r) => (
-              <li key={r.text}>{r.text}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <div className="result-layout">
-        {/* summary rail: a column beside the table when wide, a row across the
-            full width when stacked */}
-        <div className="summary-rail">
-          <section className="panel enter" style={vars({ '--i': 1 })}>
-            <div className="panel-head">
-              <h2 className="panel-title">Axes</h2>
-              <span className="tag">higher is worse</span>
-            </div>
-            <div className="panel-body">
-              {/* The shape at a glance, the numbers underneath. A three-point
-                  radar cannot be read precisely on its own — you see a
-                  silhouette, not a value — so it never appears without the
-                  labelled bars. */}
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
-                <AxesRadar score={score} />
-              </div>
-              {AXES.map((axis) => {
-                const a = score.axes[axis];
-
-                // Nothing resolved is not a score of zero. Rendering 0 here would
-                // make "we checked nothing" the best-looking result on the page.
-                const assessed = a.assessed;
-
-                return (
-                  <div key={axis} style={{ marginBottom: 14 }}>
-                    <div className="meter" style={{ marginBottom: 4 }}>
-                      <span className="meter-label">{axis}</span>
-                      {/* An unassessed axis gets a hatched track: an empty one reads as a
-                          genuine zero. */}
-                      <div className={assessed ? 'meter-track' : 'meter-track meter-track-unread'}>
-                        {assessed && (
-                          <div
-                            className="meter-fill"
-                            style={{ width: `${a.value}%`, background: severity(a.value) }}
-                          />
-                        )}
-                      </div>
-                      {/* n/a is neutral, never amber: --unknown means one capability we could
-                          not check, and Control's resolved 50 is amber too. */}
-                      <span
-                        className="meter-value"
-                        style={{ color: assessed ? severity(a.value) : 'var(--text-faint)' }}
-                      >
-                        {assessed ? <CountUp value={a.value} /> : 'n/a'}
-                      </span>
-                    </div>
-                    {/* The coverage denominator is never separable from the value. */}
-                    <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-faint)', paddingLeft: 116 }}>
-                      {assessed
-                        ? `${a.coverage.scored}/${a.coverage.applicable} checks resolved`
-                        : 'nothing resolved on this axis'}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="panel enter" style={vars({ '--i': 2 })}>
-            <div className="panel-head">
-              <h2 className="panel-title">Coverage</h2>
-            </div>
-            <div className="panel-body">
-              <CoverageRing scored={score.coverage.scored} applicable={score.coverage.applicable} />
-            </div>
-          </section>
-
-          <section className="panel enter" style={vars({ '--i': 3 })}>
-            <div className="panel-head">
-              <h2 className="panel-title">Incident history</h2>
-            </div>
-            <div className="panel-body">
-              <div className="callout callout-warn">
-                {typeof score.incident === 'string' ? (
-                  <>
-                    <strong style={{ color: 'var(--unknown)' }}>Insufficient data.</strong> Detecting what has
-                    already gone wrong needs transaction history we do not yet read. This is not a clean record,
-                    it is an absent one.
-                  </>
-                ) : (
-                  <>{score.incident.flags.join(', ')}</>
-                )}
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <div className="result-main">
-        {/* What the contract can do that no pattern reads. Placed above the
-            signals list on purpose: a reader who stops at the signals would
-            otherwise take an incomplete reading for a complete one. */}
-        {score.dictionaryGaps.length > 0 && (
-          <section className="panel enter" style={vars({ '--i': 1 })}>
-            <div className="panel-head">
-              <h2 className="panel-title">Not read by any pattern</h2>
-              <span className="tag">{score.dictionaryGaps.length} unaccounted for</span>
-            </div>
-            <div className="panel-body">
-              <div className="callout callout-warn" style={{ marginBottom: 14 }}>
-                <strong style={{ color: 'var(--unknown)' }}>This score is incomplete.</strong>{' '}
-                {score.dictionaryGaps.every((g) => g.surface === 'solana-extension')
-                  ? `This mint is configured with these powers right now, and no pattern in the dictionary
-                     reads them. That means we could not determine who holds them — not that nobody does.`
-                  : `The contract answers to these privileged functions, and no pattern in the dictionary
-                     reads them. That means we could not determine who holds them — not that nobody does.`}{' '}
-                They are excluded from every axis and from the coverage figure.
-              </div>
-
-              {score.dictionaryGaps.map((gap) => (
-                <div key={gap.selector} style={{ marginBottom: 18 }}>
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
-                    <span data-numeric style={{ fontSize: 'var(--fs-h)', fontWeight: 'var(--fw-bold)', color: 'var(--unknown)' }}>
-                      {gap.signature}
-                    </span>
-                    {/* A null capability means we found a power and cannot say what
-                        kind. Rendering the bare value would print nothing at all,
-                        turning the most honest finding on the page into a blank. */}
-                    <span className="tag">{gap.capability ?? 'not classified'}</span>
-                    {gap.selector !== gap.signature && (
-                      <span data-numeric style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-faint)' }}>
-                        {gap.selector}
-                      </span>
-                    )}
-                  </div>
-                  <div className="reason" style={{ marginTop: 6 }}>
-                    {gap.note}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* signals, taking all remaining width */}
-        <section className="panel enter" style={vars({ '--i': 2 })}>
-          <div className="panel-head">
-            <h2 className="panel-title">Signals</h2>
-            <span className="tag">{sorted.length} capabilities checked</span>
-          </div>
-          <div className="table-wrap">
-            <table className="table signals">
-              <caption className="visually-hidden">
-                Every capability checked on this token, with the state we read, the axis it scores on, the
-                pattern that read it, and the reasoning.
-              </caption>
-              <colgroup>
-                <col className="c-state" />
-                <col className="c-cap" />
-                <col className="c-axis" />
-                <col className="c-src" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th scope="col">State</th>
-                  <th scope="col">Capability</th>
-                  <th scope="col">Axis</th>
-                  <th scope="col">Source</th>
-                </tr>
-              </thead>
-              {sorted.map((signal, i) => (
-                <SignalRow key={signal.capability} signal={signal} index={i} />
-              ))}
-            </table>
-          </div>
-        </section>
-        </div>
-      </div>
-
-      {/* disagreements: loud by design */}
-      {score.disagreements.length > 0 && (
-        <section className="panel enter" style={{ borderColor: 'var(--unknown)', ...vars({ '--i': 3 }) }}>
-          <div className="panel-head">
-            <h2 className="panel-title" style={{ color: 'var(--unknown)' }}>
-              Source disagreements
-            </h2>
-          </div>
-          <div className="panel-body" style={{ display: 'grid', gap: 12 }}>
-            {score.disagreements.map((d, i) => (
-              <div key={i} className="callout callout-warn">
-                <div className="mono" style={{ color: 'var(--text)', marginBottom: 6 }}>
-                  {d.capability}
-                </div>
-                <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 6 }}>
-                  <span>
-                    ours ({d.ours.source}): <span className="mono">{JSON.stringify(d.ours.value)}</span>
-                  </span>
-                  <span>
-                    {d.theirs.source}: <span className="mono">{JSON.stringify(d.theirs.value)}</span>
-                  </span>
-                </div>
-                <div className="reason">{d.note}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* third-party values, visually separated so they can never read as ours */}
-      {score.unverified.length > 0 && (
-        <section className="panel enter" style={vars({ '--i': 4 })}>
-          <div className="panel-head">
-            <h2 className="panel-title" style={{ color: 'var(--expected)' }}>
-              Not independently verified
-            </h2>
-            <span className="tag">shown for reference, excluded from the score</span>
-          </div>
-          <div className="panel-body" style={{ display: 'grid', gap: 12 }}>
-            {score.unverified.map((u, i) => (
-              <div key={i} className="callout callout-info">
-                <div style={{ marginBottom: 6 }}>
-                  <strong style={{ color: 'var(--text)' }}>{u.label}:</strong>{' '}
-                  {u.value === null ? (
-                    <span style={{ color: 'var(--unknown)' }}>unknown from our side</span>
-                  ) : (
-                    <span className="mono">{JSON.stringify(u.value)}</span>
-                  )}{' '}
-                  <span className="tag">via {u.source}</span>
-                </div>
-                <div className="reason">{u.caveat}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* limitations: on the page, not behind a link */}
-      <section className="panel enter" style={vars({ '--i': 5 })}>
-        <div className="panel-head">
-          <h2 className="panel-title">What this cannot tell you</h2>
-        </div>
-        <div className="panel-body">
-          <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 6 }}>
-            {score.limitations.map((l, i) => (
-              <li key={i} className="reason">
-                {l}
+      {verdict && (
+        <div className={`verdict verdict-${verdict.level}`}>
+          <h2>{VERDICT_WORDS[verdict.level]}</h2>
+          <p>{SUMMARY[verdict.level]}</p>
+          <ul className="reasons">
+            {verdict.reasons.map((reason) => (
+              <li key={reason.text}>
+                <Mark level={reason.level} />
+                <span>{reason.text}</span>
               </li>
             ))}
           </ul>
         </div>
+      )}
+
+      <section>
+        <h3>What someone could do to it</h3>
+        <p>Seven powers, read from the token&apos;s own code. Open one to see how we know.</p>
+        <div className="rows">
+          {signals.map((signal) => {
+            const hit = signal.observations.find((o) => o.value !== null && o.value !== undefined);
+            return (
+              <details key={signal.capability}>
+                <summary>
+                  <span>{POWER[signal.capability]}</span>
+                  <span>
+                    <span className={`state state-${signal.state}`}>{ANSWER[signal.state]}</span>
+                  </span>
+                </summary>
+                <div className="body">
+                  <p>{signal.reasoning}</p>
+                  <p className="source">
+                    {signal.capability}: {signal.state}, counts towards {signal.axis}
+                    {hit?.patternId ? `, read by ${hit.patternId}` : ''}
+                  </p>
+                </div>
+              </details>
+            );
+          })}
+        </div>
       </section>
 
-      <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-faint)', fontFamily: 'var(--font-mono)' }}>
-        methodology {score.methodologyVersion} &nbsp; snapshot {score.inputSnapshotHash} &nbsp;{' '}
-        {score.computedAt}
-      </div>
-    </div>
-  );
-}
+      {score.dictionaryGaps.length > 0 && (
+        <section>
+          <h3>Functions we could not read</h3>
+          <p>
+            {score.dictionaryGaps.every((g) => g.surface === 'solana-extension')
+              ? 'These are switched on, and we cannot tell who holds them. They are in no score below.'
+              : 'The contract has these, and we cannot tell who may use them. They are in no score below.'}
+          </p>
+          <div className="rows">
+            {score.dictionaryGaps.map((gap) => (
+              <details key={gap.selector}>
+                <summary>
+                  <span className="mono">{gap.signature}</span>
+                  <span>{gap.capability ?? 'not classified'}</span>
+                </summary>
+                <div className="body">
+                  <p>{gap.note}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
-/**
- * One capability, read. Two rows, one signal.
- *
- * The scannable fields are a real table row a screen reader can navigate by
- * header. The reasoning spans the full width underneath, always visible: behind
- * a disclosure control it would leave a bare state waiting to be screenshotted.
- *
- * Each pair is grouped in its own tbody so the two rows are one record.
- */
-function SignalRow({ signal, index }: { signal: Signal; index: number }) {
-  const hit = signal.observations.find((o) => o.value !== null && o.value !== undefined);
+      {score.disagreements.length > 0 && (
+        <section>
+          <h3>Sources disagree</h3>
+          <div className="rows">
+            {score.disagreements.map((d) => (
+              <details key={d.capability + d.theirs.source} open>
+                <summary>
+                  <span>{d.capability}</span>
+                  <span>{d.theirs.source}</span>
+                </summary>
+                <div className="body">
+                  <p>
+                    Ours: {JSON.stringify(d.ours.value)}. Theirs: {JSON.stringify(d.theirs.value)}.
+                  </p>
+                  <p>{d.note}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
-  return (
-    // Records fade in one after another, 30ms apart, capped so a long list
-    // never keeps the reader waiting on the tail.
-    <tbody className="signal enter" style={vars({ '--i': Math.min(index, 10) })}>
-      <tr>
-        <td>
-          <span className={`state state-${signal.state}`} data-tip={TIP[signal.state]} tabIndex={0}>
-            {signal.state}
-          </span>
-        </td>
-        <th scope="row" className="mono signal-cap">
-          {signal.capability}
-        </th>
-        <td style={{ color: 'var(--text-dim)' }}>{signal.axis}</td>
-        <td>
-          {/* Provenance travels with every value. */}
-          {hit?.patternId ? (
-            <span className="tag">{hit.patternId}</span>
-          ) : (
-            <span style={{ color: 'var(--text-faint)' }}>no source</span>
-          )}
-        </td>
-      </tr>
-      <tr>
-        <td className="reason-cell" colSpan={4}>
-          <span className="visually-hidden">Reasoning: </span>
-          <span className="reason">{signal.reasoning}</span>
-        </td>
-      </tr>
-    </tbody>
+      <section>
+        <h3>Scores</h3>
+        <p>
+          How much those powers weigh, from 0 to 100. Higher is worse. {score.coverage.scored} of{' '}
+          {score.coverage.applicable} checks resolved.
+        </p>
+        <dl className="scores">
+          {AXES.map((axis) => {
+            const a = score.axes[axis];
+            return (
+              <div key={axis}>
+                <dt>{axis}</dt>
+                {/* Nothing resolved is not a zero. A zero here would be the best
+                    score on the page, earned by checking nothing. */}
+                <dd>
+                  {a.assessed ? a.value : 'n/a'}
+                  <small>
+                    {a.assessed ? `${a.coverage.scored} of ${a.coverage.applicable} checks` : 'nothing resolved'}
+                  </small>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
+
+      <section>
+        <h3>About this report</h3>
+        <div className="rows">
+          <details>
+            <summary>
+              <span>What it cannot tell you</span>
+              <span>{score.limitations.length} limits</span>
+            </summary>
+            <div className="body">
+              <ul>
+                {score.limitations.map((limitation) => (
+                  <li key={limitation}>{limitation}</li>
+                ))}
+                <li>
+                  {typeof score.incident === 'string'
+                    ? 'Past incidents: insufficient data. We do not read transaction history, so this is an absent record and not a clean one.'
+                    : `Past incidents: ${score.incident.flags.join(', ')}.`}
+                </li>
+              </ul>
+            </div>
+          </details>
+
+          {score.unverified.map((u) => (
+            <details key={u.label}>
+              <summary>
+                <span>{u.label}</span>
+                <span>from {u.source}, unconfirmed</span>
+              </summary>
+              <div className="body">
+                <p>{u.value === null || u.value === undefined ? 'Unknown.' : `${String(u.value)}.`}</p>
+                <p>{u.caveat}</p>
+              </div>
+            </details>
+          ))}
+
+          <details>
+            <summary>
+              <span>Registry entry</span>
+              <span>{score.registryEntry ? score.registryEntry.archetype : 'none'}</span>
+            </summary>
+            <div className="body">
+              <p>
+                {score.registryEntry
+                  ? `Verified ${score.registryEntry.verifiedAt} by ${score.registryEntry.approvedBy}. An entry records which powers are expected and why. It never means a token is safe.`
+                  : 'Nobody has recorded which powers are expected for this token. That is true of most honest tokens.'}
+              </p>
+            </div>
+          </details>
+
+          <details>
+            <summary>
+              <span>Check it yourself</span>
+              <span>method {score.methodologyVersion}</span>
+            </summary>
+            <div className="body">
+              <p>
+                Read {score.computedAt}
+                {score.market && score.market.sources.length > 0 ? `. Trading facts from ${score.market.sources.join(' and ')}` : ''}.
+              </p>
+              <p className="mono source">{score.inputSnapshotHash}</p>
+              <p>
+                <a href={`/api/score?chain=${score.chain}&address=${score.address}`}>Get this report as data</a>. The
+                command <span className="mono">safegate verify</span> recomputes it from that file alone.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </article>
   );
 }

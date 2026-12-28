@@ -1,67 +1,64 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
-const NAV = [
-  { section: 'Analyse', items: [{ href: '/', label: 'Lookup' }] },
-  {
-    section: 'The data',
-    items: [
-      { href: '/registry', label: 'Registry' },
-      { href: '/patterns', label: 'Patterns' },
-    ],
-  },
-  {
-    section: 'How it works',
-    items: [
-      { href: '/guide', label: 'Guide' },
-      { href: '/methodology', label: 'Methodology' },
-      { href: '/limitations', label: 'Limitations' },
-      { href: '/disclosure', label: 'Disclosure' },
-    ],
-  },
+const LINKS = [
+  { href: '/', label: 'Lookup' },
+  { href: '/guide', label: 'Guide' },
+  { href: '/methodology', label: 'Methodology' },
+  { href: '/limitations', label: 'Limitations' },
+  { href: '/registry', label: 'Registry' },
+  { href: '/patterns', label: 'Patterns' },
+  { href: '/disclosure', label: 'Disclosure' },
 ];
 
-/** `variant="bar"` is the same links as one strip, for viewports where the sidebar is hidden. */
-export function Nav({ variant = 'sidebar' }: { variant?: 'sidebar' | 'bar' }) {
+/** The same links twice: in a row when there is room, behind "Menu" when there is not. CSS shows one. */
+export function Nav() {
   const pathname = usePathname();
+  const menu = useRef<HTMLDetailsElement>(null);
 
-  if (variant === 'bar') {
-    const items = NAV.flatMap((group) => group.items);
-    return (
-      <nav className="nav-bar" aria-label="Main">
-        {items.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="nav-item"
-            aria-current={pathname === item.href ? 'page' : undefined}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
-    );
-  }
+  // <details> has no idea it is a menu, so Escape and a tap outside need saying.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !menu.current?.open) return;
+      menu.current.open = false;
+      menu.current.querySelector('summary')?.focus();
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (menu.current?.open && !menu.current.contains(e.target as Node)) menu.current.open = false;
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, []);
+
+  const links = (
+    <nav className="nav" aria-label="Main">
+      {LINKS.map(({ href, label }) => {
+        // Lookup reloads, or it would do nothing while a report is open.
+        const Tag = href === '/' ? 'a' : Link;
+        return (
+          <Tag key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>
+            {label}
+          </Tag>
+        );
+      })}
+    </nav>
+  );
 
   return (
-    <nav className="nav" aria-label="Main">
-      {NAV.map((group) => (
-        <div key={group.section}>
-          <div className="nav-label">{group.section}</div>
-          {group.items.map((item) => (
-            <Link
-              key={item.href}
-              className="nav-item"
-              href={item.href}
-              aria-current={pathname === item.href ? 'page' : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      ))}
-    </nav>
+    <>
+      {links}
+      {/* Keyed on the page, so following a link closes it. */}
+      <details className="menu" key={pathname} ref={menu}>
+        <summary>Menu</summary>
+        {links}
+      </details>
+    </>
   );
 }

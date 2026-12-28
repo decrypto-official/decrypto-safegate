@@ -1,4 +1,5 @@
 import { CAPABILITY_AXIS, CAPABILITY_WEIGHT } from '@safegate/signals/normalise.js';
+import { LIMITS } from '@safegate/scoring/verdict.js';
 import { METHODOLOGY_VERSION } from '@safegate/scoring/model2.js';
 import { PageHeader } from '@/components/PageHeader';
 import type { Capability, Axis } from '@safegate/types.js';
@@ -18,6 +19,19 @@ const AXIS_QUESTION: Record<Axis, string> = {
   exit: 'If this goes bad, can you get out?',
 };
 
+const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+
+const VERDICT_RULES: Array<[string, string, string]> = [
+  ['Test purchase and sale', `the sale fails, or ${LIMITS.highLossPct}% or more is lost`, `${LIMITS.notableLossPct}% or more is lost`],
+  ['Money in the main pool', `under ${usd(LIMITS.deadPoolUsd)}`, `under ${usd(LIMITS.thinPoolUsd)}`],
+  ['Age', `under ${LIMITS.newPoolDays} days, with under ${usd(LIMITS.smallPoolUsd)} in the pool`, `under ${LIMITS.youngPoolDays} days`],
+  ['Hidden supply', 'the pool holds more tokens than the token reports', ''],
+  ['Pool burned or locked', '', `under ${LIMITS.securedPct}%, while the token is young`],
+  ['Ten largest holders', `${LIMITS.highConcentrationPct}% of supply or more`, `${LIMITS.notableConcentrationPct}% or more`],
+  ['Price in a week', '', 'doubled, or halved'],
+  ['Powers over the token', '', 'any that nothing on record justifies'],
+];
+
 const STATES = [
   { state: 'PRESENT', colour: 'var(--present)', meaning: 'The capability exists and nothing on record justifies it.' },
   { state: 'EXPECTED', colour: 'var(--expected)', meaning: 'The capability exists AND a reviewed registry entry justifies it for this exact token.' },
@@ -30,7 +44,7 @@ export default function MethodologyPage() {
   const sorted = [...capabilities].sort((a, b) => CAPABILITY_WEIGHT[b] - CAPABILITY_WEIGHT[a]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)' }}>
+    <div className="stack">
       <PageHeader
         title="Methodology"
         lead="Everything needed to recompute a Safegate score by hand, disagree with it precisely, and be right. The weights below are read from the running scorer, not retyped, so this page cannot drift from the code."
@@ -40,6 +54,34 @@ export default function MethodologyPage() {
           { label: 'axes', value: 3 },
         ]}
       />
+
+      <section className="panel">
+        <h2 className="panel-title">The verdict</h2>
+        <p className="reason">
+          The worst finding wins, and good news never cancels bad news. &ldquo;No major red flags&rdquo; is only
+          possible when every deciding check was made; otherwise the answer is &ldquo;Not enough data&rdquo;.
+        </p>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">High risk</th>
+                <th scope="col">Be careful</th>
+              </tr>
+            </thead>
+            <tbody>
+              {VERDICT_RULES.map(([check, high, caution]) => (
+                <tr key={check}>
+                  <th scope="row">{check}</th>
+                  <td className="reason">{high}</td>
+                  <td className="reason">{caution}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <div className="grid-fluid">
         <section className="panel">

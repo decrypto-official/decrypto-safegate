@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { selectableRow } from './selectableRow';
+import { useDetail } from './useDetail';
 import type { Pattern } from '@safegate/patterns/resolve.js';
 
 /**
@@ -19,26 +20,22 @@ export function PatternBrowser({ patterns }: { patterns: Pattern[] }) {
   const visible = patterns.filter((p) => familyFilter === 'all' || p.chainFamily === familyFilter);
   const selected = patterns.find((p) => p.id === selectedId) ?? visible[0] ?? null;
 
+  const { list, detail, choose, back } = useDetail(setSelectedId);
+
   return (
     <div className="master-detail">
-      <section className="panel">
+      <section className="panel" ref={list} tabIndex={-1}>
         <div className="panel-head">
           <h2 className="panel-title">Patterns</h2>
-          <div style={{ display: 'flex', gap: 4 }}>
+          <div className="filter">
             {(['all', 'evm', 'solana'] as const).map((f) => (
               <button
                 key={f}
                 type="button"
-                className="tag"
                 aria-pressed={familyFilter === f}
                 onClick={() => setFamilyFilter(f)}
-                style={{
-                  cursor: 'pointer',
-                  background: familyFilter === f ? 'var(--surface-raised)' : 'transparent',
-                  color: familyFilter === f ? 'var(--text)' : 'var(--text-faint)',
-                }}
               >
-                {f}
+                {f === 'evm' ? 'EVM' : f}
               </button>
             ))}
           </div>
@@ -53,23 +50,19 @@ export function PatternBrowser({ patterns }: { patterns: Pattern[] }) {
           <table className="table" role="grid" style={{ minWidth: 0 }}>
             <colgroup>
               <col />
-<col className="c-capability" />
-              <col style={{ width: 30 }} />
+              <col style={{ width: '9.5rem' }} />
             </colgroup>
             <thead>
               <tr>
                 <th>Pattern</th>
                 <th>Capability</th>
-                <th style={{ textAlign: 'right' }} title="has a documented false negative">
-                  !
-                </th>
               </tr>
             </thead>
             <tbody>
               {visible.map((pattern) => (
                 <tr
                   key={pattern.id}
-                  {...selectableRow(pattern.id === selected?.id, () => setSelectedId(pattern.id))}
+                  {...selectableRow(pattern.id === selected?.id, () => choose(pattern.id))}
                 >
                   <td className="mono" style={{ color: 'var(--text)', overflowWrap: 'anywhere' }}>
                     {pattern.id}
@@ -80,13 +73,6 @@ export function PatternBrowser({ patterns }: { patterns: Pattern[] }) {
                   <td style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-meta)' }}>
                     {pattern.capability}
                   </td>
-                  <td style={{ textAlign: 'right', color: 'var(--text-faint)' }}>
-                    {pattern.knownFalseNegative ? (
-                      <abbr title="documents a known false negative">!</abbr>
-                    ) : (
-                      ''
-                    )}
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -94,7 +80,14 @@ export function PatternBrowser({ patterns }: { patterns: Pattern[] }) {
         </div>
       </section>
 
-      {selected && <PatternDetail key={selected.id} pattern={selected} />}
+      {selected && (
+        <div ref={detail} tabIndex={-1}>
+          <button type="button" className="link-button back" onClick={back}>
+            Back to list
+          </button>
+          <PatternDetail key={selected.id} pattern={selected} />
+        </div>
+      )}
     </div>
   );
 }
@@ -103,8 +96,7 @@ function PatternDetail({ pattern }: { pattern: Pattern }) {
   const m = pattern.method;
 
   return (
-    // Keyed on the record, so choosing another one enters afresh.
-    <div className="enter" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)', minWidth: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)', minWidth: 0 }}>
       <section className="panel">
         <div className="panel-body">
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'baseline' }}>
@@ -112,7 +104,7 @@ function PatternDetail({ pattern }: { pattern: Pattern }) {
               {pattern.id}
             </div>
             <span className="tag">{pattern.chainFamily}</span>
-            <span className="tag" style={{ color: 'var(--expected)' }}>
+            <span className="tag" style={{ color: 'var(--text)' }}>
               {pattern.capability}
             </span>
             <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-meta)', color: 'var(--text-faint)' }}>
@@ -203,7 +195,7 @@ function PatternDetail({ pattern }: { pattern: Pattern }) {
               {pattern.rationale}
             </p>
             {pattern.references && pattern.references.length > 0 && (
-              <div style={{ marginTop: 10, display: 'grid', gap: 4 }}>
+              <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4 }}>
                 {pattern.references.map((r) => (
                   <a key={r} href={r} target="_blank" rel="noreferrer noopener" style={{ fontSize: 'var(--fs-meta)' }}>
                     {r.replace(/^https?:\/\//, '').slice(0, 70)}
@@ -222,16 +214,14 @@ function PatternDetail({ pattern }: { pattern: Pattern }) {
             <span className="tag">these are the regression fixtures</span>
           </div>
           <div className="table-wrap">
-            <table className="table" style={{ minWidth: 640 }}>
+            <table className="table">
               <colgroup>
-                <col style={{ width: 92 }} />
-                <col style={{ width: 100 }} />
+                <col style={{ width: '7rem' }} />
                 <col />
               </colgroup>
               <thead>
                 <tr>
                   <th>Symbol</th>
-                  <th>Chain</th>
                   <th>Observed</th>
                 </tr>
               </thead>
@@ -240,11 +230,11 @@ function PatternDetail({ pattern }: { pattern: Pattern }) {
                   <tr key={`${ex.chain}-${ex.address}`}>
                     <td className="mono" style={{ color: 'var(--text)' }}>
                       {ex.symbol}
+                      <div className="under">{ex.chain}</div>
                     </td>
-                    <td style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-faint)' }}>{ex.chain}</td>
                     <td className="reason">
-                      {ex.observed ?? '.'}
-                      <div className="addr" style={{ fontSize: 'var(--fs-label)', marginTop: 3 }}>
+                      {ex.observed}
+                      <div className="mono" style={{ fontSize: 'var(--fs-label)', marginTop: 3 }}>
                         {ex.address}
                       </div>
                     </td>
@@ -265,8 +255,6 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <dt
         style={{
           fontSize: 'var(--fs-label)',
-          letterSpacing: '0.06em',
-          textTransform: 'uppercase',
           color: 'var(--text-faint)',
           marginBottom: 3,
         }}

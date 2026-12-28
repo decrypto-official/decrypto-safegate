@@ -1,231 +1,159 @@
 'use client';
 
-import { useState } from 'react';
-import type { Score } from '@safegate/types.js';
-import { ScoreResult } from '@/components/ScoreResult';
-import { vars } from '@/components/vars';
+import { useRef, useState } from 'react';
+import type { Chain, Score } from '@safegate/types.js';
+import { addressProblem } from '@safegate/address.js';
+import { VERDICT_WORDS } from '@safegate/types.js';
+import { ScoreResult, SUMMARY } from '@/components/ScoreResult';
 
-type Chain = 'ethereum' | 'solana';
-
-const EXAMPLES: Array<{ chain: Chain; address: string; label: string; why: string }> = [
-  {
-    chain: 'solana',
-    address: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
-    label: 'USDC',
-    why: 'mint and freeze both live, and expected',
-  },
-  {
-    chain: 'ethereum',
-    address: '0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',
-    label: 'UNI',
-    why: 'owner() reverts, minter() does not',
-  },
-  {
-    chain: 'ethereum',
-    address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
-    label: 'USDC',
-    why: 'a proxy the standard slot misses',
-  },
-  {
-    chain: 'solana',
-    address: 'J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn',
-    label: 'JitoSOL',
-    why: 'must mint to function at all',
-  },
+const EXAMPLES = [
+  { label: 'PEPE', address: '0x6982508145454Ce325dDbE47a25d4ec3d2311933' },
+  { label: 'USDC', address: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' },
+  { label: 'Aave', address: '0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9' },
+  { label: 'LIBRA', address: 'Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU' },
 ];
 
+/** The two address formats cannot be confused, so nobody has to pick a chain. */
+const chainOf = (address: string): Chain => (address.startsWith('0x') ? 'ethereum' : 'solana');
+
+type View =
+  | { kind: 'idle' }
+  | { kind: 'loading'; address: string }
+  | { kind: 'error'; title: string; message: string; retry: string | null }
+  | { kind: 'done'; score: Score };
+
 export default function LookupPage() {
-  const [chain, setChain] = useState<Chain>('solana');
   const [address, setAddress] = useState('');
-  const [score, setScore] = useState<Score | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [view, setView] = useState<View>({ kind: 'idle' });
+  const latest = useRef(0);
+  const field = useRef<HTMLInputElement>(null);
 
-  const idle = !score && !loading && !error;
-
-  async function lookup(nextChain: Chain, nextAddress: string) {
-    if (!nextAddress.trim()) return;
-    setLoading(true);
-    setError(null);
-    setScore(null);
+  async function lookup(raw: string) {
+    const wanted = raw.trim();
+    if (!wanted) return;
+    if (addressProblem(chainOf(wanted), wanted)) {
+      // Replaces the last report: an error above another token's verdict could
+      // be read as being about this one.
+      latest.current += 1;
+      setView({
+        kind: 'error',
+        title: 'That is not a token address',
+        message: 'Ethereum addresses are 0x and 40 characters. Solana ones are 32 to 44 letters and numbers.',
+        retry: null,
+      });
+      return;
+    }
+    setView({ kind: 'loading', address: wanted });
+    // A slow answer to an earlier lookup must not replace a later one.
+    const mine = ++latest.current;
+    const show = (next: View) => mine === latest.current && setView(next);
 
     try {
-      const response = await fetch(
-        `/api/score?chain=${nextChain}&address=${encodeURIComponent(nextAddress.trim())}`
-      );
-      const body = await response.json();
-      if (!response.ok) {
-        setError(body.error ?? 'lookup failed');
-      } else {
-        setScore(body as Score);
+      const response = await fetch(`/api/score?chain=${chainOf(wanted)}&address=${encodeURIComponent(wanted)}`);
+      // A timeout is answered by the host, not by us, and is not JSON.
+      const body = await response.json().catch(() => null);
+      if (response.ok && body) show({ kind: 'done', score: body as Score });
+      else {
+        show({
+          kind: 'error',
+          title: 'No report for this address',
+          message: body?.error ?? 'The lookup took too long and was stopped.',
+          retry: response.status === 404 ? null : wanted,
+        });
       }
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setLoading(false);
+    } catch {
+      show({ kind: 'error', title: 'We could not reach the server', message: 'Check your connection.', retry: wanted });
     }
   }
 
-  function run(ex: (typeof EXAMPLES)[number]) {
-    setChain(ex.chain);
-    setAddress(ex.address);
-    void lookup(ex.chain, ex.address);
-  }
+  const loading = view.kind === 'loading';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)' }}>
-      {/* A 2px accent sweep under the topbar while the chain is being read.
-          It stops the moment a result or an error lands. */}
-      {loading && <div className="readline" role="progressbar" aria-label="reading chain" />}
+    <>
+      {view.kind === 'idle' && (
+        <div className="intro">
+          <h1>Check a token before you buy</h1>
+          <p>
+            Paste its address. We test whether you can sell it, how much money backs it, and what its owners can do to
+            you.
+          </p>
+        </div>
+      )}
 
-      <section className="panel">
-        <div className="panel-body">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void lookup(chain, address);
-            }}
-          >
-            <div className="field">
-              <select
-                className="select"
-                value={chain}
-                onChange={(e) => setChain(e.target.value as Chain)}
-                aria-label="Chain"
-              >
-                <option value="solana">solana</option>
-                <option value="ethereum">ethereum</option>
-              </select>
-              <input
-                className="input"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder={chain === 'ethereum' ? '0x... contract address' : 'mint address'}
-                aria-label="Token address"
-                spellCheck={false}
-              />
-              <button className="btn" type="submit" disabled={loading || !address.trim()}>
-                {loading ? 'reading chain...' : 'Analyse'}
+      <form
+        className="lookup"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!loading) void lookup(address);
+        }}
+      >
+        <input
+          ref={field}
+          className="input"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          placeholder="Token address"
+          aria-label="Token address, Ethereum or Solana"
+          autoCapitalize="off"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+        />
+        <button className="btn" type="submit" aria-disabled={loading}>
+          Check
+        </button>
+      </form>
+      {view.kind === 'idle' && (
+        <p className="examples">
+          Or try
+          {EXAMPLES.map((ex) => (
+            <button
+              key={ex.address}
+              type="button"
+              className="link-button"
+              onClick={() => {
+                setAddress(ex.address);
+                // This button is about to go, and focus would go with it.
+                field.current?.focus({ preventScroll: true });
+                void lookup(ex.address);
+              }}
+            >
+              {ex.label}
+            </button>
+          ))}
+        </p>
+      )}
+
+      {/* One line to announce. The report itself is read by moving into it. */}
+      <p className="visually-hidden" aria-live="polite">
+        {loading && 'Reading the chain.'}
+        {view.kind === 'done' && view.score.verdict && `${VERDICT_WORDS[view.score.verdict.level]}. ${SUMMARY[view.score.verdict.level]}`}
+      </p>
+
+      <div>
+        {loading && (
+          <div className="report">
+            <p className="token">
+              <small>Reading the chain. This takes a few seconds.</small>
+            </p>
+            <div className="skeleton" style={{ height: '17rem', marginTop: '0.75rem' }} />
+          </div>
+        )}
+
+        {view.kind === 'error' && (
+          <div className="notice" role="alert">
+            <h2>{view.title}</h2>
+            <p>{view.message}</p>
+            {view.retry !== null && (
+              <button type="button" className="link-button" onClick={() => view.retry && void lookup(view.retry)}>
+                Try again
               </button>
-            </div>
-          </form>
-
-          {/* Once a reader is working, the examples shrink to a row of chips so
-              the next lookup is one click away without a panel in the way. */}
-          {!idle && (
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12, alignItems: 'center' }}>
-              <span style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-faint)' }}>try:</span>
-              {EXAMPLES.map((ex) => (
-                <button key={`${ex.chain}-${ex.address}`} type="button" className="tag" onClick={() => run(ex)} title={ex.why}>
-                  {ex.label} <span style={{ opacity: 0.6 }}>{ex.chain}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {error && (
-        <div className="callout callout-warn" role="alert">
-          {error}
-        </div>
-      )}
-
-      {loading && (
-        <div className="result-layout">
-          <div className="panel">
-            <div className="panel-body" style={{ display: 'grid', gap: 12 }}>
-              <div className="skeleton" style={{ height: 14, width: '70%' }} />
-              <div className="skeleton" style={{ height: 14, width: '55%' }} />
-              <div className="skeleton" style={{ height: 14, width: '62%' }} />
-            </div>
+            )}
           </div>
-          <div className="panel">
-            <div className="panel-body" style={{ display: 'grid', gap: 12 }}>
-              {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className="skeleton" style={{ height: 14 }} />
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+        )}
 
-      {/* Live region so a screen reader learns the result arrived. Keyed on the
-          snapshot so a new result remounts and its figures draw in again. */}
-      <div aria-live="polite" aria-atomic="true">
-        {score && <ScoreResult key={`${score.inputSnapshotHash}-${score.computedAt}`} score={score} />}
+        {view.kind === 'done' && <ScoreResult key={view.score.computedAt} score={view.score} />}
       </div>
-
-      {idle && (
-        <div className="home-grid">
-          <section className="panel enter">
-            <div className="panel-body">
-              <h1 style={{ fontSize: 'var(--fs-xl)', margin: '0 0 8px', letterSpacing: '-0.02em' }}>
-                What can this token actually do to you?
-              </h1>
-              <p className="reason" style={{ margin: '0 0 16px' }}>
-                Safegate reads a token&apos;s structure straight from the chain and reports which powers exist,
-                who holds them, and whether anything justifies them. It always tells you how much it was able to
-                check. It never tells you a token is safe, because structure cannot answer that.
-              </p>
-
-              <dl className="rules">
-                <div>
-                  <dt>Absence is never safety.</dt>
-                  <dd>
-                    If a check could not resolve, it reads{' '}
-                    <span className="state state-UNKNOWN" style={{ display: 'inline-flex' }}>
-                      UNKNOWN
-                    </span>{' '}
-                    and the coverage figure drops. It never quietly counts as clean.
-                  </dd>
-                </div>
-                <div>
-                  <dt>An expected power is still a power.</dt>
-                  <dd>
-                    Circle can freeze your USDC. The registry explains why that capability exists. It does not
-                    pretend it is absent.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Reproducible by anyone.</dt>
-                  <dd>
-                    The method and weights are published, and the scorer is a pure function. You can recompute
-                    any score without asking us.
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </section>
-
-          {/* Four real tokens, each chosen because it breaks a naive reading.
-              Cards rather than chips here: the reason each one is worth a
-              click is the point, and it needs a line of its own. */}
-          <section className="panel enter" style={vars({ '--i': 1 })}>
-            <div className="panel-head">
-              <h2 className="panel-title">Try one</h2>
-              <span className="tag">reads mainnet, no key</span>
-            </div>
-            <div className="panel-body examples">
-              {EXAMPLES.map((ex) => (
-                <button
-                  key={`${ex.chain}-${ex.address}`}
-                  type="button"
-                  className="example-card"
-                  data-action="score"
-                  onClick={() => run(ex)}
-                >
-                  <span className="mono" style={{ fontSize: 'var(--fs-h)', fontWeight: 'var(--fw-bold)' }}>
-                    {ex.label}
-                  </span>
-                  <span className="tag">{ex.chain}</span>
-                  <span className="why">{ex.why}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
-    </div>
+    </>
   );
 }

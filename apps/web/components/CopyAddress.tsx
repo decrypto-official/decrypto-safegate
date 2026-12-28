@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 function truncate(address: string): string {
-  return address.length > 14 ? `${address.slice(0, 6)}...${address.slice(-4)}` : address;
+  return address.length > 14 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
 }
 
 /**
@@ -31,13 +31,12 @@ export function CopyAddress({ chain, address }: { chain: string; address: string
   return (
     <button
       type="button"
-      className="addr addr-copy"
+      className="addr-copy"
       onClick={copy}
-      title={`${address} (click to copy)`}
-      aria-label={`Copy address ${address}`}
-      data-copied={copied}
+      title={address}
+      aria-label={copied ? 'Address copied' : `Copy address ${address}`}
     >
-      {chain} {truncate(address)}
+      {chain === 'ethereum' ? 'Ethereum' : 'Solana'} {truncate(address)} <span>{copied ? 'Copied' : 'Copy'}</span>
     </button>
   );
 }

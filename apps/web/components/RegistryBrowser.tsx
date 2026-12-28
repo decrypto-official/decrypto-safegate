@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { selectableRow } from './selectableRow';
+import { useDetail } from './useDetail';
 import type { RegistryEntry } from '@safegate/registry/lookup.js';
 
 /**
@@ -19,22 +20,20 @@ export function RegistryBrowser({ entries }: { entries: RegistryEntry[] }) {
   const visible = entries.filter((e) => chainFilter === 'all' || e.chain === chainFilter);
   const selected = entries.find((e) => e.id === selectedId) ?? visible[0] ?? null;
 
+  const { list, detail, choose, back } = useDetail(setSelectedId);
+
   return (
     <div className="master-detail">
-      <section className="panel">
+      <section className="panel" ref={list} tabIndex={-1}>
         <div className="panel-head">
           <h2 className="panel-title">Entries</h2>
-          <div style={{ display: 'flex', gap: 4 }}>
+          <div className="filter">
             {(['all', 'ethereum', 'solana'] as const).map((c) => (
               <button
                 key={c}
-                className="tag"
+                type="button"
+                aria-pressed={chainFilter === c}
                 onClick={() => setChainFilter(c)}
-                style={{
-                  cursor: 'pointer',
-                  background: chainFilter === c ? 'var(--surface-raised)' : 'transparent',
-                  color: chainFilter === c ? 'var(--text)' : 'var(--text-faint)',
-                }}
               >
                 {c}
               </button>
@@ -50,16 +49,16 @@ export function RegistryBrowser({ entries }: { entries: RegistryEntry[] }) {
               reason for keeping a table. */}
           <table className="table" role="grid" style={{ minWidth: 0 }}>
             <colgroup>
-              <col style={{ width: 86 }} />
+              <col style={{ width: '7rem' }} />
               <col />
-              <col style={{ width: 46 }} />
+              <col style={{ width: '5.5rem' }} />
             </colgroup>
             <thead>
               <tr>
                 <th>Token</th>
                 <th>Archetype</th>
                 <th style={{ textAlign: 'right' }} title="expected capabilities declared">
-                  Exp.
+                  Expected
                 </th>
               </tr>
             </thead>
@@ -67,11 +66,11 @@ export function RegistryBrowser({ entries }: { entries: RegistryEntry[] }) {
               {visible.map((entry) => (
                 <tr
                   key={entry.id}
-                  {...selectableRow(entry.id === selected?.id, () => setSelectedId(entry.id))}
+                  {...selectableRow(entry.id === selected?.id, () => choose(entry.id))}
                 >
                   <td className="mono" style={{ color: 'var(--text)' }}>
                     {entry.symbol}
-                    <div style={{ fontSize: 'var(--fs-label)', color: 'var(--text-faint)' }}>{entry.chain}</div>
+                    <div className="under">{entry.chain}</div>
                   </td>
                   {/* No overflowWrap: it breaks mid-word, and archetypes like
                       `crypto-collateralised-stablecoin` should break at their
@@ -89,7 +88,14 @@ export function RegistryBrowser({ entries }: { entries: RegistryEntry[] }) {
         </div>
       </section>
 
-      {selected && <EntryDetail key={selected.id} entry={selected} />}
+      {selected && (
+        <div ref={detail} tabIndex={-1}>
+          <button type="button" className="link-button back" onClick={back}>
+            Back to list
+          </button>
+          <EntryDetail key={selected.id} entry={selected} />
+        </div>
+      )}
     </div>
   );
 }
@@ -98,8 +104,7 @@ function EntryDetail({ entry }: { entry: RegistryEntry }) {
   const overdue = entry.reviewDue ? new Date(entry.reviewDue) < new Date() : false;
 
   return (
-    // Keyed on the record, so choosing another one enters afresh.
-    <div className="enter" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)', minWidth: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)', minWidth: 0 }}>
       <section className="panel">
         <div className="panel-body">
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'baseline' }}>
@@ -108,11 +113,11 @@ function EntryDetail({ entry }: { entry: RegistryEntry }) {
                 {entry.symbol}{' '}
                 <span style={{ color: 'var(--text-dim)', fontWeight: 'var(--fw-normal)', fontSize: 'var(--fs-body)' }}>{entry.name}</span>
               </div>
-              <div className="addr">
+              <div className="mono source" style={{ overflowWrap: 'anywhere' }}>
                 {entry.chain} {entry.address}
               </div>
             </div>
-            <div style={{ marginLeft: 'auto', textAlign: 'right', fontSize: 'var(--fs-meta)', color: 'var(--text-faint)' }}>
+            <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-faint)' }}>
               <div className="tag">{entry.archetype}</div>
               <div style={{ marginTop: 4 }}>
                 verified {entry.verifiedAt} by {entry.approvedBy}
@@ -125,14 +130,14 @@ function EntryDetail({ entry }: { entry: RegistryEntry }) {
             </div>
           </div>
 
-          <div style={{ marginTop: 12, display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: 'var(--fs-body)' }}>
+          <div style={{ marginTop: 12, display: 'flex', alignItems: 'baseline', gap: '0.25rem 1.25rem', flexWrap: 'wrap', fontSize: 'var(--fs-body)' }}>
             <span style={{ color: 'var(--text-dim)' }}>
               Issuer: <span style={{ color: 'var(--text)' }}>{entry.issuer.name}</span>
             </span>
             {entry.issuer.jurisdiction && (
               <span style={{ color: 'var(--text-dim)' }}>{entry.issuer.jurisdiction}</span>
             )}
-            <span className="tag" style={entry.issuer.regulated ? { color: 'var(--expected)' } : undefined}>
+            <span className="tag" >
               {entry.issuer.regulated ? 'regulated issuer' : 'not a regulated issuer'}
             </span>
             {entry.issuer.website && (
@@ -167,7 +172,7 @@ function EntryDetail({ entry }: { entry: RegistryEntry }) {
             <div style={{ display: 'grid', gap: 12 }}>
               {entry.expectedCapabilities.map((cap) => (
                 <div key={cap.capability} className="callout callout-info">
-                  <div className="mono" style={{ color: 'var(--expected)', marginBottom: 4 }}>
+                  <div className="mono" style={{ color: 'var(--text)', marginBottom: 4 }}>
                     {cap.capability}
                   </div>
                   <div className="reason" style={{ marginBottom: cap.constrainedBy ? 6 : 0 }}>

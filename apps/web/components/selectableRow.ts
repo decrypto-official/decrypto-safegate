@@ -22,7 +22,7 @@ export function selectableRow(isSelected: boolean, onSelect: () => void) {
     style: {
       cursor: 'pointer',
       background: isSelected ? 'var(--surface-raised)' : undefined,
-      boxShadow: isSelected ? 'inset 2px 0 0 var(--accent)' : undefined,
+      boxShadow: isSelected ? 'inset 2px 0 0 var(--text)' : undefined,
     },
   } as const;
 }

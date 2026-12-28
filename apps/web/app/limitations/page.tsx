@@ -73,7 +73,7 @@ const SECTIONS = [
 
 export default function LimitationsPage() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)' }}>
+    <div className="stack">
       <PageHeader
         title="Limitations"
         lead="What Safegate cannot tell you. This is why no verdict it gives says safe."

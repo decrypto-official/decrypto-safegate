@@ -1,6 +1,6 @@
 # Methodology
 
-**Version 0.4.0.** Every score names the version it was computed under. The purpose of this document is to let a stranger recompute any Safegate score by hand, disagree with it precisely, and be right.
+**Version 0.4.1.** Every score names the version it was computed under. The purpose of this document is to let a stranger recompute any Safegate score by hand, disagree with it precisely, and be right.
 
 ## 1. What is measured
 
@@ -137,6 +137,7 @@ Weights, the capability-to-axis mapping, the formula, and what counts as applica
 
 ## 12. Versions
 
+- **0.4.1** (2026-12-28). Verdict sentences reworded and reordered. No level, rule or threshold changes; the version moves because a verdict is verified word for word.
 - **0.4.0** (2026-12-28). A verdict with reasons, built on trading facts (§13). No axis, weight or coverage figure changes. Measured on 38 coins with known outcomes in [benchmark/](benchmark/README.md).
 - **0.3.0** (2026-09-14). The transparency axis becomes readable on Ethereum. Two EVM patterns read derived balances as `metadata-mutability`, and that capability is recorded `ABSENT` on a contract whose bytecode is fixed and dispatches no metadata-mutating selector. 48 of 52 measured Ethereum tokens moved from 6 of 7 coverage to 7 of 7 and from an n/a transparency axis to an assessed one (46 since the longer setter list in 0.7.0); no control or exit value moves on any token, and Solana is untouched. Score movement is tabulated in [UPDATE.md](UPDATE.md).
 - **0.2.0** (2026-09-06). Every capability is applicable on every chain; unread ones are `UNKNOWN`. Extension-only capabilities on legacy Solana mints are verified `ABSENT`. Empty return data no longer counts as a function existing. Fixed-argument probes. The snapshot hash is canonical on both chains. Score movement is tabulated in [UPDATE.md](UPDATE.md).
