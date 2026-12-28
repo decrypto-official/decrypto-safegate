@@ -9,10 +9,10 @@ METHODOLOGY.md defines the score. UPDATE.md is the changelog. Pushing to `main` 
 ```bash
 npm ci && (cd apps/web && npm ci)       # both installs; the tests cover the dashboard
 npm run safegate -- score ethereum 0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984
-cd apps/web && npm run dev              # http://localhost:3100
+(cd apps/web && npm run dev)            # http://localhost:3100
 
 npm run typecheck && npm run validate && npm run disclosure:check && npm test
-cd apps/web && npm run build            # also checks patterns/ and registry/ were bundled
+(cd apps/web && npm run build)          # also checks patterns/ and registry/ were bundled
 npm run test:live                       # reads mainnet; run it when a pattern or rule changes
 ```
 

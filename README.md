@@ -60,7 +60,7 @@ npm run safegate -- score ethereum 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 --
 npm run safegate -- verify usdc.json   # recomputes the hash and the axes from the file alone
 npm test              # offline; run `npm ci` in apps/web once first
 npm run test:live     # also reads mainnet
-cd apps/web && npm ci && npm run dev   # the dashboard, on port 3100
+(cd apps/web && npm ci && npm run dev)   # the dashboard, on port 3100
 ```
 
 No API keys. Both chains are read through free public RPC endpoints. An address that holds no token (a wallet, an empty address, a Solana holder account) is refused rather than scored.

@@ -20,7 +20,7 @@ Housekeeping after three idle months. No weight, mapping, formula, pattern or re
 
 ### Fixed
 
-- **Ethereum had no working fallback.** `rpc.flashbots.net`, the second endpoint, now refuses `eth_call`, so one bad minute at the first endpoint turned most checks into UNKNOWN. It is replaced by three endpoints that answer all three read types, Solana gets a second one, and the live suite checks each endpoint by itself.
+- **Ethereum had no working fallback.** `rpc.flashbots.net`, the second endpoint, now refuses `eth_call`, so one bad minute at the first endpoint turned most checks into UNKNOWN. It is replaced by three endpoints that answer all three read types, Solana gets a second one, and the live suite checks each endpoint by itself. An endpoint that fails is tried last for the rest of that lookup, so a hung one no longer costs a timeout on every read.
 - **`npm test` rewrote `DISCLOSURE.md`.** Importing a command file ran the command, which hid a stale copy from the check meant to catch one and started a live census in the background. Commands now run only when invoked directly.
 - **The packaged `safegate` command pointed at a file the build never wrote.** `npm run build` now writes `dist/cli/safegate.js`, where `package.json` says it is.
 - **The CLI scored malformed addresses as far as the network allowed.** It now applies the same address check as the API.

@@ -57,12 +57,12 @@ export function isRevertError(code?: number, message?: string): boolean {
 }
 
 export class RpcClient {
-  private readonly endpoints: string[];
+  private endpoints: string[];
   private readonly timeoutMs: number;
 
   constructor(config: RpcConfig) {
     if (config.endpoints.length === 0) throw new Error('RpcClient needs at least one endpoint');
-    this.endpoints = config.endpoints;
+    this.endpoints = [...config.endpoints];
     this.timeoutMs = config.timeoutMs ?? 15_000;
   }
 
@@ -74,7 +74,9 @@ export class RpcClient {
   async call<T = unknown>(method: string, params: unknown[]): Promise<T> {
     const failures: string[] = [];
 
-    for (const endpoint of this.endpoints) {
+    // A copy: a failure reorders the list, and one score makes about twenty
+    // reads. Waiting out a hung endpoint on each would outlast the request.
+    for (const endpoint of [...this.endpoints]) {
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), this.timeoutMs);
@@ -93,6 +95,7 @@ export class RpcClient {
 
         if (!response.ok) {
           failures.push(`${endpoint}: HTTP ${response.status}`);
+          this.demote(endpoint);
           continue;
         }
 
@@ -117,10 +120,16 @@ export class RpcClient {
       } catch (err) {
         if (err instanceof RpcError) throw err;
         failures.push(`${endpoint}: ${(err as Error).message}`);
+        this.demote(endpoint);
       }
     }
 
     throw new RpcError(`all endpoints failed: ${failures.join('; ')}`, 'rpc');
+  }
+
+  /** Try this endpoint last from now on. */
+  private demote(endpoint: string): void {
+    this.endpoints = [...this.endpoints.filter((e) => e !== endpoint), endpoint];
   }
 }
 

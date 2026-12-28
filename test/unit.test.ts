@@ -90,6 +90,19 @@ describe('JSON-RPC error classification', () => {
     expect((globalThis.fetch as unknown as { mock: { calls: unknown[] } }).mock.calls).toHaveLength(2);
   });
 
+  it('stops trying a dead endpoint first once it has failed', async () => {
+    const tried: string[] = [];
+    globalThis.fetch = (async (url: string) => {
+      tried.push(url);
+      if (url === 'http://dead') throw new Error('timeout');
+      return jsonResponse({ jsonrpc: '2.0', id: 1, result: '0x1' });
+    }) as typeof fetch;
+    const client = new RpcClient({ endpoints: ['http://dead', 'http://alive'] });
+    await client.call('eth_blockNumber', []);
+    await client.call('eth_blockNumber', []);
+    expect(tried).toEqual(['http://dead', 'http://alive', 'http://alive']);
+  });
+
   it('records a throttled probe as UNKNOWN, not as absent', async () => {
     globalThis.fetch = vi.fn(async () =>
       jsonResponse({ jsonrpc: '2.0', id: 1, error: { code: -32005, message: 'rate limit exceeded' } })
