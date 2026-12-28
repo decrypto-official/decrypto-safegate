@@ -43,6 +43,10 @@ All three parts are done. Nothing is half-finished.
 - Uniswap v4 and other exchanges are not read, so tokens trading only there get "Not enough data". WETH does too, because the test trade needs a WETH pair.
 - Registry entries expire: the first on 2027-03-02, most on 2027-07-22.
 
-## Seen once, not explained
-In the minutes after the 0.9.0 deploy, 2 of about 30 live page loads logged React hydration error 418 and one script failed to load.
-The next 65 loads were clean, 12 local loads were clean, and slowing the HTML down did not reproduce it. React recovers from 418 by itself.
+## Known, harmless, cause not found
+On the live site about 1 in 10 first loads in a fresh browser logs React hydration error 418. React redraws the page within
+milliseconds and it works. Not reproduced locally (32 clean loads). Whether the old design had it too could not be checked:
+old deployments need a Vercel login.
+
+Do not load the live site in fast loops. Vercel's bot protection starts answering 403 with a challenge, which looks like missing
+scripts and a broken page. That is what the failed checks after the 0.9.0 deploy were.
