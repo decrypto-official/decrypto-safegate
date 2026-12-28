@@ -9,7 +9,7 @@ export default async function PatternsPage() {
   const warned = patterns.filter((p) => p.knownFalseNegative).length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)' }}>
+    <div className="stack wide">
       <PageHeader
         title="Pattern dictionary"
         lead="Where to look for one capability on one contract shape: which storage slot, which selector, which account field. Patterns are pure data and make no judgement. They scale with contract shapes rather than with tokens, so one file can make thousands of tokens readable."

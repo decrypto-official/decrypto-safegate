@@ -31,13 +31,12 @@ export function CopyAddress({ chain, address }: { chain: string; address: string
   return (
     <button
       type="button"
-      className="addr addr-copy"
+      className="addr-copy"
       onClick={copy}
       title={`${address} (click to copy)`}
       aria-label={`Copy address ${address}`}
-      data-copied={copied}
     >
-      {chain} {truncate(address)}
+      {copied ? 'Copied' : `${chain} ${truncate(address)}`}
     </button>
   );
 }

@@ -142,7 +142,7 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   }
   if (gapScan !== 'ran') missing('We could not scan all of the contract code.');
   if (unread === 0 && dictionaryGaps.length === 0 && gapScan === 'ran' && !signals.some((s) => s.state === 'PRESENT' && POWER[s.capability])) {
-    add('ok', 'Nobody holds an unexplained power over it.');
+    add('ok', 'Nobody can mint, freeze, block or tax it without a recorded reason.');
   }
 
   const has = (level: VerdictReason['level']): boolean => reasons.some((r) => r.level === level);

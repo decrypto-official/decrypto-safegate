@@ -24,17 +24,13 @@ export function RegistryBrowser({ entries }: { entries: RegistryEntry[] }) {
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Entries</h2>
-          <div style={{ display: 'flex', gap: 4 }}>
+          <div className="filter">
             {(['all', 'ethereum', 'solana'] as const).map((c) => (
               <button
                 key={c}
-                className="tag"
+                type="button"
+                aria-pressed={chainFilter === c}
                 onClick={() => setChainFilter(c)}
-                style={{
-                  cursor: 'pointer',
-                  background: chainFilter === c ? 'var(--surface-raised)' : 'transparent',
-                  color: chainFilter === c ? 'var(--text)' : 'var(--text-faint)',
-                }}
               >
                 {c}
               </button>
@@ -98,8 +94,7 @@ function EntryDetail({ entry }: { entry: RegistryEntry }) {
   const overdue = entry.reviewDue ? new Date(entry.reviewDue) < new Date() : false;
 
   return (
-    // Keyed on the record, so choosing another one enters afresh.
-    <div className="enter" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)', minWidth: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)', minWidth: 0 }}>
       <section className="panel">
         <div className="panel-body">
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'baseline' }}>
@@ -108,11 +103,11 @@ function EntryDetail({ entry }: { entry: RegistryEntry }) {
                 {entry.symbol}{' '}
                 <span style={{ color: 'var(--text-dim)', fontWeight: 'var(--fw-normal)', fontSize: 'var(--fs-body)' }}>{entry.name}</span>
               </div>
-              <div className="addr">
+              <div className="mono source" style={{ overflowWrap: 'anywhere' }}>
                 {entry.chain} {entry.address}
               </div>
             </div>
-            <div style={{ marginLeft: 'auto', textAlign: 'right', fontSize: 'var(--fs-meta)', color: 'var(--text-faint)' }}>
+            <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-faint)' }}>
               <div className="tag">{entry.archetype}</div>
               <div style={{ marginTop: 4 }}>
                 verified {entry.verifiedAt} by {entry.approvedBy}

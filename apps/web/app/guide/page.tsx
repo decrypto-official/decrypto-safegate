@@ -17,7 +17,7 @@ import { PageHeader } from '@/components/PageHeader';
  */
 
 export const metadata = {
-  title: 'Guide — Safegate',
+  title: 'Guide | Safegate',
   description: 'How to read a Safegate report, and what every word on it means.',
 };
 
@@ -36,10 +36,10 @@ export default async function GuidePage() {
   const patternCount = (await loadPatterns()).length;
 
   return (
-    <div className="guide" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)' }}>
+    <div className="stack">
       <PageHeader
         title="How to read this"
-        lead="Safegate looks at a token's code on the blockchain and tells you what powers exist over it — who can create more, freeze yours, or change the rules. It never tells you a token is safe. This page explains everything on the screen, in plain words."
+        lead="Safegate tests whether a token can be sold, looks at the money behind it, and reads what its owners can do to you. It never tells you a token is safe. This page explains every word on the report."
       />
 
       <section className="panel">
@@ -47,22 +47,15 @@ export default async function GuidePage() {
           <h2>Start here</h2>
           <ol className="steps">
             <li>
-              <strong>Open Lookup</strong> and pick the chain — Ethereum or Solana.
+              <strong>Copy the token&apos;s address</strong> from the project&apos;s own site or a block explorer. If
+              you are not sure it is the real one, stop: a fake token with a real token&apos;s name is the oldest
+              trick there is, and this tool reads the address you give it.
             </li>
             <li>
-              <strong>Paste the token&apos;s address.</strong> That long string starting <code>0x</code> is the
-              token&apos;s permanent home on the blockchain. Copy it from the project&apos;s own site or from a
-              block explorer. If you are not sure it is the real one, stop: a fake token with a real
-              token&apos;s name is the oldest trick there is, and this tool reads the address you give it.
-            </li>
-            <li>
-              <strong>Press Analyse.</strong> The report arrives in a few seconds.
+              <strong>Paste it on the Lookup page and press Check.</strong> Ethereum and Solana addresses look
+              different, so we can tell which one it is. The report takes a few seconds.
             </li>
           </ol>
-          <p>
-            There are example tokens under the box if you want to see a finished report before you have an
-            address of your own.
-          </p>
 
           <h2>The two ideas the whole thing rests on</h2>
           <div className="callout callout-warn">
@@ -80,55 +73,29 @@ export default async function GuidePage() {
 
           <h2>Reading a report, top to bottom</h2>
 
-          <h3>1. The name and the registry tag</h3>
-          <p>
-            The token&apos;s symbol, its name, and the address we actually read. If we hold a{' '}
-            <strong>registry entry</strong> for it, a tag says which kind of token we have recorded it as and
-            who approved that, with the date. No tag simply means we have no entry — that is neutral
-            information, not a warning. Most honest tokens have no entry.
-          </p>
-
-          <h3>2. The three axes</h3>
-          <p>
-            Every token is scored on three questions, from 0 to 100. <strong>Higher is worse.</strong> They
-            never get added together into one number, because a single number is the thing people screenshot
-            and misquote.
-          </p>
+          <h3>1. The verdict</h3>
+          <p>One of four answers, always with every reason we have for it. None of them means safe.</p>
           <dl className="kv-list">
-            <Term word="Control">How much do you have to trust them not to act against you?</Term>
-            <Term word="Transparency">How much can you check for yourself?</Term>
-            <Term word="Exit">If this goes bad, can you get out?</Term>
+            <Term word="High risk">
+              We found at least one serious warning sign. A test sale failed, for example, or the token is new with
+              little money behind it.
+            </Term>
+            <Term word="Be careful">Nothing proves a scam, but something deserves a look before you buy.</Term>
+            <Term word="No major red flags">Every check that decides was made, and none of them found a problem.</Term>
+            <Term word="Not enough data">
+              We could not make a check that matters. We say so instead of guessing.
+            </Term>
           </dl>
           <p className="note">
-            <strong>Watch the difference between 0 and n/a.</strong> A <strong>0</strong> means we checked and
-            found nothing — good news. <strong>n/a</strong> means we could not check that axis at all, and its
-            bar is drawn with diagonal stripes so you can tell at a glance. They look similar and they mean
-            opposite things. A striped bar is not a clean bill of health.
+            The worst finding always wins. In our{' '}
+            <a href="https://github.com/decrypto-official/decrypto-safegate/tree/main/benchmark">test on 38 real coins</a>
+            , none of the 13 that were rug pulls came out as &ldquo;No major red flags&rdquo;.
           </p>
 
-          <h3>3. Coverage</h3>
+          <h3>2. What someone could do to it</h3>
           <p>
-            The ring says how much of the token we managed to check — for example <strong>5 of 7</strong>{' '}
-            checks resolved. Every token is checked against the same seven powers; a power no pattern can read
-            yet on that chain shows as UNKNOWN and counts against the ring. It is not a safety score. A token can be 100% checked and deeply risky, or 50%
-            checked and fine. It tells you how much weight the rest of the page can carry.
-          </p>
-
-          <h3>4. Not read by any pattern</h3>
-          <p>
-            This panel only appears when the contract can do something we do not know how to read. We can see
-            that the function is there, but not who is allowed to use it. That is reported as{' '}
-            <em>unaccounted for</em>, never as absent, and it is deliberately placed above the findings so
-            nobody stops reading before they reach it. When the owner has been renounced and nothing else
-            holds admin power, each entry says so: an owner-only function on such a token can no longer be
-            called, though we cannot read the code to be sure it is owner-only.
-          </p>
-
-          <h3>5. Signals</h3>
-          <p>
-            One row per capability, with the reason we reached that conclusion written underneath in full. The
-            <strong> Source</strong> column names the pattern that read it, so you can look up our method and
-            check the work yourself.
+            Seven powers a token&apos;s owners might hold. Open a row to read how we reached the answer, and which
+            pattern read it, so you can check our work.
           </p>
           <div className="table-wrap">
             <table className="table states">
@@ -164,11 +131,30 @@ export default async function GuidePage() {
             </table>
           </div>
 
-          <h3>6. What this cannot tell you</h3>
+          <h3>3. Functions we could not read</h3>
           <p>
-            The limits of this particular report, on the page rather than buried in a footer. Read them before
-            you rely on anything above.
+            This part only appears when the contract can do something we do not know how to read. We can see that the
+            function is there, but not who may use it. We report it as unaccounted for, never as absent.
           </p>
+
+          <h3>4. Scores</h3>
+          <p>
+            The same powers as three numbers from 0 to 100. <strong>Higher is worse.</strong> They are never added
+            together.
+          </p>
+          <dl className="kv-list">
+            <Term word="Control">How much do you have to trust them not to act against you?</Term>
+            <Term word="Transparency">How much can you check for yourself?</Term>
+            <Term word="Exit">If this goes bad, can you get out?</Term>
+          </dl>
+          <p className="note">
+            <strong>Watch the difference between 0 and n/a.</strong> A <strong>0</strong> means we checked and found
+            nothing. <strong>n/a</strong> means we could not check at all. Next to each score is its coverage: how
+            many of its checks we could make.
+          </p>
+
+          <h3>5. About this report</h3>
+          <p>What the report cannot tell you, where outside figures came from, and how to recompute it yourself.</p>
 
           <h2>Three real examples</h2>
 
@@ -254,9 +240,9 @@ export default async function GuidePage() {
 
           <h2>What this cannot do</h2>
           <p>
-            This is a reading of structure, not a prediction. It cannot see intent, private agreements, who
-            really controls a key, or hidden schedules. It cannot tell you whether a token will lose value or
-            whether its team is honest. It reads what the code permits, and stops there.
+            This is a reading of today, not a prediction. It cannot see intent, private agreements, who really
+            controls a key, or hidden schedules. It cannot tell you whether a token will lose value or whether its
+            team is honest.
           </p>
           <p className="note">
             Everything here can be recomputed by anyone from public inputs. If you disagree with a result, the

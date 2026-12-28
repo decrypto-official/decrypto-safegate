@@ -17,13 +17,13 @@ export default async function DisclosurePage() {
   const clean = disclosed.length === 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)' }}>
+    <div className="stack">
       <PageHeader
         title="Disclosure"
         lead="Any commercial relationship between the maintainer and an entity rated by Safegate. Generated from the registry rather than written by hand, so it cannot quietly fall out of date."
         stats={[
           { label: 'entries checked', value: entries.length },
-          { label: 'commercial ties', value: disclosed.length, note: 'declared, not audited' },
+          { label: 'commercial ties', value: disclosed.length },
         ]}
       />
 

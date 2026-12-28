@@ -21,46 +21,13 @@
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <div className="panel">
-      <div className="panel-body">
-        <h1 style={{ fontSize: 'var(--fs-xl)', margin: '0 0 10px', letterSpacing: '-0.02em', color: 'var(--unknown)' }}>
-          This page could not be loaded
-        </h1>
-
-        <p className="reason" style={{ margin: '0 0 14px' }}>
-          Something failed on the server while preparing this page. Nothing below is missing
-          because it does not exist; it is missing because we could not read it. Do not read
-          this page as an empty result.
-        </p>
-
-        <p className="reason" style={{ margin: '0 0 14px' }}>
-          If you were looking at a token, its score was not computed. If you were looking at the
-          registry or the pattern dictionary, this is not evidence that either is empty.
-        </p>
-
-        {error.digest && (
-          <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-faint)', marginBottom: 14 }}>
-            server reference <span data-numeric>{error.digest}</span>
-            {' — the full error is in the server log under this id'}
-          </div>
-        )}
-
-        <button
-          onClick={reset}
-          style={{
-            font: 'inherit',
-            fontSize: 'var(--fs-body)',
-            color: 'var(--text)',
-            background: 'var(--surface-raised)',
-            border: '1px solid var(--border-strong)',
-            borderRadius: 4,
-            padding: '7px 14px',
-            cursor: 'pointer',
-          }}
-        >
-          Try again
-        </button>
-      </div>
+    <div className="notice">
+      <h2>This page could not be loaded</h2>
+      <p>Something failed on our side. Do not read this as an empty result: nothing was checked.</p>
+      {error.digest && <p className="mono source">Reference {error.digest}</p>}
+      <button type="button" className="link-button" onClick={reset}>
+        Try again
+      </button>
     </div>
   );
 }

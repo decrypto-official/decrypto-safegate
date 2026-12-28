@@ -24,19 +24,13 @@ export function PatternBrowser({ patterns }: { patterns: Pattern[] }) {
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Patterns</h2>
-          <div style={{ display: 'flex', gap: 4 }}>
+          <div className="filter">
             {(['all', 'evm', 'solana'] as const).map((f) => (
               <button
                 key={f}
                 type="button"
-                className="tag"
                 aria-pressed={familyFilter === f}
                 onClick={() => setFamilyFilter(f)}
-                style={{
-                  cursor: 'pointer',
-                  background: familyFilter === f ? 'var(--surface-raised)' : 'transparent',
-                  color: familyFilter === f ? 'var(--text)' : 'var(--text-faint)',
-                }}
               >
                 {f}
               </button>
@@ -53,16 +47,12 @@ export function PatternBrowser({ patterns }: { patterns: Pattern[] }) {
           <table className="table" role="grid" style={{ minWidth: 0 }}>
             <colgroup>
               <col />
-<col className="c-capability" />
-              <col style={{ width: 30 }} />
+              <col style={{ width: '9.5rem' }} />
             </colgroup>
             <thead>
               <tr>
                 <th>Pattern</th>
                 <th>Capability</th>
-                <th style={{ textAlign: 'right' }} title="has a documented false negative">
-                  !
-                </th>
               </tr>
             </thead>
             <tbody>
@@ -80,13 +70,6 @@ export function PatternBrowser({ patterns }: { patterns: Pattern[] }) {
                   <td style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-meta)' }}>
                     {pattern.capability}
                   </td>
-                  <td style={{ textAlign: 'right', color: 'var(--text-faint)' }}>
-                    {pattern.knownFalseNegative ? (
-                      <abbr title="documents a known false negative">!</abbr>
-                    ) : (
-                      ''
-                    )}
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -103,8 +86,7 @@ function PatternDetail({ pattern }: { pattern: Pattern }) {
   const m = pattern.method;
 
   return (
-    // Keyed on the record, so choosing another one enters afresh.
-    <div className="enter" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)', minWidth: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)', minWidth: 0 }}>
       <section className="panel">
         <div className="panel-body">
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'baseline' }}>
