@@ -175,8 +175,8 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
       value: market.topHoldersPct === null ? null : `${market.topHoldersPct}% held by the ten largest`,
       source: 'rugcheck',
       caveat:
-        'The public Solana RPC refuses the call this needs, so the figure is RugCheck\u2019s and we have not ' +
-        'confirmed it. It feeds the verdict and never the three axes.',
+        'The public Solana RPC refuses the call this needs, so the figure is RugCheck\u2019s and has not been ' +
+        'independently confirmed by Safegate. It feeds the verdict and never the three axes.',
     });
   }
 

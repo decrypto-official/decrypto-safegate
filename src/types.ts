@@ -203,7 +203,7 @@ export interface MarketFacts {
   sellWorks: boolean | null;
   /** Share of the money lost by buying and selling straight back, pool fees included. */
   roundTripLossPct: number | null;
-  /** What the token said when the sale failed. */
+  /** What the token said when the sale failed. Written by its author, so never repeated in the verdict. */
   sellFailure: string | null;
   /** Share of supply held by the ten largest holders, trading pools left out. */
   topHoldersPct: number | null;

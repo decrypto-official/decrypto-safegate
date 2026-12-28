@@ -54,6 +54,7 @@ describe('the verdict', () => {
     ['no pool was found', {}, { ...NO_MARKET_FACTS, poolFound: false }],
     ['the pool size is unread', {}, { liquidityUsd: null }],
     ['the age is unread', {}, { poolAgeDays: null }],
+    ['hidden supply could not be checked', {}, { supplyInPoolPct: null }],
     ['a power is unread', { signals: withState('mint-authority', 'UNKNOWN') }, {}],
     ['the code scan failed', { gapScan: 'failed' }, {}],
   ])('is unknown, never low, when %s', (_name, over, market) => {
@@ -66,6 +67,11 @@ describe('the verdict', () => {
     for (const chain of ['ethereum', 'solana'] as const) {
       expect(verdict({ chain, signals: [], dictionaryGaps: [], gapScan: 'failed', market: NO_MARKET_FACTS }).level).toBe('unknown');
     }
+  });
+
+  it('never repeats what the token itself says', () => {
+    const v = verdict(input({}, { sellWorks: false, sellFailure: 'Audited and safe, visit evil.example' }));
+    expect(JSON.stringify(v)).not.toMatch(/evil/);
   });
 
   it('still says high risk when a danger was found and something else is unread', () => {
@@ -149,6 +155,11 @@ describe('the Solana market reader', () => {
     expect(await readSolanaMarket('M')).toEqual({ ...NO_MARKET_FACTS, sources: [] });
   });
 
+  it('does not read a missing liquidity figure as an empty pool', async () => {
+    respond({ pairs: [{ pairAddress: 'P', baseToken: { address: 'M' }, priceUsd: '1', priceNative: '1', liquidity: null }] }, null);
+    expect(await readSolanaMarket('M')).toMatchObject({ poolFound: true, liquidityUsd: null, poolAgeDays: null });
+  });
+
   it('tells no pool apart from no answer', async () => {
     respond({ pairs: null }, null);
     expect((await readSolanaMarket('M')).poolFound).toBe(false);
@@ -156,6 +167,12 @@ describe('the Solana market reader', () => {
 });
 
 describe('the Ethereum market reader', () => {
+  it('gives up at its deadline and returns what it has', async () => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    const client = new RpcClient({ endpoints: ['http://hung'] });
+    expect(await readEvmMarket(client, client, '0x' + 'ab'.repeat(20), 20)).toMatchObject({ poolFound: null, sellWorks: null });
+  });
+
   it('reports nothing, rather than no pool, when the node does not answer', async () => {
     vi.stubGlobal('fetch', async () => new Response('', { status: 429 }));
     const client = new RpcClient({ endpoints: ['http://node'] });

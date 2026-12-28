@@ -25,8 +25,8 @@ Set before the new logic was scored. Lower is better.
 
 ## How the coins were chosen
 
-- **Rug pulls.** Every Ethereum entry in the [dataset](https://github.com/Dianxiang111/Rug-Pull-Dataset) of [Sun et al. 2024](https://arxiv.org/abs/2403.16082) that links a public alert from a named security firm: 16. Three are left out because no pool with money in it was found (MIDGETS, PIPIPump) or because it had not emptied around the alert (COPE). CHEDDA is left out too: its pool also did not empty, and the alert is about a flaw in its contract. Compounder (CP3R) was added from press reports. Each is scored at the last sampled block before its pool emptied.
-- **Faded and lasted.** 42 well-known tokens were listed first, then sorted by rule. Faded: the price is now 5% or less of what it was at the scored block, or under $10,000 is left in its pool. Lasted: the price is at least half, and more than 2.9 years have passed. Everything in between is left out. Each is scored 30 days after its pool first held $100,000.
+- **Rug pulls.** Every Ethereum entry in the [dataset](https://github.com/Dianxiang111/Rug-Pull-Dataset) of [Sun et al. 2024](https://arxiv.org/abs/2403.16082) that links a public alert from a named security firm: 16. Four are left out because no pool with money in it was found (MIDGETS, PIPIPump) or because it had not emptied around the alert (COPE and CHEDDA). Compounder (CP3R) was added from press reports. Each is scored at the last sampled block before its pool emptied.
+- **Faded and lasted.** 42 well-known tokens were listed first, then sorted by rule. Faded: the price is now 5% or less of what it was at the scored block, or under $10,000 is left in its pool. Lasted: the price is at least half, and at least 2.8 years have passed. Everything in between is left out, and so are four whose pool with WETH never held $100,000 (PSYOP, YAM, SOS, PSP). Each is scored 30 days after its pool first held $100,000.
 - **Held out.** Within each group, coins are sorted by the SHA-256 of their address and every third one is held out.
 - **No registry.** Its entries were written knowing which tokens survived.
 

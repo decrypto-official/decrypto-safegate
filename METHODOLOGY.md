@@ -167,7 +167,7 @@ One level, and every reason for it. `src/scoring/verdict.ts` is the whole rule s
 | Price over 7 days (Ethereum) | | doubled, or halved |
 | Powers on the control and exit axes | | any that is `PRESENT`, or a `dictionaryGaps` entry |
 
-**What makes a verdict `unknown`.** On either chain: no pool found, pool size or age unread, any control or exit capability unread, or a code scan that did not finish. On Ethereum also a sale that could not be tested. Two unread checks are listed as unknown but do not decide the level: holder concentration, which is never read on Ethereum, and pool shares on Uniswap v3.
+**What makes a verdict `unknown`.** On either chain: no pool found, pool size or age unread, any control or exit capability unread, or a code scan that did not finish. On Ethereum also a sale or a hidden supply that could not be tested. Two unread checks are listed as unknown but do not decide the level: holder concentration, which is never read on Ethereum, and pool shares on Uniswap v3.
 
 **The pool figure counts only the other side**, doubled. A token's own side is priced by the token, so a dead coin can show millions of dollars of itself.
 

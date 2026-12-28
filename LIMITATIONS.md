@@ -46,6 +46,7 @@ The verdict rests on state at one moment, and the people behind a token can chan
 
 - **A patient or well-funded scam.** On the [benchmark](benchmark/README.md) 11 of 13 rug pulls were called high risk just before they happened. The two called only "Be careful" had the most money in them.
 - **Pools we do not look at.** On Ethereum only Uniswap v2 and v3, paired with WETH, USDC, USDT or DAI. A token that trades elsewhere reads "Not enough data".
+- **The test sale happens in the same block as the purchase.** A token that makes buyers wait before selling fails it, and is called high risk although it may be sellable later.
 - **Lockers.** A locked pool counts as secured without reading when the lock ends.
 - **On Solana, other people's data.** DexScreener and RugCheck supply the trading facts, and nothing cross-checks them. No sale is simulated there.
 

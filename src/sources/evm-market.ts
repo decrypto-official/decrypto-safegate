@@ -139,7 +139,8 @@ function revertText(data: string): string | null {
   if (!hex.startsWith('08c379a0')) return null;
   const length = parseInt(hex.slice(8 + 64, 8 + 128), 16) * 2;
   const text = Buffer.from(hex.slice(8 + 128, 8 + 128 + length), 'hex').toString('utf8').replace(/[^\x20-\x7e]/g, '');
-  return text || null;
+  // The token's author wrote this. It is kept short here and out of the verdict.
+  return text.slice(0, 80) || null;
 }
 
 const PROBE_ADDRESS = '0x5afe6a7e00000000000000000000000000000b0b';
@@ -172,23 +173,46 @@ async function simulateTrade(client: RpcClient, token: string, pool: Pool): Prom
 const round = (n: number): number => Math.round(n * 10) / 10;
 const orNull = async <T>(work: Promise<T>): Promise<T | null> => work.catch(() => null);
 
-/** `archive` may be the same client. It answers for past blocks: age and the price a week ago. */
-export async function readEvmMarket(client: RpcClient, archive: RpcClient, token: string): Promise<MarketFacts> {
+/**
+ * `archive` may be the same client. It answers for past blocks: age and the
+ * price a week ago. After `deadlineMs` this returns what has been read so far,
+ * so that slow archive nodes cost the verdict and not the whole report.
+ */
+export async function readEvmMarket(
+  client: RpcClient,
+  archive: RpcClient,
+  token: string,
+  deadlineMs = 25_000
+): Promise<MarketFacts> {
   const block = client.blockTag === 'latest' ? null : parseInt(client.blockTag, 16);
   const facts: MarketFacts = { ...NO_MARKET_FACTS, block, sources: ['onchain'] };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<void>((resolve) => (timer = setTimeout(resolve, deadlineMs)));
+  await Promise.race([fill(facts, client, archive, token), deadline]);
+  clearTimeout(timer);
+  // A copy, because a read that finishes late still writes to the original.
+  return { ...facts };
+}
+
+async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, token: string): Promise<void> {
 
   const eth = await orNull(ethPrice(client));
-  if (eth === null) return facts;
+  if (eth === null) return;
   const pools = await orNull(findPools(client, token, eth));
-  if (pools === null) return facts;
+  if (pools === null) return;
   const pool = pools[0];
-  if (!pool) return { ...facts, poolFound: false };
+  if (!pool) {
+    facts.poolFound = false;
+    return;
+  }
 
   facts.poolFound = true;
   facts.pool = pool.address;
   facts.liquidityUsd = Math.round(pool.usd);
 
-  const wethPool = pools.find((p) => p.quote.address === WETH);
+  // Through a pool with real money in it. In a dust pool even 0.01 ETH moves the
+  // price, and the loss would be blamed on the token.
+  const wethPool = pools.find((p) => p.quote.address === WETH && (p === pool || p.usd >= 10_000));
 
   await Promise.all([
     orNull((async () => {
@@ -205,7 +229,7 @@ export async function readEvmMarket(client: RpcClient, archive: RpcClient, token
       facts.liquiditySecuredPct = round((100 * Number(secured.reduce((a, b) => a + b, 0n))) / Number(wordAt(supply, 0)));
     })()),
     orNull((async () => {
-      const latest = block ?? parseInt(await client.call<string>('eth_blockNumber', []), 16);
+      const latest = facts.block ?? parseInt(await client.call<string>('eth_blockNumber', []), 16);
       // The oldest pool with real money in it, not the deepest: an established
       // token that moved its liquidity last week is not a new token.
       const funded = [pool, ...pools.slice(1, 4).filter((p) => p.usd >= 1000)];
@@ -224,6 +248,4 @@ export async function readEvmMarket(client: RpcClient, archive: RpcClient, token
       if (wethPool) Object.assign(facts, await simulateTrade(client, token, wethPool));
     })()),
   ]);
-
-  return facts;
 }

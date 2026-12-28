@@ -25,7 +25,7 @@ interface DexPairs {
     baseToken: { address: string };
     priceUsd?: string;
     priceNative?: string;
-    liquidity?: { quote?: number };
+    liquidity?: { quote?: number } | null;
     pairCreatedAt?: number;
   }> | null;
 }
@@ -51,16 +51,17 @@ export async function readSolanaMarket(mint: string, now: number = Date.now()): 
         // token, so a dead coin can show millions of dollars of itself.
         const quoteUsd = Number(p.priceUsd) / Number(p.priceNative);
         const usd = 2 * (p.liquidity?.quote ?? NaN) * quoteUsd;
-        return { address: p.pairAddress, usd: Number.isFinite(usd) ? usd : 0, created: p.pairCreatedAt };
+        // No figure is not zero: a token still on a launch curve has none.
+        return { address: p.pairAddress, usd: Number.isFinite(usd) ? usd : null, created: p.pairCreatedAt };
       })
-      .sort((a, b) => b.usd - a.usd);
+      .sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1));
     const deepest = pools[0];
     facts.poolFound = deepest !== undefined;
     if (deepest) {
       facts.pool = deepest.address;
-      facts.liquidityUsd = Math.round(deepest.usd);
+      facts.liquidityUsd = deepest.usd === null ? null : Math.round(deepest.usd);
       // The oldest pool with real money in it. Anyone can open an empty one early.
-      const created = pools.filter((p) => p.usd >= 1000 && p.created).map((p) => p.created as number);
+      const created = pools.filter((p) => (p.usd ?? 0) >= 1000 && p.created).map((p) => p.created as number);
       if (created.length > 0) facts.poolAgeDays = Math.round((now - Math.min(...created)) / 8_640_000) / 10;
     }
   }

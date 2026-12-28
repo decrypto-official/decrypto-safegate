@@ -51,7 +51,7 @@ export interface VerdictInput {
 }
 
 const usd = (n: number): string =>
-  n >= 1e6 ? `$${(n / 1e6).toFixed(1)} million` : n >= 1000 ? `$${Math.round(n / 1000)},000` : `$${Math.round(n)}`;
+  n >= 999_500 ? `$${(n / 1e6).toFixed(1)} million` : n >= 1000 ? `$${Math.round(n / 1000)},000` : `$${Math.round(n)}`;
 const days = (n: number): string =>
   n < 1 ? 'less than a day' : n < 60 ? `${Math.round(n)} day${Math.round(n) === 1 ? '' : 's'}` : n < 730 ? `${Math.round(n / 30.4)} months` : `${Math.floor(n / 365)} years`;
 
@@ -67,7 +67,7 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
 
   // Can you get out?
   if (m.sellWorks === false) {
-    add('high', `A test sale failed after a test purchase worked. You may not be able to sell.${m.sellFailure ? ` The token answered: "${m.sellFailure}".` : ''}`);
+    add('high', 'A test sale failed after a test purchase worked. You may not be able to sell.');
   } else if (m.roundTripLossPct !== null && m.roundTripLossPct >= LIMITS.highLossPct) {
     add('high', `Buying and selling straight back loses ${Math.round(m.roundTripLossPct)}% of your money.`);
   } else if (m.roundTripLossPct !== null && m.roundTripLossPct >= LIMITS.notableLossPct) {
@@ -103,6 +103,9 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
 
   if (m.supplyInPoolPct !== null && m.supplyInPoolPct > 101) {
     add('high', 'Its pool holds more tokens than the total supply it reports. Hidden tokens were created.');
+  }
+  if (chain === 'ethereum' && m.poolFound && m.supplyInPoolPct === null) {
+    missing('We could not check for hidden supply.');
   }
   if (young && m.liquiditySecuredPct !== null && m.liquiditySecuredPct < LIMITS.securedPct) {
     add('caution', `Only ${Math.round(m.liquiditySecuredPct)}% of the pool is burned or in a locker we know. Whoever holds the rest can take the money out.`);
