@@ -31,6 +31,6 @@ Final message: 10 lines max (merged, old/new scores, could not check, needs owne
 - UNTESTED (blocked or limited here, not known dead): web.archive.org, api.coingecko.com (429), eth.blockscout.com (403)
 
 ## Status
-- [ ] Part 1
+- [x] Part 1: merged as PR 18, checked live. Nightly Live workflow re-enabled.
 - [ ] Part 2
 - [ ] Part 3
