@@ -33,4 +33,12 @@ Final message: 10 lines max (merged, old/new scores, could not check, needs owne
 ## Status
 - [x] Part 1: merged as PR 18, checked live. Nightly Live workflow re-enabled.
 - [x] Part 2: merged as PR 19. Cost on 38 coins 160 to 20, held-out 60 to 8. Test set in benchmark/.
-- [ ] Part 3
+- [x] Part 3: merged as PR 20, checked live on phone and desktop sizes.
+
+All three parts are done. Nothing is half-finished.
+
+## Ideas for a later run (not started, not promised)
+- Holder concentration on Ethereum is not read.
+- Solana has no benchmark: no free source of past Solana state was found.
+- Uniswap v4 and other exchanges are not read, so tokens trading only there get "Not enough data". WETH does too, because the test trade needs a WETH pair.
+- Registry entries expire: the first on 2027-03-02, most on 2027-07-22.
