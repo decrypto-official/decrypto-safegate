@@ -9,37 +9,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -51,10 +44,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17610617,
     "poolFound": true,
     "pool": "0xc49474b68f3c3e41ed607bdc3cd9c7ee0525c28f",
-    "poolVersion": 2,
     "liquidityUsd": 293948,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 6.7,
@@ -63,7 +58,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -77,37 +73,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -119,10 +108,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17567935,
     "poolFound": true,
     "pool": "0x9f890ca169d39ff031b366715202534f9c87f9c7",
-    "poolVersion": 2,
     "liquidityUsd": 143310,
     "liquiditySecuredPct": 100,
     "supplyInPoolPct": 6.6,
@@ -131,7 +122,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -145,47 +137,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17596054,
     "poolFound": true,
     "pool": "0xdd6359aa5754d593608fdf5b9e359555bea0bd1e",
-    "poolVersion": 2,
     "liquidityUsd": 126370,
     "liquiditySecuredPct": 100,
     "supplyInPoolPct": 32,
@@ -194,7 +181,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -208,37 +196,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -250,10 +231,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17603968,
     "poolFound": true,
     "pool": "0x6090cfc8a6e1471853eab76bd9b90a04ffdfac08",
-    "poolVersion": 2,
     "liquidityUsd": 307234,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 5,
@@ -262,7 +245,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -276,47 +260,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17084913,
     "poolFound": true,
     "pool": "0x4218accab808cacdf982eac35fe9ccd11609e26d",
-    "poolVersion": 2,
     "liquidityUsd": 158402,
     "liquiditySecuredPct": 100,
     "supplyInPoolPct": 35.1,
@@ -325,7 +304,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 10.3,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -339,47 +319,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 15692592,
     "poolFound": true,
     "pool": "0xc066b4d817efeb0b7d28966839ac4a104ae749f2",
-    "poolVersion": 2,
     "liquidityUsd": 162773,
     "liquiditySecuredPct": 100,
     "supplyInPoolPct": 39.1,
@@ -388,7 +363,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -402,47 +378,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 18414799,
     "poolFound": true,
     "pool": "0x3681a3feed68414617d61aeed92ca5c13eb2ae4a",
-    "poolVersion": 2,
     "liquidityUsd": 1412968,
     "liquiditySecuredPct": 99.9,
     "supplyInPoolPct": 5.1,
@@ -451,7 +422,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -465,47 +437,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17787721,
     "poolFound": true,
     "pool": "0x8b2b7607f92823fb8ce609a27653429c042b787d",
-    "poolVersion": 2,
     "liquidityUsd": 68361,
     "liquiditySecuredPct": 100,
     "supplyInPoolPct": 80.4,
@@ -514,7 +481,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -528,37 +496,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -574,10 +535,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17870236,
     "poolFound": true,
     "pool": "0xcd8d0838ceda8e0b227e453310f4f473ddb6b58c",
-    "poolVersion": 2,
     "liquidityUsd": 21546,
     "liquiditySecuredPct": 99,
     "supplyInPoolPct": 25.3,
@@ -586,7 +549,8 @@
     "buyWorks": true,
     "sellWorks": false,
     "roundTripLossPct": 100,
-    "sellFailure": "TransferHelper: TRANSFER_FROM_FAILED"
+    "sellFailure": "TransferHelper: TRANSFER_FROM_FAILED",
+    "topHoldersPct": null
    }
   }
  },
@@ -600,37 +564,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -642,10 +599,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17874345,
     "poolFound": true,
     "pool": "0xe9b54c5f4c060c1e03e1228cfbc4c089d5141179",
-    "poolVersion": 2,
     "liquidityUsd": 31886,
     "liquiditySecuredPct": 99,
     "supplyInPoolPct": 20.7,
@@ -654,7 +613,8 @@
     "buyWorks": true,
     "sellWorks": false,
     "roundTripLossPct": 100,
-    "sellFailure": "TransferHelper: TRANSFER_FROM_FAILED"
+    "sellFailure": "TransferHelper: TRANSFER_FROM_FAILED",
+    "topHoldersPct": null
    }
   }
  },
@@ -668,37 +628,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -718,10 +671,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 18142303,
     "poolFound": true,
     "pool": "0x1cbe7da4d0ee9e284f6debc136d2977a7728797a",
-    "poolVersion": 2,
     "liquidityUsd": 155359,
     "liquiditySecuredPct": 4.9,
     "supplyInPoolPct": 10.7,
@@ -730,7 +685,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 8.4,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -744,47 +700,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 18767211,
     "poolFound": true,
     "pool": "0x5bfef45859cdd4d5f798e55472b551173d318f9d",
-    "poolVersion": 2,
     "liquidityUsd": 124256,
     "liquiditySecuredPct": 100,
     "supplyInPoolPct": 3.7,
@@ -793,7 +744,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -807,37 +759,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -849,10 +794,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11364289,
     "poolFound": true,
     "pool": "0xbc6b3dc17e86c8cacf0f384f2e19468c36154a22",
-    "poolVersion": 2,
     "liquidityUsd": 617503,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 6.4,
@@ -861,7 +808,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -875,47 +823,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17429653,
     "poolFound": true,
     "pool": "0xdce93ed9ae7c53143e19cf799d156b72d1cc2777",
-    "poolVersion": 3,
     "liquidityUsd": 2505409,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 3.4,
@@ -924,7 +867,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -936,47 +880,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17229453,
     "poolFound": true,
     "pool": "0xdce93ed9ae7c53143e19cf799d156b72d1cc2777",
-    "poolVersion": 3,
     "liquidityUsd": 3714425,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 3.8,
@@ -985,7 +924,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -999,47 +939,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "UNKNOWN"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 12718296,
     "poolFound": true,
     "pool": "0xb6ca52c7916ad7960c12dc489fd93e5af7ca257f",
-    "poolVersion": 2,
     "liquidityUsd": 2254059,
     "liquiditySecuredPct": 57.7,
     "supplyInPoolPct": 1.3,
@@ -1048,7 +983,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 12.2,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -1060,47 +996,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "UNKNOWN"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 12518096,
     "poolFound": true,
     "pool": "0xb6ca52c7916ad7960c12dc489fd93e5af7ca257f",
-    "poolVersion": 2,
     "liquidityUsd": 3069191,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.4,
@@ -1109,7 +1040,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 4.5,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -1123,47 +1055,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 12480910,
     "poolFound": true,
     "pool": "0xf82d8ec196fb0d56c6b82a8b1870f09502a49f88",
-    "poolVersion": 2,
     "liquidityUsd": 5735596,
     "liquiditySecuredPct": 66.2,
     "supplyInPoolPct": 0.3,
@@ -1172,7 +1099,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 4.5,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -1184,47 +1112,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 12280710,
     "poolFound": true,
     "pool": "0xf82d8ec196fb0d56c6b82a8b1870f09502a49f88",
-    "poolVersion": 2,
     "liquidityUsd": 1053791,
     "liquiditySecuredPct": 40.1,
     "supplyInPoolPct": 1,
@@ -1233,7 +1156,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 4.5,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -1247,47 +1171,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 12040357,
     "poolFound": true,
     "pool": "0x7fd1de95fc975fbbd8be260525758549ec477960",
-    "poolVersion": 2,
     "liquidityUsd": 3290861,
     "liquiditySecuredPct": 84.8,
     "supplyInPoolPct": 0.3,
@@ -1296,7 +1215,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 4.5,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -1308,47 +1228,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11840157,
     "poolFound": true,
     "pool": "0x7fd1de95fc975fbbd8be260525758549ec477960",
-    "poolVersion": 2,
     "liquidityUsd": 107865,
     "liquiditySecuredPct": 92.4,
     "supplyInPoolPct": 3.8,
@@ -1357,7 +1272,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 4.5,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -1371,47 +1287,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 12761068,
     "poolFound": true,
     "pool": "0x9cbfb60a09a9a33a10312da0f39977cbdb7fde23",
-    "poolVersion": 2,
     "liquidityUsd": 297415,
     "liquiditySecuredPct": 83.3,
     "supplyInPoolPct": 4.2,
@@ -1420,7 +1331,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 4.5,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -1432,47 +1344,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 12560868,
     "poolFound": true,
     "pool": "0x9cbfb60a09a9a33a10312da0f39977cbdb7fde23",
-    "poolVersion": 2,
     "liquidityUsd": 201770,
     "liquiditySecuredPct": 83.3,
     "supplyInPoolPct": 6.3,
@@ -1481,7 +1388,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 4.4,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -1495,37 +1403,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -1537,10 +1438,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 14191798,
     "poolFound": true,
     "pool": "0xdc00ba87cc2d99468f7f34bc04cbf72e111a32f7",
-    "poolVersion": 2,
     "liquidityUsd": 25537586,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 1.4,
@@ -1549,7 +1452,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -1561,37 +1465,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -1603,10 +1500,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 13991598,
     "poolFound": true,
     "pool": "0x6231e794773e4dc0b1ad79105d850a05d5fc0fcb",
-    "poolVersion": 3,
     "liquidityUsd": 26520198,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 0.7,
@@ -1615,7 +1514,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 2,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -1629,47 +1529,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17386880,
     "poolFound": true,
     "pool": "0x7baece5d47f1bc5e1953fbe0e9931d54dab6d810",
-    "poolVersion": 3,
     "liquidityUsd": 270104,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 4.6,
@@ -1678,7 +1573,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 2,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -1690,47 +1586,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17186680,
     "poolFound": true,
     "pool": "0x7baece5d47f1bc5e1953fbe0e9931d54dab6d810",
-    "poolVersion": 3,
     "liquidityUsd": 908460,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 3.5,
@@ -1739,7 +1630,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 2,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -1753,47 +1645,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 16843674,
     "poolFound": true,
     "pool": "0x824a30f2984f9013f2c8d0a29c0a3cc5fd5c0673",
-    "poolVersion": 3,
     "liquidityUsd": 2494560,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 0.2,
@@ -1802,7 +1689,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -1814,47 +1702,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 16643474,
     "poolFound": true,
     "pool": "0x6f41040b9e098c2ac4b88e27b50d4e9ab486781b",
-    "poolVersion": 3,
     "liquidityUsd": 8858320,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 0.2,
@@ -1863,7 +1746,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 2,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -1877,47 +1761,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11971921,
     "poolFound": true,
     "pool": "0x811beed0119b4afce20d2583eb608c6f7af1954f",
-    "poolVersion": 2,
     "liquidityUsd": 1364131,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 2.8,
@@ -1926,7 +1805,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -1938,47 +1818,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11771721,
     "poolFound": true,
     "pool": "0x811beed0119b4afce20d2583eb608c6f7af1954f",
-    "poolVersion": 2,
     "liquidityUsd": 1165598,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 2.4,
@@ -1987,7 +1862,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -2001,47 +1877,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17264980,
     "poolFound": true,
     "pool": "0xa43fe16908251ee70ef74718545e4fe6c5ccec9f",
-    "poolVersion": 2,
     "liquidityUsd": 10928975,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.8,
@@ -2050,7 +1921,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -2062,47 +1934,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17064780,
     "poolFound": true,
     "pool": "0xa43fe16908251ee70ef74718545e4fe6c5ccec9f",
-    "poolVersion": 2,
     "liquidityUsd": 866973,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 1.8,
@@ -2111,7 +1978,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -2125,37 +1993,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -2167,10 +2028,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17947196,
     "poolFound": true,
     "pool": "0xc2eab7d33d3cb97692ecb231a5d0e4a649cb539d",
-    "poolVersion": 2,
     "liquidityUsd": 1331647,
     "liquiditySecuredPct": 99,
     "supplyInPoolPct": 1.8,
@@ -2179,7 +2042,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -2191,37 +2055,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -2233,10 +2090,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17746996,
     "poolFound": true,
     "pool": "0xc2eab7d33d3cb97692ecb231a5d0e4a649cb539d",
-    "poolVersion": 2,
     "liquidityUsd": 404122,
     "liquiditySecuredPct": 99,
     "supplyInPoolPct": 3.6,
@@ -2245,7 +2104,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -2259,37 +2119,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -2305,10 +2158,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 18161058,
     "poolFound": true,
     "pool": "0x52c77b0cb827afbad022e6d6caf2c44452edbc39",
-    "poolVersion": 2,
     "liquidityUsd": 233495,
     "liquiditySecuredPct": 82.7,
     "supplyInPoolPct": 5.6,
@@ -2317,7 +2172,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -2329,37 +2185,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -2375,10 +2224,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 17960858,
     "poolFound": true,
     "pool": "0x52c77b0cb827afbad022e6d6caf2c44452edbc39",
-    "poolVersion": 2,
     "liquidityUsd": 217969,
     "liquiditySecuredPct": 95.8,
     "supplyInPoolPct": 2.4,
@@ -2387,7 +2238,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -2401,47 +2253,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11092953,
     "poolFound": true,
     "pool": "0xd3d2e2692501a5c9ca623199d38826e513033a17",
-    "poolVersion": 2,
     "liquidityUsd": 45499806,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.8,
@@ -2450,7 +2297,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -2462,47 +2310,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 10892753,
     "poolFound": true,
     "pool": "0xd3d2e2692501a5c9ca623199d38826e513033a17",
-    "poolVersion": 2,
     "liquidityUsd": 50877183,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.4,
@@ -2511,7 +2354,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -2525,47 +2369,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "UNKNOWN"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11195606,
     "poolFound": true,
     "pool": "0xdfc14d2af169b0d36c4eff567ada9b2e0cae044f",
-    "poolVersion": 2,
     "liquidityUsd": 6037565,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.7,
@@ -2574,7 +2413,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -2586,47 +2426,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "UNKNOWN"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 10995406,
     "poolFound": true,
     "pool": "0xdfc14d2af169b0d36c4eff567ada9b2e0cae044f",
-    "poolVersion": 2,
     "liquidityUsd": 2028992,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.1,
@@ -2635,7 +2470,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -2649,47 +2485,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 10316638,
     "poolFound": true,
     "pool": "0xa2107fa5b38d9bbd2c461d6edf11b11a50f6b974",
-    "poolVersion": 2,
     "liquidityUsd": 784941,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0,
@@ -2698,7 +2529,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -2710,47 +2542,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 10116438,
     "poolFound": true,
     "pool": "0xa2107fa5b38d9bbd2c461d6edf11b11a50f6b974",
-    "poolVersion": 2,
     "liquidityUsd": 140915,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0,
@@ -2759,7 +2586,8 @@
     "buyWorks": false,
     "sellWorks": null,
     "roundTripLossPct": null,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -2773,37 +2601,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "UNKNOWN"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -2823,10 +2644,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 10316638,
     "poolFound": true,
     "pool": "0xc2adda861f89bbb333c90c492cb837741916a225",
-    "poolVersion": 2,
     "liquidityUsd": 4564100,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.4,
@@ -2835,7 +2658,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -2847,37 +2671,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "UNKNOWN"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -2897,10 +2714,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 10116438,
     "poolFound": true,
     "pool": "0xc2adda861f89bbb333c90c492cb837741916a225",
-    "poolVersion": 2,
     "liquidityUsd": 359023,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.1,
@@ -2909,7 +2728,8 @@
     "buyWorks": false,
     "sellWorks": null,
     "roundTripLossPct": null,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -2923,47 +2743,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 10472756,
     "poolFound": true,
     "pool": "0x43ae24960e5534731fc831386c07755a2dc33d47",
-    "poolVersion": 2,
     "liquidityUsd": 3374273,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.3,
@@ -2972,7 +2787,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -2984,47 +2800,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 10272556,
     "poolFound": true,
     "pool": "0x43ae24960e5534731fc831386c07755a2dc33d47",
-    "poolVersion": 2,
     "liquidityUsd": 115831,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0,
@@ -3033,7 +2844,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -3047,37 +2859,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -3089,10 +2894,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11142141,
     "poolFound": true,
     "pool": "0x0c4a68cf6857cc76fe946d04fe85fac5fae9625e",
-    "poolVersion": 2,
     "liquidityUsd": 637750,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.1,
@@ -3101,7 +2908,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -3113,37 +2921,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -3155,10 +2956,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 10941941,
     "poolFound": true,
     "pool": "0x0c4a68cf6857cc76fe946d04fe85fac5fae9625e",
-    "poolVersion": 2,
     "liquidityUsd": 106587,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0,
@@ -3167,7 +2970,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -3181,37 +2985,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "UNKNOWN"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "PRESENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -3227,10 +3024,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 10817072,
     "poolFound": true,
     "pool": "0x9c4fe5ffd9a9fc5678cfbd93aa2d4fd684b67c4c",
-    "poolVersion": 2,
     "liquidityUsd": 250446,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.2,
@@ -3239,7 +3038,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -3251,37 +3051,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "UNKNOWN"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "PRESENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -3297,10 +3090,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 10616872,
     "poolFound": true,
     "pool": "0x9c4fe5ffd9a9fc5678cfbd93aa2d4fd684b67c4c",
-    "poolVersion": 2,
     "liquidityUsd": 118526,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.1,
@@ -3309,7 +3104,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -3323,37 +3119,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -3373,10 +3162,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11687487,
     "poolFound": true,
     "pool": "0x2e81ec0b8b4022fac83a21b2f2b4b8f5ed744d70",
-    "poolVersion": 2,
     "liquidityUsd": 3646854,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0,
@@ -3385,7 +3176,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -3397,37 +3189,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -3447,10 +3232,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11487287,
     "poolFound": true,
     "pool": "0xdfa42ba0130425b21a1568507b084cc246fb0c8f",
-    "poolVersion": 2,
     "liquidityUsd": 3424759,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0,
@@ -3459,7 +3246,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -3473,47 +3261,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 18449770,
     "poolFound": true,
     "pool": "0x50fe1432a9127b25d81ba12d739b744f84111134",
-    "poolVersion": 3,
     "liquidityUsd": 1334021,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 0.5,
@@ -3522,7 +3305,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 2,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -3534,47 +3318,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 18249570,
     "poolFound": true,
     "pool": "0x57af956d3e2cca3b86f3d8c6772c03ddca3eaacb",
-    "poolVersion": 3,
     "liquidityUsd": 134079,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 0.9,
@@ -3583,7 +3362,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -3597,47 +3377,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "UNKNOWN"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11777308,
     "poolFound": true,
     "pool": "0xc0a6bb3d31bb63033176edba7c48542d6b4e406d",
-    "poolVersion": 2,
     "liquidityUsd": 134005,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.1,
@@ -3646,7 +3421,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -3658,47 +3434,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "UNKNOWN"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11577108,
     "poolFound": true,
     "pool": "0xc0a6bb3d31bb63033176edba7c48542d6b4e406d",
-    "poolVersion": 2,
     "liquidityUsd": 115666,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.1,
@@ -3707,7 +3478,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -3721,37 +3493,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -3763,10 +3528,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 19249610,
     "poolFound": true,
     "pool": "0x7b1e5d984a43ee732de195628d20d05cfabc3cc7",
-    "poolVersion": 3,
     "liquidityUsd": 6432435,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 0.1,
@@ -3775,7 +3542,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -3787,37 +3555,30 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "PRESENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
@@ -3829,10 +3590,12 @@
    ],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 19049410,
     "poolFound": true,
     "pool": "0x7b1e5d984a43ee732de195628d20d05cfabc3cc7",
-    "poolVersion": 3,
     "liquidityUsd": 655517,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 0,
@@ -3841,7 +3604,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -3855,47 +3619,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 14617381,
     "poolFound": true,
     "pool": "0xac4b3dacb91461209ae9d41ec517c2b9cb1b7daf",
-    "poolVersion": 3,
     "liquidityUsd": 42062056,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 0.1,
@@ -3904,7 +3663,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -3916,47 +3676,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 14417181,
     "poolFound": true,
     "pool": "0xf79fc43494ce8a4613cb0b2a67a1b1207fd05d27",
-    "poolVersion": 3,
     "liquidityUsd": 38772926,
     "liquiditySecuredPct": null,
     "supplyInPoolPct": 0.1,
@@ -3965,7 +3720,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 2,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  },
@@ -3979,47 +3735,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11313230,
     "poolFound": true,
     "pool": "0x3c70f4faea49e50adc8305f2e1aa0ea326a54ffc",
-    "poolVersion": 2,
     "liquidityUsd": 304105,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.1,
@@ -4028,7 +3779,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   },
   "early": {
@@ -4040,47 +3792,42 @@
    "signals": [
     {
      "capability": "upgradeability",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "mint-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "freeze-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "admin-authority",
-     "axis": "control",
      "state": "ABSENT"
     },
     {
      "capability": "metadata-mutability",
-     "axis": "transparency",
      "state": "ABSENT"
     },
     {
      "capability": "transfer-restriction",
-     "axis": "exit",
      "state": "ABSENT"
     },
     {
      "capability": "fee-control",
-     "axis": "exit",
      "state": "ABSENT"
     }
    ],
    "dictionaryGaps": [],
    "gapScan": "ran",
    "market": {
+    "sources": [
+     "onchain"
+    ],
     "block": 11113030,
     "poolFound": true,
     "pool": "0x3c70f4faea49e50adc8305f2e1aa0ea326a54ffc",
-    "poolVersion": 2,
     "liquidityUsd": 173013,
     "liquiditySecuredPct": 0,
     "supplyInPoolPct": 0.1,
@@ -4089,7 +3836,8 @@
     "buyWorks": true,
     "sellWorks": true,
     "roundTripLossPct": 0.6,
-    "sellFailure": null
+    "sellFailure": null,
+    "topHoldersPct": null
    }
   }
  }

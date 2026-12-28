@@ -12,6 +12,7 @@
  */
 
 import { RpcClient, ethCall, wordToAddress } from './rpc.js';
+import { NO_MARKET_FACTS, type MarketFacts } from '../types.js';
 import { TRADE_PROBE_CODE, TRADE_PROBE_RUN } from './trade-probe.js';
 
 const WETH = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2';
@@ -46,37 +47,6 @@ const LP_SECURED_BY = [
   '0x71b5759d73262fbb223956913ecf4ecc51057641', // PinkLock v2
   '0xdba68f07d1b7ca219f78ae8582c213d975c25caf', // UNCX v1
 ];
-
-export interface MarketFacts {
-  /** Block the reading was made at. Null when it was made at the latest block. */
-  block: number | null;
-  /** Null: the pools could not be looked up. False: none exists on Uniswap v2 or v3. */
-  poolFound: boolean | null;
-  pool: string | null;
-  poolVersion: 2 | 3 | null;
-  /** Twice the quote side of the deepest pool, in US dollars. */
-  liquidityUsd: number | null;
-  /** Share of a v2 pool's shares that are burned or in a known locker. Null on v3, where it cannot be read this way. */
-  liquiditySecuredPct: number | null;
-  /** Share of total supply sitting in that pool. The rest is in somebody's wallet. */
-  supplyInPoolPct: number | null;
-  poolAgeDays: number | null;
-  /** Price change over the last 7 days. Null when the pool is younger. */
-  priceChange7dPct: number | null;
-  /** From the simulated purchase and sale. Null when it could not be run. */
-  buyWorks: boolean | null;
-  sellWorks: boolean | null;
-  /** Share of the money lost by buying and selling straight back, pool fees included. */
-  roundTripLossPct: number | null;
-  /** What the token said when the sale failed. */
-  sellFailure: string | null;
-}
-
-export const NO_MARKET_FACTS: MarketFacts = {
-  block: null, poolFound: null, pool: null, poolVersion: null, liquidityUsd: null, liquiditySecuredPct: null,
-  supplyInPoolPct: null, poolAgeDays: null, priceChange7dPct: null, buyWorks: null, sellWorks: null,
-  roundTripLossPct: null, sellFailure: null,
-};
 
 const pad = (value: string | number): string =>
   (typeof value === 'number' ? value.toString(16) : value.replace(/^0x/, '')).toLowerCase().padStart(64, '0');
@@ -205,7 +175,7 @@ const orNull = async <T>(work: Promise<T>): Promise<T | null> => work.catch(() =
 /** `archive` may be the same client. It answers for past blocks: age and the price a week ago. */
 export async function readEvmMarket(client: RpcClient, archive: RpcClient, token: string): Promise<MarketFacts> {
   const block = client.blockTag === 'latest' ? null : parseInt(client.blockTag, 16);
-  const facts: MarketFacts = { ...NO_MARKET_FACTS, block };
+  const facts: MarketFacts = { ...NO_MARKET_FACTS, block, sources: ['onchain'] };
 
   const eth = await orNull(ethPrice(client));
   if (eth === null) return facts;
@@ -216,7 +186,6 @@ export async function readEvmMarket(client: RpcClient, archive: RpcClient, token
 
   facts.poolFound = true;
   facts.pool = pool.address;
-  facts.poolVersion = pool.version;
   facts.liquidityUsd = Math.round(pool.usd);
 
   const wethPool = pools.find((p) => p.quote.address === WETH);
@@ -237,7 +206,14 @@ export async function readEvmMarket(client: RpcClient, archive: RpcClient, token
     })()),
     orNull((async () => {
       const latest = block ?? parseInt(await client.call<string>('eth_blockNumber', []), 16);
-      const [created, now] = await Promise.all([createdAtBlock(archive, pool.address, latest), blockTime(client, client.blockTag)]);
+      // The oldest pool with real money in it, not the deepest: an established
+      // token that moved its liquidity last week is not a new token.
+      const funded = [pool, ...pools.slice(1, 4).filter((p) => p.usd >= 1000)];
+      const [births, now] = await Promise.all([
+        Promise.all(funded.map((p) => createdAtBlock(archive, p.address, latest))),
+        blockTime(client, client.blockTag),
+      ]);
+      const created = Math.min(...births);
       facts.poolAgeDays = round((now - (await blockTime(archive, '0x' + created.toString(16)))) / 86400);
       if (facts.poolAgeDays < 7) return;
       const weekAgo = archive.at(latest - 50_400);

@@ -123,12 +123,46 @@ export const dictionaryGapSchema = z
     { message: 'an evm-selector gap must carry a 4-byte selector', path: ['selector'] }
   );
 
+const percent = z.number().nullable();
+
+export const marketSchema = z
+  .object({
+    sources: z.array(z.enum(['onchain', 'dexscreener', 'rugcheck'])),
+    block: z.number().nullable(),
+    poolFound: z.boolean().nullable(),
+    pool: z.string().nullable(),
+    liquidityUsd: z.number().nonnegative().nullable(),
+    liquiditySecuredPct: percent,
+    supplyInPoolPct: percent,
+    poolAgeDays: z.number().nullable(),
+    priceChange7dPct: percent,
+    buyWorks: z.boolean().nullable(),
+    sellWorks: z.boolean().nullable(),
+    roundTripLossPct: percent,
+    sellFailure: z.string().nullable(),
+    topHoldersPct: percent,
+  })
+  .strict();
+
+export const verdictSchema = z
+  .object({
+    level: z.enum(['high', 'caution', 'low', 'unknown']),
+    reasons: z
+      .array(z.object({ level: z.enum(['high', 'caution', 'unknown', 'ok']), text: z.string().min(1) }).strict())
+      .min(1),
+  })
+  .strict();
+
 export const scoreSchema = z
   .object({
     chain: chainSchema,
     address: z.string(),
     symbol: z.string().optional(),
     name: z.string().optional(),
+
+    // Optional so scores published before methodology 0.4.0 still parse.
+    verdict: verdictSchema.optional(),
+    market: marketSchema.optional(),
 
     axes: z
       .object({ control: axisResultSchema, transparency: axisResultSchema, exit: axisResultSchema })

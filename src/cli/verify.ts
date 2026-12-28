@@ -104,6 +104,7 @@ export function verifyScore(published: unknown): VerifyReport {
     computedAt: s.computedAt,
     dictionaryGaps: s.dictionaryGaps,
     gapScan: s.gapScan,
+    ...(s.market ? { market: s.market } : {}),
   });
 
   if (canonical(recomputed) === canonical(s)) {
