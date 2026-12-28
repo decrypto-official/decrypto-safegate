@@ -14,6 +14,29 @@ Grouped under **Added / Changed / Fixed / Removed**, following [Keep a Changelog
 
 ---
 
+## 0.7.2, 2026-12-28
+
+Housekeeping after three idle months. No weight, mapping, formula, pattern or registry entry changed.
+
+### Fixed
+
+- **Ethereum had no working fallback.** `rpc.flashbots.net`, the second endpoint, now refuses `eth_call`, so one bad minute at the first endpoint turned most checks into UNKNOWN. It is replaced by three endpoints that answer all three read types, Solana gets a second one, and the live suite checks each endpoint by itself.
+- **`npm test` rewrote `DISCLOSURE.md`.** Importing a command file ran the command, which hid a stale copy from the check meant to catch one and started a live census in the background. Commands now run only when invoked directly.
+- **The packaged `safegate` command pointed at a file the build never wrote.** `npm run build` now writes `dist/cli/safegate.js`, where `package.json` says it is.
+- **The CLI scored malformed addresses as far as the network allowed.** It now applies the same address check as the API.
+- **Known vulnerabilities in dependencies.** `npm audit` reports none in either package, down from 9 and 7. vitest goes to 5, zod to 4, Next.js to 15.5.31. Node 22.12 is now the minimum; Node 20 is end of life.
+- **The 0.7.0 entry below was wrong.** It said four tokens moved and no snapshot hash did. Re-scoring 77 tokens on 0.6.0, 0.7.0 and 0.7.1 shows seven moved, all with a new hash. The table is corrected in place.
+
+### Added
+
+- Tests for the lookup itself: the `/api/score` endpoint and the result page, with only the chain stubbed.
+
+### Changed
+
+- keccak256 comes from `@noble/hashes`, already a dependency, instead of a hand-written copy. `CLAUDE.md` is cut to what a newcomer needs. Comments that narrated old versions are gone.
+
+---
+
 ## 0.7.1, 2026-09-17
 
 The review pass on 0.7.0, which merged without it. Both bugs below shipped in 0.6.0, survived 0.7.0, and can publish the exact false clean reading those versions were written to prevent: a scored `ABSENT` on metadata mutability, transparency 0 at 7 of 7, on a token whose metadata can be rewritten.
@@ -32,9 +55,9 @@ Neither is reachable by the sweep, which scans the same surface and would report
 
 ### Which scores move
 
-None that anyone is measuring. Both guards fire only where a read failed or the scanned bytecode is not the token's, and neither is true of any token in the seed set or the sweep samples: UNI, USDT and ENS still read ABSENT at 7 of 7, AMPL and stETH PRESENT, USDC UNKNOWN at 6 of 7.
+None of 77 re-scored on 0.7.0 and 0.7.1 on 2026-12-28: the 12 Ethereum registry tokens, the 40 launch-week tokens and the 25 sweep hits. The original entry claimed this after scoring only six.
 
-What moves is the case nobody had measured — a throttled run, and a token behind a proxy shape the dictionary cannot follow. Both now read UNKNOWN and cost coverage, which is the honest answer and the reason this is a fix rather than a regression.
+What moves is a throttled run, and a token behind a proxy shape the dictionary cannot follow. Both now read UNKNOWN and cost coverage.
 
 ### Added
 
@@ -76,14 +99,14 @@ npm run sweep -- --json          machine-readable, for diffing across runs
 
 ### Which scores move
 
-Only tokens carrying a metadata-mutating function under one of the 46 newly adopted spellings, and only those whose bytecode is fixed. Across the sampled rounds that is four tokens, each moving the same way:
+Only tokens carrying a metadata-mutating function under one of the 46 newly adopted spellings, and only those whose bytecode is fixed. Re-scoring 77 Ethereum tokens (registry, launch-week sample, sweep hits) on both versions on 2026-12-28 gives seven, each moving the same way:
 
 | Tokens | 0.6.0 | 0.7.0 | Why |
 |---|---|---|---|
-| OFC, PANDORA, ROBO, IMD | transparency **0**, 7/7, no gap | transparency **n/a**, 6/7, setter reported as a gap | the spelling is in the table now, so the absence is refused |
-| every other token sampled | unchanged | unchanged | no reading, hash or value changed |
+| MKR, OUTBURN, OFC, PANDORA, ROBO, IMD, DAO | transparency **0**, 7/7 | transparency **n/a**, 6/7, setter reported as a gap | the spelling is in the table now, so the absence is refused |
+| the other 70 | unchanged | unchanged | no reading, hash or value changed |
 
-This is a coverage and transparency regression on those four, and it is the correct direction: 6 of 7 with the gap named is the honest reading, and 7 of 7 with transparency 0 was not. No control or exit value moves anywhere. No Solana reading changes. Snapshot hashes are unaffected — the table feeds gap reporting and the absence rule, neither of which is in the hash.
+6 of 7 with the gap named is the honest reading; 7 of 7 with transparency 0 was not. No control or exit value moves. The snapshot hash moves on all seven, because the refused absence was itself a recorded observation. Of the 52 tokens measured for 0.6.0, 46 now read 7 of 7, not 48.
 
 ### Not done
 
