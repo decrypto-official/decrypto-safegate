@@ -21,8 +21,9 @@ export type Capability =
   | 'transfer-restriction'
   | 'fee-control';
 
-/** The three axes. See METHODOLOGY.md for the capability to axis mapping. */
-export type Axis = 'control' | 'transparency' | 'exit';
+/** The three axes, in the order they are always shown. METHODOLOGY.md has the capability mapping. */
+export const AXES = ['control', 'transparency', 'exit'] as const;
+export type Axis = (typeof AXES)[number];
 
 /**
  * PRESENT  the capability exists and nothing justifies it

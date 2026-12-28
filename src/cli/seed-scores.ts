@@ -13,7 +13,8 @@
 
 import { loadRegistry } from '../registry/lookup.js';
 import { analyse } from '../pipeline.js';
-import type { Axis, Capability, SignalState } from '../types.js';
+import { AXES, type Axis, type Capability, type SignalState } from '../types.js';
+import { runIfEntry } from './terminal.js';
 
 const PAUSE_MS = 400;
 
@@ -47,7 +48,7 @@ async function main(): Promise<void> {
         gaps: s.dictionaryGaps.length,
         gapScan: s.gapScan,
         signals: Object.fromEntries(
-          (['control', 'transparency', 'exit'] as const).flatMap((a) => s.axes[a].signals).map((x) => [x.capability, x.state])
+          AXES.flatMap((a) => s.axes[a].signals).map((x) => [x.capability, x.state])
         ),
       });
     } catch (err) {
@@ -82,7 +83,4 @@ async function main(): Promise<void> {
   console.log('');
 }
 
-main().catch((err) => {
-  console.error(`seed-scores failed: ${(err as Error).message}`);
-  process.exit(1);
-});
+runIfEntry(import.meta.url, main, 'seed-scores failed');

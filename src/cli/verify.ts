@@ -17,9 +17,8 @@ import { readFile } from 'node:fs/promises';
 import { safeParseScore } from '../scoring/schema.js';
 import { score, METHODOLOGY_VERSION } from '../scoring/model2.js';
 import { snapshotHash, analyse } from '../pipeline.js';
-import type { Axis, Observation, Score } from '../types.js';
-
-const AXES: Axis[] = ['control', 'transparency', 'exit'];
+import { AXES, type Observation, type Score } from '../types.js';
+import { RESET, DIM, RED, GREEN, YELLOW } from './terminal.js';
 
 export interface Check {
   name: string;
@@ -166,12 +165,6 @@ export async function compareLive(s: Score): Promise<Check> {
       changed.join('; '),
   };
 }
-
-const RESET = '\x1b[0m';
-const DIM = '\x1b[2m';
-const RED = '\x1b[31m';
-const GREEN = '\x1b[32m';
-const YELLOW = '\x1b[33m';
 
 function label(state: Check['state']): string {
   switch (state) {

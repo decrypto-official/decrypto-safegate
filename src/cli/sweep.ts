@@ -19,14 +19,9 @@
  * metadata can be rewritten and which, until that spelling is adopted, reads as
  * a verified clean absence.
  *
- * 0.6.0 shipped the reading on a 52-token scan against a list of eight
- * spellings. Three 400-token rounds followed. The first found four spellings
- * the list had missed and two tokens publishing a false clean reading on
- * mainnet; the second, run after those four were adopted, found three more
- * spellings and two more such tokens; the third, after the whole watchlist was
- * promoted into the table, found none. The lesson is not that the list is now
- * right. It is that two consecutive rounds each produced spellings nobody had
- * written down, so the list goes stale and measuring again is the only remedy.
+ * Three 400-token rounds in September 2026 (docs/samples) found seven spellings
+ * nobody had written down and four tokens publishing a false clean reading. The
+ * list goes stale, and measuring again is the only remedy.
  *
  * Like the census, this is a measuring instrument and never a gate. It needs
  * live RPC.
@@ -42,29 +37,15 @@ import { extractSelectors, metadataMutatorSignatures, dispatchesUpgradeFunction 
 import { selectorOf } from '../sources/keccak.js';
 import { loadPatterns } from '../patterns/resolve.js';
 import { decodeSymbol } from '../pipeline.js';
-
-const RESET = '\x1b[0m';
-const DIM = '\x1b[2m';
-const BOLD = '\x1b[1m';
-const RED = '\x1b[31m';
-const GREEN = '\x1b[32m';
-const YELLOW = '\x1b[33m';
+import { RESET, DIM, BOLD, RED, GREEN, YELLOW, runIfEntry } from './terminal.js';
 
 /** Politeness gap. Public endpoints rate limit, and a sweep is bursty. */
 const PAUSE_MS = 60;
 
 /**
  * Spellings that are not in the dictionary's table, kept here to be watched for.
- *
- * These are guesses on purpose. A guess in this list costs nothing: it is never
- * scored, never reported as a gap, and only ever prints here if a real contract
- * turns out to dispatch it. A guess that fires has earned a place in
- * `PRIVILEGED_FUNCTIONS`; every spelling the 2026-09 rounds turned up is
- * already there. Anything still listed here has been looked for and not found.
- *
- * Adding to this list is cheap and strictly reduces the chance of a false clean
- * reading going unnoticed. Adding to the shipped table is the consequential
- * act, and should follow a hit here.
+ * Guesses on purpose: they are never scored and never reported as a gap. One
+ * that fires on a real contract has earned a place in PRIVILEGED_FUNCTIONS.
  */
 const WATCHLIST: readonly string[] = [
   // Generic numeric setters. Each would be a derived-balance multiplier on the
@@ -73,9 +54,6 @@ const WATCHLIST: readonly string[] = [
   // table whose absence licenses a published reading.
   'setIndex(uint256)', 'setMultiplier(uint256)', 'updateMultiplier(uint256)',
   'setRate(uint256)', 'setFactor(uint256)', 'updateIndex(uint256)',
-  // Untried spellings for the next round. None has been seen yet; any that
-  // fires earns a place in PRIVILEGED_FUNCTIONS, which is how the seven that
-  // the 2026-09 rounds turned up got there.
   'setTokenInfo(string,string)', 'updateInfo(string,string)', 'setLabel(string)',
   'setDisplayName(string)', 'renameToken(string,string)', 'setBrand(string)',
   'setTokenMetadata(string,string)', 'updateBrand(string)', 'setAvatar(string)',
@@ -86,11 +64,10 @@ const WATCHLIST: readonly string[] = [
 /**
  * The upgradeability surface, read out of the dictionary rather than copied.
  *
- * This command audits a reading the pipeline makes, so it must decide
- * "can this code be replaced" exactly as the pipeline does. A local copy of
- * the slots would agree today and drift the first time a proxy shape is added,
- * and the drift would show up as a false all-clear here rather than as a
- * failure — the worst direction for a measuring instrument.
+ * This command audits a reading the pipeline makes, so a local copy of the
+ * slots would drift into a false all-clear. It is still narrower than the
+ * pipeline in two ways: `proxy-uups` is a call pattern and is not read here,
+ * and a contract that forwards to code we did not scan is not refused.
  *
  * `pointsTo: 'implementation'` marks the slots that hold the code itself; a
  * beacon slot holds the beacon and an admin slot an admin, so those prove the
@@ -300,8 +277,6 @@ export async function sweep(options: { blocks: number; tokens: number; quiet: bo
       continue;
     }
 
-    // dispatchesUpgradeFunction comes from the same table the pipeline uses,
-    // so "can this code be replaced" is decided here exactly as it is there.
     const upgradeable = proxied || dispatchesUpgradeFunction(selectors);
 
     const found: string[] = [];
@@ -396,13 +371,4 @@ async function main(): Promise<void> {
   // not a build failure. Exit 0 whatever it found.
 }
 
-// census.ts calls main() unconditionally and can, because nothing imports it.
-// The offline suite imports `classify` and `isFalseClean` from this file, and
-// an unguarded main() would start a live 400-token sweep on `npm test`.
-const invoked = process.argv[1] ?? '';
-if (invoked.endsWith('sweep.ts') || invoked.endsWith('sweep.js')) {
-  main().catch((err) => {
-    console.error(err instanceof Error ? err.message : String(err));
-    process.exit(1);
-  });
-}
+runIfEntry(import.meta.url, main, 'sweep could not run');

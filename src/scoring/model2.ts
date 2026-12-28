@@ -10,12 +10,11 @@
  * If you ever need I/O here, you need a different file.
  */
 
+import { AXES } from '../types.js';
 import type { Axis, AxisResult, Disagreement, DictionaryGap, GapScanStatus, Score, Signal, UnverifiedReference, Chain } from '../types.js';
 import { CAPABILITY_WEIGHT } from '../signals/normalise.js';
 
 export const METHODOLOGY_VERSION = '0.3.0';
-
-const AXES: Axis[] = ['control', 'transparency', 'exit'];
 
 /** Always present, regardless of the token. These are the honest bounds of the method. */
 export const STANDING_LIMITATIONS = [

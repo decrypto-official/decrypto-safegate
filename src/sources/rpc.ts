@@ -1,14 +1,11 @@
 /**
  * Minimal JSON-RPC client with endpoint failover.
  *
- * Public endpoints go away or move behind keys without notice, so a single
- * hardcoded endpoint is a guaranteed future outage.
- *
  * Two kinds of error come back from a JSON-RPC call and they mean opposite
  * things. An execution revert is an answer: the contract has no such function.
  * Anything else (rate limit, timeout, method not found, internal error) is the
- * endpoint failing to answer. Before 0.2.0 both were treated as reverts, so a
- * throttled endpoint turned every probe into "checked, not there".
+ * endpoint failing to answer. Treating both as reverts turns a throttled
+ * endpoint into "checked, not there" on every probe.
  */
 
 export interface RpcConfig {
@@ -16,13 +13,22 @@ export interface RpcConfig {
   timeoutMs?: number;
 }
 
-/** Order is preference order. */
+/**
+ * Order is preference order. Each endpoint must answer `eth_call`,
+ * `eth_getCode` and `eth_getStorageAt`: one that refuses any of them is not a
+ * fallback, and nothing reports the loss. `npm run test:live` checks each one.
+ */
 export const DEFAULT_EVM_ENDPOINTS = [
   'https://ethereum-rpc.publicnode.com',
-  'https://rpc.flashbots.net',
+  'https://eth.drpc.org',
+  'https://rpc.mevblocker.io',
+  'https://cloudflare-eth.com',
 ];
 
-export const DEFAULT_SOLANA_ENDPOINTS = ['https://api.mainnet-beta.solana.com'];
+export const DEFAULT_SOLANA_ENDPOINTS = [
+  'https://api.mainnet-beta.solana.com',
+  'https://solana-rpc.publicnode.com',
+];
 
 /** `revert`: the contract answered by reverting. `rpc`: no endpoint could answer. */
 export type RpcErrorKind = 'revert' | 'rpc';

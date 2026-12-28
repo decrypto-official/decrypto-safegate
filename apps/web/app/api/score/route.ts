@@ -12,13 +12,10 @@ import { analyse } from '@safegate/pipeline.js';
 import { PatternLoadError } from '@safegate/patterns/resolve.js';
 import { RegistryLoadError } from '@safegate/registry/lookup.js';
 import { UnscoreableAddressError } from '@safegate/errors.js';
-import type { Chain } from '@safegate/types.js';
+import { addressProblem } from '@safegate/address.js';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
-
-const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
-const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export async function GET(request: Request): Promise<NextResponse> {
   const { searchParams } = new URL(request.url);
@@ -32,21 +29,11 @@ export async function GET(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: 'address is required' }, { status: 400 });
   }
 
-  const valid = chain === 'ethereum' ? EVM_ADDRESS.test(address) : SOLANA_ADDRESS.test(address);
-  if (!valid) {
-    return NextResponse.json(
-      {
-        error:
-          chain === 'ethereum'
-            ? 'that does not look like an Ethereum address (expected 0x followed by 40 hex characters)'
-            : 'that does not look like a Solana mint address (expected 32 to 44 base58 characters)',
-      },
-      { status: 400 }
-    );
-  }
+  const problem = addressProblem(chain, address);
+  if (problem) return NextResponse.json({ error: problem }, { status: 400 });
 
   try {
-    const score = await analyse(chain as Chain, address);
+    const score = await analyse(chain, address);
     return NextResponse.json(score, {
       // Scores are point-in-time. An upgradeable contract can change next block,
       // so a short cache is honest and a long one is not.

@@ -18,6 +18,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { loadRegistry, type RegistryEntry } from '../registry/lookup.js';
 import { findDataDir } from '../data-root.js';
+import { runIfEntry } from './terminal.js';
 
 export function renderDisclosure(entries: RegistryEntry[]): string {
   const byChain = (chain: string) => entries.filter((e) => e.chain === chain);
@@ -99,7 +100,4 @@ async function main(): Promise<void> {
   console.log(`wrote ${target} from ${entries.length} registry entries`);
 }
 
-main().catch((err) => {
-  console.error(`disclosure failed: ${(err as Error).message}`);
-  process.exit(1);
-});
+runIfEntry(import.meta.url, main, 'disclosure failed');

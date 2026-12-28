@@ -11,15 +11,9 @@
 
 import { analyse } from '../pipeline.js';
 import { runVerify } from './verify.js';
-import type { Chain, Score, Signal } from '../types.js';
-
-const RESET = '\x1b[0m';
-const DIM = '\x1b[2m';
-const BOLD = '\x1b[1m';
-const RED = '\x1b[31m';
-const YELLOW = '\x1b[33m';
-const GREEN = '\x1b[32m';
-const BLUE = '\x1b[34m';
+import { addressProblem } from '../address.js';
+import { AXES, type Score, type Signal } from '../types.js';
+import { RESET, DIM, BOLD, RED, YELLOW, GREEN, BLUE, runIfEntry } from './terminal.js';
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -54,11 +48,17 @@ ${BOLD}safegate${RESET}  open, reproducible token risk structure
     process.exit(args[0] === 'score' ? 1 : 0);
   }
 
-  const chain = args[1] as Chain;
+  const chain = args[1];
   const address = args[2] as string;
 
   if (chain !== 'ethereum' && chain !== 'solana') {
     console.error(`unknown chain "${chain}". use ethereum or solana.`);
+    process.exit(1);
+  }
+
+  const problem = addressProblem(chain, address);
+  if (problem) {
+    console.error(problem);
     process.exit(1);
   }
 
@@ -86,7 +86,7 @@ function render(s: Score): void {
   }
 
   console.log(`\n${BOLD}AXES${RESET} ${DIM}(higher is worse)${RESET}`);
-  for (const axis of ['control', 'transparency', 'exit'] as const) {
+  for (const axis of AXES) {
     const a = s.axes[axis];
 
     // Nothing resolved is not a score of zero. A blank bar reading "0" would be
@@ -115,7 +115,7 @@ function render(s: Score): void {
   console.log(`${BOLD}INCIDENT${RESET}      ${DIM}${typeof s.incident === 'string' ? s.incident : 'flags present'}${RESET}`);
 
   console.log(`\n${BOLD}SIGNALS${RESET}`);
-  const all = (['control', 'transparency', 'exit'] as const).flatMap((a) => s.axes[a].signals);
+  const all = AXES.flatMap((a) => s.axes[a].signals);
   for (const signal of all.sort(byState)) {
     console.log(`  ${stateTag(signal)} ${BOLD}${signal.capability}${RESET} ${DIM}[${signal.axis}]${RESET}`);
     console.log(`      ${DIM}${wrap(signal.reasoning, 74, 6)}${RESET}`);
@@ -204,7 +204,4 @@ function wrap(text: string, width: number, indent: number): string {
   return lines.join('\n' + ' '.repeat(indent));
 }
 
-main().catch((err) => {
-  console.error(`\n${RED}error:${RESET} ${(err as Error).message}\n`);
-  process.exit(1);
-});
+runIfEntry(import.meta.url, main, 'error');
