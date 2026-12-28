@@ -10,12 +10,11 @@
  * If you ever need I/O here, you need a different file.
  */
 
+import { AXES } from '../types.js';
 import type { Axis, AxisResult, Disagreement, DictionaryGap, GapScanStatus, Score, Signal, UnverifiedReference, Chain } from '../types.js';
 import { CAPABILITY_WEIGHT } from '../signals/normalise.js';
 
 export const METHODOLOGY_VERSION = '0.3.0';
-
-const AXES: Axis[] = ['control', 'transparency', 'exit'];
 
 /** Always present, regardless of the token. These are the honest bounds of the method. */
 export const STANDING_LIMITATIONS = [
@@ -94,8 +93,8 @@ export function score(input: ScoreInput): Score {
   // cover, and because a reader who sees only the axes would otherwise take an
   // incomplete reading for a complete one.
   //
-  // It deliberately does not reduce coverage. Since 0.2.0 coverage already
-  // counts every capability, with an unread one as UNKNOWN. A gap is a
+  // It deliberately does not reduce coverage. Coverage already counts every
+  // capability, with an unread one as UNKNOWN. A gap is a
   // function the dictionary cannot read on a capability that is already
   // resolved or already UNKNOWN, so folding it into coverage would count the
   // same blind spot twice.
@@ -147,8 +146,7 @@ export function score(input: ScoreInput): Score {
     ...(input.name ? { name: input.name } : {}),
     axes,
     coverage: { scored, applicable, ratio: applicable === 0 ? 0 : scored / applicable },
-    // Model 1's incident axis. A literal, never a number.
-    // A bare 0 reads as "no incidents, therefore safe", which is false for any
+    // A literal, never a number. A bare 0 reads as "no incidents, therefore safe", which is false for any
     // fresh token. Until a transaction-history adapter exists, this says so.
     incident: 'insufficient-data',
     disagreements: input.disagreements,

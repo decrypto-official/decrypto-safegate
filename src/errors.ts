@@ -8,7 +8,7 @@ import type { Chain } from './types.js';
  * `no-account`           a Solana address with no account
  * `not-a-mint`           a Solana account that is not a token mint
  *
- * Before 0.2.0 these produced a score. Every probe on an empty address reads as
+ * These must not produce a score. Every probe on an empty address reads as
  * "checked, nothing there", which is 0 on every axis at 100% coverage: the
  * best result the tool can print, for an address that holds no token.
  */

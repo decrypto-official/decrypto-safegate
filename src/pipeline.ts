@@ -83,10 +83,8 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
     // A failed read of either is a failed scan; what was read is still
     // reported.
     //
-    // This runs before the capabilities are settled, because since 0.6.0 the
-    // dispatch surface it produces is what decides metadata mutability.
-    // `implementationAddresses` only reads observations a pattern produced, so
-    // the pattern reads alone answer it.
+    // This runs before the capabilities are settled, because the dispatch
+    // surface it produces is what decides metadata mutability.
     const implementations: ImplementationCode[] = [];
     let implementationUnread = false;
     for (const implementation of implementationAddresses(patterns, patternReads)) {
@@ -128,9 +126,8 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
     }
 
     // The metadata account is where name, symbol, URI and their update
-    // authority live. Before 0.2.0 it was never fetched, so metadata
-    // mutability was UNKNOWN on every Solana token. A failed read stays
-    // UNKNOWN; a missing account is a verified absence.
+    // authority live. A failed read stays UNKNOWN; a missing account is a
+    // verified absence.
     let tokenMeta: TokenMetaRecord | null = null;
     try {
       tokenMeta = await fetchTokenMetadata(client, address);
@@ -205,8 +202,7 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
 /**
  * The contract's complete dispatch surface, or undefined if it is not complete.
  *
- * Undefined whenever anything behind it failed to read, and "failed to read" is
- * broader than it first looks. Three separate ways the surface can have a hole:
+ * Three ways the surface can have a hole:
  *
  *  1. The bytecode itself, or an implementation we know about, could not be
  *     fetched.
@@ -221,12 +217,9 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
  *     answering `symbol()` is code we never scanned, and an absence read off
  *     that surface is an absence of nothing.
  *
- * Each of these costs coverage when it fires and prevents a false clean
- * reading when it matters, which is the trade this whole reading is built on.
- *
- * `bytecodeFixed` is deliberately pessimistic for the same reason: being wrong
- * in that direction only costs coverage, while being wrong in the other
- * publishes a clean reading of a token that can rewrite itself.
+ * `bytecodeFixed` is deliberately pessimistic: being wrong in that direction
+ * only costs coverage, while being wrong in the other publishes a clean reading
+ * of a token that can rewrite itself.
  */
 function evmSurface(
   bytecode: string | null,

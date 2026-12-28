@@ -43,12 +43,6 @@ export function ScoreResult({ score }: { score: Score }) {
       <div className="panel enter">
         <div className="panel-body" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'baseline' }}>
           <div>
-            {/* An h1, not a div. The only h1 on this route lived in the
-                pre-search intro and unmounted as soon as a score arrived, so
-                the result view had no h1 at all and the token's name — the most
-                important word on the page — was not a heading. Navigating by
-                heading landed on "Axes" and "Signals" without ever announcing
-                which token was being read. */}
             <h1 style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-bold)', letterSpacing: '-0.02em', margin: 0 }}>
               {score.symbol ?? 'Unknown token'}
               {score.name && score.name !== score.symbol && (
@@ -64,11 +58,6 @@ export function ScoreResult({ score }: { score: Score }) {
           <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
             {score.registryEntry ? (
               <>
-                {/* Plain. Tinted with --expected this was the most saturated
-                    shape above the fold, so the first thing the eye reached on
-                    a risk report was a piece of provenance metadata rather than
-                    the axes. --expected also means a specific thing about a
-                    capability, and this is not one. */}
                 <div className="tag">registry: {score.registryEntry.archetype}</div>
                 <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-faint)', marginTop: 6 }}>
                   verified {score.registryEntry.verifiedAt} by {score.registryEntry.approvedBy}
@@ -112,13 +101,8 @@ export function ScoreResult({ score }: { score: Score }) {
                   <div key={axis} style={{ marginBottom: 14 }}>
                     <div className="meter" style={{ marginBottom: 4 }}>
                       <span className="meter-label">{axis}</span>
-                      {/* An unassessed axis gets a hatched track, not an empty
-                          one. Empty read identically to a genuine zero: Exit
-                          scoring 0 (we checked, nothing found) and Transparency
-                          resolving nothing produced the same flat grey bar, and
-                          the bar is the element with the most visual weight per
-                          axis. Anyone scanning bars rather than numbers could
-                          not tell "confirmed clear" from "we know nothing". */}
+                      {/* An unassessed axis gets a hatched track: an empty one reads as a
+                          genuine zero. */}
                       <div className={assessed ? 'meter-track' : 'meter-track meter-track-unread'}>
                         {assessed && (
                           <div
@@ -127,11 +111,8 @@ export function ScoreResult({ score }: { score: Score }) {
                           />
                         )}
                       </div>
-                      {/* n/a is neutral, never amber. --unknown means "we could
-                          not check this capability"; reusing it for an
-                          unassessed axis put "nothing resolved" in the same
-                          colour as Control's resolved 50, so the two read as
-                          the same severity band at a glance. */}
+                      {/* n/a is neutral, never amber: --unknown means one capability we could
+                          not check, and Control's resolved 50 is amber too. */}
                       <span
                         className="meter-value"
                         style={{ color: assessed ? severity(a.value) : 'var(--text-faint)' }}
@@ -345,18 +326,9 @@ export function ScoreResult({ score }: { score: Score }) {
 /**
  * One capability, read. Two rows, one signal.
  *
- * The design spec asks for a table here, one row per signal, with real table
- * markup and scoped headers. A previous pass replaced it with a list of
- * articles, which fixed a genuine problem — the reasoning was a multi-sentence
- * paragraph crushed into the fifth column of five, at whatever width the four
- * fixed columns left over — and broke both rules to do it.
- *
- * Two rows per signal satisfies all of it. The scannable fields stay a real
- * table the eye can read down a column and a screen reader can navigate by
- * header. The reasoning spans the full width underneath, at prose size and
- * measure, always visible: reasoning behind a disclosure control is a bare
- * score waiting to be screenshotted, which is the one thing the spec's first
- * and highest rule forbids.
+ * The scannable fields are a real table row a screen reader can navigate by
+ * header. The reasoning spans the full width underneath, always visible: behind
+ * a disclosure control it would leave a bare state waiting to be screenshotted.
  *
  * Each pair is grouped in its own tbody so the two rows are one record.
  */

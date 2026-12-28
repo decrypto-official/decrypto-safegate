@@ -1,11 +1,6 @@
 /**
  * Keyboard and ARIA wiring for a selectable table row.
  *
- * The pattern browser and the registry browser are the only route to any record
- * but the first, so their rows have to answer the keyboard. Both had the same
- * handler pasted into them, which is the shape of thing that drifts: the next
- * time one gains Home/End or arrow-key navigation, the other will not.
- *
  * The row keeps its implicit `row` role. Putting `role="button"` on a <tr>
  * overrides it, which stops the cells being cells and throws away the column
  * headers — undoing the table semantics that are the reason for using a table.

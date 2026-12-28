@@ -4,20 +4,14 @@
  * The Solana counterpart of selectors.ts, and the closer of the two to a real
  * measurement.
  *
- * On EVM the surface is runtime bytecode: a 4-byte selector proves the contract
- * can dispatch that function, which tells us our answer is incomplete without
- * telling us the capability is live. On Solana the surface is the mint's
- * extension list, and that list is not a set of things the mint could do — it
- * is the set of things it is configured to do, right now, each with its
- * authority named in the account. An extension nobody reads is therefore a
- * stronger finding than an unread selector: not "we may be missing something"
- * but "this power is switched on and we did not report it".
+ * On EVM a selector in bytecode proves only that the contract can dispatch a
+ * function. On Solana the mint's extension list is what it is configured to do
+ * right now, so an extension nobody reads is a stronger finding.
  *
  * The legacy Token program has no extension list. That is not a blind spot: a
  * legacy mint's entire privileged surface is `mintAuthority` and
- * `freezeAuthority`, both of which the dictionary reads, so the scan genuinely
- * runs on those mints and genuinely finds nothing. Reporting that as
- * `not-applicable` understated what we know.
+ * `freezeAuthority`, both of which the dictionary reads, so the scan counts as
+ * run and finds nothing.
  *
  * This module reports. It does not score. See the note in pipeline.ts.
  */
@@ -189,17 +183,19 @@ export function mintExtensionTable(): {
 const BY_NAME: Map<string, MintExtension> = new Map(MINT_EXTENSIONS.map((e) => [e.extension, e]));
 
 /**
- * The extension names configured on a mint, in the order the RPC returned them.
- *
- * Returns null when there is no list at all, which the caller must not treat as
- * an empty list: a legacy mint and an unreadable account both produce no array,
- * and only one of them is a fact about the token.
+ * The extension list on a mint account, or null when there is none. Null is not
+ * an empty list: a legacy mint and an unreadable account both produce it, and
+ * only one of them is a fact about the token.
  */
+export function extensionList(mintAccount: Record<string, unknown> | null): unknown[] | null {
+  const info = (mintAccount as { data?: { parsed?: { info?: Record<string, unknown> } } } | null)?.data?.parsed?.info;
+  return Array.isArray(info?.extensions) ? info.extensions : null;
+}
+
+/** The extension names configured on a mint, in the order the RPC returned them. */
 export function extensionNames(mintAccount: Record<string, unknown> | null): string[] | null {
-  if (mintAccount === null) return null;
-  const info = (mintAccount as { data?: { parsed?: { info?: Record<string, unknown> } } }).data?.parsed?.info;
-  const list = info?.extensions;
-  if (!Array.isArray(list)) return null;
+  const list = extensionList(mintAccount);
+  if (list === null) return null;
 
   return list
     .map((e) => (typeof e === 'object' && e !== null ? (e as { extension?: unknown }).extension : undefined))

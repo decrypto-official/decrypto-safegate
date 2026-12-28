@@ -10,8 +10,7 @@
 import { RpcClient, DEFAULT_SOLANA_ENDPOINTS } from './rpc.js';
 import { findMetadataPda, parseMetadata, METADATA_PROGRAM_ID } from './metaplex.js';
 
-export const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
-export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
+const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 
 export interface SolanaMint {
   address: string;
@@ -21,10 +20,6 @@ export interface SolanaMint {
   /** The parsed account type the node reported, e.g. `mint`, `account`. Null if unparsed. */
   accountType: string | null;
   isToken2022: boolean;
-  decimals: number | null;
-  supply: string | null;
-  mintAuthority: string | null;
-  freezeAuthority: string | null;
   /** The full parsed info block, so pattern resolution can read arbitrary fields. */
   raw: Record<string, unknown> | null;
 }
@@ -54,10 +49,6 @@ export async function fetchMint(client: RpcClient, mint: string): Promise<Solana
       programId: '',
       accountType: null,
       isToken2022: false,
-      decimals: null,
-      supply: null,
-      mintAuthority: null,
-      freezeAuthority: null,
       raw: null,
     };
   }
@@ -71,10 +62,6 @@ export async function fetchMint(client: RpcClient, mint: string): Promise<Solana
     programId: value.owner,
     accountType: typeof parsed?.type === 'string' ? parsed.type : null,
     isToken2022: value.owner === TOKEN_2022_PROGRAM,
-    decimals: typeof info.decimals === 'number' ? info.decimals : null,
-    supply: typeof info.supply === 'string' ? info.supply : null,
-    mintAuthority: (info.mintAuthority as string | null) ?? null,
-    freezeAuthority: (info.freezeAuthority as string | null) ?? null,
     raw: { data: { parsed: { info } } },
   };
 }

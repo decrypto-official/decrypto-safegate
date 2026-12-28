@@ -1,8 +1,6 @@
 name: CI
 
 # Runs once per commit: on push to main, on pull requests, and by hand.
-# Pushing to a branch that is also a PR used to start two runs for one
-# commit, and the cancelled one showed on the PR as a failure.
 # Everything here is offline: no public RPC endpoint is touched, so a bad
 # minute on a node cannot block a merge. Live reads run nightly in live.yml.
 on:
@@ -20,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: ['20', '22']
+        node: ['22', '24']
     steps:
       - uses: actions/checkout@v4
 
@@ -30,6 +28,11 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # Before the tests: they cover the dashboard's endpoint and result page.
+      - name: Install web deps
+        run: npm ci
+        working-directory: apps/web
 
       - name: Typecheck
         run: npm run typecheck
@@ -46,10 +49,6 @@ jobs:
       # and run in live.yml.
       - name: Test
         run: npm test
-
-      - name: Install web deps
-        run: npm ci
-        working-directory: apps/web
 
       # `next build` succeeding is not enough: the engine reads patterns/ and
       # registry/ from disk at request time. The build script runs verify-trace,

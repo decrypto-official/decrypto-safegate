@@ -5,12 +5,8 @@ import { useEffect, useState } from 'react';
 /**
  * A number that draws in from 0 on first paint, then holds.
  *
- * DESIGN.md §7 allows a chart to draw in on first paint and forbids tickers.
- * This is the former: one run of 400ms, ending on the true value, never
- * looping, never re-triggered by scrolling. The denominator beside every
- * score stays static for the whole run, so the count-up never shows a number
- * without the coverage that qualifies it. prefers-reduced-motion skips
- * straight to the value.
+ * The denominator beside every score stays static for the whole run, so the
+ * count-up never shows a number without the coverage that qualifies it.
  */
 export const DRAW_MS = 400;
 

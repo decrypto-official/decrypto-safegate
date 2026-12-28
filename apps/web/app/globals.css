@@ -1,40 +1,13 @@
 /*
- * Safegate design system.
+ * Safegate design system. The rules this file relies on:
  *
- * The binding rules live in an internal design document that is deliberately
- * unpublished, so the ones this file enforces are stated here for anyone
- * reading only the repository. Where the implementation diverges from that
- * document, the divergence is noted at the token concerned rather than left to
- * be discovered later.
- *
- * Rules enforced structurally rather than left to the discipline of whoever
- * writes the next component:
- *
- *   1. The shell fills the viewport. There is no max-width on any container.
- *      Narrow centred columns with dead margins either side are the single
- *      clearest tell of a generated interface, and this is a dashboard.
- *   2. State colour is semantic. The four state colours mean exactly one thing
+ *   1. State colour is semantic. The four state colours mean exactly one thing
  *      each and are never reused for emphasis, branding or decoration.
- *   3. Type comes from the scale below. No component sets a pixel size inline.
- *      Before this existed there were 25 hardcoded `fontSize: 11` and four
- *      `fontSize: 10` across the components, which is why nothing lined up and
- *      why raising the base size alone would have fixed nothing.
- *   4. Every text colour passes WCAG AA (4.5:1) on every surface it is used on.
- *      Contrast is measured, not eyeballed: the ratios are recorded beside the
- *      tokens so a future change cannot quietly regress one.
- *   5. Motion is one-shot and explanatory. Figures draw in once on first paint
- *      (bars, ring, radar and their numbers, 400ms), clickable regions show a
- *      box on hover and focus (140ms), and nothing loops except the read line
- *      and the skeleton while a lookup is in flight. DIVERGENCE from the
- *      internal design document as first written, which excluded number
- *      tickers outright; amended 2026-09-06 to allow a single draw-in with the
- *      denominator static beside the number. prefers-reduced-motion removes all
- *      of it, delays included.
- *
- * On sizing: 14px is the body size, not 13px. Every dense-data design system
- * worth copying — GitHub Primer, Vercel Geist, IBM Carbon's productive set,
- * Ant Design — puts dense UI body text at 14px. Linear runs 13px, but as
- * caption and secondary text rather than as body.
+ *   2. Type comes from the scale below. No component sets a pixel size inline.
+ *   3. Every text colour passes WCAG AA (4.5:1) on every surface it is used on.
+ *      The measured ratios are recorded beside the tokens.
+ *   4. Motion is one-shot, except the read line and skeleton while a lookup is
+ *      in flight. prefers-reduced-motion removes all of it.
  */
 
 :root {
@@ -48,14 +21,8 @@
      AA needs 4.5:1 for body text; the large-text exemption starts around 24px
      and so applies to nothing here. */
   --text: #e6ebf4;        /* 16.75 / 15.78 / 14.56 */
-  --text-dim: #8a97ad;    /*  6.78 /  6.39 /  5.90 — as specified */
-  /* DIVERGENCE from the specified #55627a, which measures 3.26 / 3.07 / 2.83
-     and so fails the 4.5:1 floor the same design document sets for text, at
-     every surface it is used on: the specified palette contradicted the
-     specified accessibility rule. Raised to the nearest value in the same hue
-     that clears it, and used at 12px rather than 10px.
-
-     #8794a8 was the first pass and sat within 4% of --text-dim, which collapsed
+  --text-dim: #8a97ad;    /*  6.78 /  6.39 /  5.90 */
+  /*      #8794a8 was the first pass and sat within 4% of --text-dim, which collapsed
      the two secondary tiers into one: "no source" and the axis beside it, or a
      nav label and a nav item, became the same grey. This is a visible step
      darker and still clears the floor on every surface. */

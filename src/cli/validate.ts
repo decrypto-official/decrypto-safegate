@@ -12,20 +12,16 @@
 import { z } from 'zod';
 import { loadPatterns } from '../patterns/resolve.js';
 import { loadRegistry } from '../registry/lookup.js';
+import { capabilitySchema } from '../scoring/schema.js';
+import { EVM_ADDRESS, SOLANA_ADDRESS } from '../address.js';
+import { runIfEntry } from './terminal.js';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
-const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-
-const CAPABILITIES = [
-  'upgradeability', 'mint-authority', 'freeze-authority', 'admin-authority',
-  'metadata-mutability', 'transfer-restriction', 'fee-control',
-] as const;
 
 const patternSchema = z.object({
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   chainFamily: z.enum(['evm', 'solana']),
-  capability: z.enum(CAPABILITIES),
+  capability: capabilitySchema,
   method: z.object({
     kind: z.enum(['storage-slot', 'call-selector', 'account-field', 'account-extension']),
     storageSlot: z.string().regex(/^0x[0-9a-fA-F]{64}$/).optional(),
@@ -78,7 +74,7 @@ const registrySchema = z.object({
   issuer: z.object({ name: z.string().min(1) }).passthrough(),
   archetype: z.string(),
   expectedCapabilities: z.array(z.object({
-    capability: z.enum(CAPABILITIES),
+    capability: capabilitySchema,
     justification: z.string().min(30, 'justification must explain why the token needs this capability'),
     constrainedBy: z.string().optional(),
   })),
@@ -173,7 +169,4 @@ async function main(): Promise<void> {
   console.log('\nall checks passed\n');
 }
 
-main().catch((err) => {
-  console.error(`validate failed: ${(err as Error).message}`);
-  process.exit(1);
-});
+runIfEntry(import.meta.url, main, 'validate failed');

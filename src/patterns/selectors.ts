@@ -1,21 +1,10 @@
 /**
  * Finding capabilities the dictionary cannot read.
  *
- * LIMITATIONS.md §5 names this as the failure mode this project considers most
- * likely: "a token using an admin pattern we have never seen will under-report
- * its capabilities, and we will not know it happened." Until now that gap was
- * completely invisible. No pattern matched, so nothing was emitted, and the
- * token read as clean — the tool's own version of treating absence as safety.
- *
  * A contract's runtime bytecode contains the 4-byte selector of every function
  * it dispatches. So we can ask a question the dictionary cannot: does this
  * contract answer to a privileged function that no pattern of ours reads? That
- * does not tell us the capability is live — only reading it does — but it does
- * tell us our answer is incomplete, which is the part currently missing.
- *
- * Selectors are derived from signatures via keccak256 rather than hand-copied
- * as hex. A wrong constant here would produce a table matching nothing, and the
- * report would be quietly useless instead of visibly broken.
+ * does not tell us the capability is live, only that our answer is incomplete.
  *
  * This module reports. It does not score. See the note in pipeline.ts.
  */
@@ -72,10 +61,9 @@ const PRIVILEGED_FUNCTIONS: PrivilegedFunction[] = [
   { signature: 'setMinter(address)', capability: 'mint-authority', implies: 'the minting authority can be reassigned' },
   { signature: 'addMinter(address)', capability: 'mint-authority', implies: 'additional minters can be appointed' },
   { signature: 'mint(uint256)', capability: 'mint-authority', implies: 'new supply can be created' },
-  // burnFrom(address,uint256) left this table in 0.5.0. OpenZeppelin's spends
-  // the caller's allowance, so anyone can call it on funds approved to them:
-  // ordinary ERC-20 surface, not a power held over anyone. On a sample of 40
-  // launch-week tokens it was the second largest source of false gaps.
+  // burnFrom(address,uint256) is deliberately not here. OpenZeppelin's spends
+  // the caller's allowance, so it is ordinary ERC-20 surface, and listing it
+  // was the second largest source of false gaps on 40 launch-week tokens.
 
   // Freezing a specific holder.
   { signature: 'freeze(address)', capability: 'freeze-authority', implies: 'an individual holder can be frozen' },
@@ -87,10 +75,8 @@ const PRIVILEGED_FUNCTIONS: PrivilegedFunction[] = [
   { signature: 'setBots(address[],bool)', capability: 'freeze-authority', implies: 'addresses can be marked as bots and blocked' },
   { signature: 'addBots(address[])', capability: 'freeze-authority', implies: 'addresses can be marked as bots and blocked' },
 
-  // Blocking one holder is freeze authority, the same capability a Solana
-  // freeze authority holds. Since 0.2.0 the dictionary reads it through the
-  // isBlacklisted getters, and the write functions stay here so a contract
-  // with a blacklist and no readable getter is still reported.
+  // The dictionary reads blacklists through their getters. The write functions
+  // stay here so a contract with no readable getter is still reported.
   { signature: 'blacklist(address)', capability: 'freeze-authority', implies: 'an address can be blocked from transacting' },
   { signature: 'addBlackList(address)', capability: 'freeze-authority', implies: 'an address can be added to a block list' },
   { signature: 'blockAccount(address)', capability: 'freeze-authority', implies: 'an account can be blocked' },
@@ -109,9 +95,8 @@ const PRIVILEGED_FUNCTIONS: PrivilegedFunction[] = [
   { signature: 'setMaxTxAmount(uint256)', capability: 'transfer-restriction', implies: 'the per-transaction limit can be changed' },
   { signature: 'setMaxWallet(uint256)', capability: 'transfer-restriction', implies: 'the per-wallet limit can be changed' },
 
-  // Economics. setParams is Tether's: since 0.3.0 the dictionary reads its
-  // getter, and the write function stays here for a contract that carries
-  // the switch under a getter we do not read.
+  // Economics. setParams is Tether's; it stays for a contract that carries the
+  // switch under a getter the dictionary does not read.
   { signature: 'setParams(uint256,uint256)', capability: 'fee-control', implies: 'a transfer fee and its cap can be set' },
   { signature: 'setFee(uint256)', capability: 'fee-control', implies: 'a transfer fee can be changed' },
   { signature: 'setFeeRate(uint256)', capability: 'fee-control', implies: 'the fee rate can be changed' },
@@ -130,47 +115,26 @@ const PRIVILEGED_FUNCTIONS: PrivilegedFunction[] = [
   { signature: 'setMarketingWallet(address)', capability: 'fee-control', implies: 'where the fee is sent can be changed' },
   { signature: 'setTaxWallet(address)', capability: 'fee-control', implies: 'where the fee is sent can be changed' },
 
-  // Metadata. Rarer on a plain ERC-20 than on an NFT, but a mutable URI is how
-  // a token's public identity gets rewritten after people have looked at it.
-  //
-  // This block carries a second job since 0.6.0: it is the set that decides
-  // whether metadata mutability can be read ABSENT on a contract whose
-  // bytecode is fixed. See METADATA_MUTATORS below. A spelling missing from
-  // here is not only an unreported gap, it is a false clean reading, so the
-  // bar for leaving one out is higher than for the other capabilities.
+  // Metadata. This block has a second job: it is the set that decides whether
+  // metadata mutability can be read ABSENT on fixed bytecode (METADATA_MUTATORS
+  // below). A spelling missing here is a false clean reading, not only an
+  // unreported gap, so guessing wide is the cheaper mistake: a signature nobody
+  // dispatches costs one line. Entries are limited to names that can only mean
+  // metadata; ambiguous numeric setters stay on the watchlist in cli/sweep.ts,
+  // which is how new spellings are found.
   { signature: 'setBaseURI(string)', capability: 'metadata-mutability', implies: 'token metadata can be repointed' },
   { signature: 'setTokenURI(uint256,string)', capability: 'metadata-mutability', implies: 'the metadata of a specific token can be rewritten' },
   { signature: 'setContractURI(string)', capability: 'metadata-mutability', implies: 'contract-level metadata can be rewritten' },
-  // The ERC-20 spellings. None appeared on the 52 tokens scanned for 0.6.0 and
-  // all four were added on the argument that an absence must be an absence of
-  // something named. The 400-token sweep for 0.7.0 found them on 11 tokens, so
-  // the speculative additions were the ones doing the work.
   { signature: 'setName(string)', capability: 'metadata-mutability', implies: 'the token name can be rewritten' },
   { signature: 'setSymbol(string)', capability: 'metadata-mutability', implies: 'the token symbol can be rewritten' },
   { signature: 'setNameAndSymbol(string,string)', capability: 'metadata-mutability', implies: 'the token name and symbol can be rewritten' },
   { signature: 'setTokenInformation(string,string)', capability: 'metadata-mutability', implies: 'the token name and symbol can be rewritten' },
-  // Found by that sweep, each on a live mainnet token, and each one a token
-  // that read as a verified clean absence until it was listed here. These are
-  // why the list is measured rather than reasoned about: every one is an
-  // ordinary spelling that simply nobody had written down.
   { signature: 'setTokenURI(string)', capability: 'metadata-mutability', implies: 'the token-level metadata URI can be repointed' },
   { signature: 'setNameSymbol(string,string)', capability: 'metadata-mutability', implies: 'the token name and symbol can be rewritten' },
   { signature: 'changeNameAndSymbol(string,string)', capability: 'metadata-mutability', implies: 'the token name and symbol can be rewritten' },
   // The write half of the derived-balance mechanism meta-scaled-balance reads.
-  // Two arities: the sweep found the one-argument form on a live token.
   { signature: 'rebase(uint256,int256)', capability: 'metadata-mutability', implies: 'every holder’s displayed balance can be rescaled in one call' },
   { signature: 'rebase(uint256)', capability: 'metadata-mutability', implies: 'every holder’s displayed balance can be rescaled in one call' },
-
-  // Everything below was a guess, and is here because guessing wide is the
-  // cheaper mistake. `npm run sweep` watches for spellings the table does not
-  // have; two independent 400-token samples each surfaced new ones, so the list
-  // was not converging by being added to four at a time. A signature here that
-  // no contract ever dispatches costs a line of code. One that is missing while
-  // a real contract dispatches it costs a published "cannot be present" on a
-  // token whose name can in fact be rewritten, which is the failure this whole
-  // table exists to prevent. Entries are kept to names that unambiguously mean
-  // metadata: a generic numeric setter could be anything, so those stay on the
-  // sweep's watchlist rather than being adopted here on a guess.
   { signature: 'updateName(string)', capability: 'metadata-mutability', implies: 'the token name can be rewritten' },
   { signature: 'updateSymbol(string)', capability: 'metadata-mutability', implies: 'the token symbol can be rewritten' },
   { signature: 'changeName(string)', capability: 'metadata-mutability', implies: 'the token name can be rewritten' },
@@ -281,19 +245,10 @@ export function metadataMutatorSignatures(): readonly string[] {
  * the table above or in this set, and a test enforces that — otherwise a new
  * capability silently becomes undetectable, which is the same invisible-gap
  * problem this module exists to solve, one level up.
- *
- * `freeze-authority` stays in the table despite being a Solana concept,
- * because the EVM equivalents (freeze, freezeAccount) do exist on some tokens.
  */
 const NOT_APPLICABLE_ON_EVM: ReadonlySet<Capability> = new Set<Capability>();
 
-/**
- * The table and its declared exclusions, for the completeness tests.
- *
- * One accessor rather than several narrow ones: a test that derives what it
- * needs from the real table cannot fall out of step with it, whereas a helper
- * per question is more surface to keep in sync for no extra safety.
- */
+/** The table and its declared exclusions, for the completeness tests. */
 export function privilegedFunctionTable(): {
   functions: readonly PrivilegedFunction[];
   notScannedOnEvm: ReadonlySet<Capability>;
@@ -353,10 +308,8 @@ export interface ImplementationCode {
  * their slot holds one (`method.pointsTo: implementation`).
  *
  * A proxy's own bytecode dispatches upgradeTo and little else; every
- * privileged function lives in the implementation. A scan that stops at the
- * proxy therefore reports nothing for exactly the tokens most worth scanning,
- * and before 0.3.0 it did. A beacon slot holds the beacon, not the code, and
- * is not followed.
+ * privileged function lives in the implementation. A beacon slot holds the
+ * beacon, not the code, and is not followed.
  */
 export function implementationAddresses(patterns: Pattern[], observations: Observation[]): string[] {
   const pointing = new Set(patterns.filter((p) => p.method.pointsTo === 'implementation').map((p) => p.id));

@@ -7,7 +7,7 @@ function truncate(address: string): string {
 }
 
 /**
- * An address, truncated the one way DESIGN.md §5 allows, with the full value
+ * An address, truncated, with the full value
  * copied on click. Says "copied" for a moment, then goes quiet.
  */
 export function CopyAddress({ chain, address }: { chain: string; address: string }) {

@@ -6,10 +6,6 @@
  *   npm run disclosure            rewrite DISCLOSURE.md
  *   npm run disclosure -- --check exit 1 if DISCLOSURE.md is stale
  *
- * GOVERNANCE.md says disclosure is generated, not hand-maintained. Before
- * 0.2.0 nothing generated it: the file said 20 entries while the registry
- * held 21. The check runs in CI so it cannot drift again.
- *
  * The "as of" date is the newest verifiedAt in the registry, not the wall
  * clock, so regenerating on an unchanged registry produces an identical file.
  */
@@ -18,6 +14,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { loadRegistry, type RegistryEntry } from '../registry/lookup.js';
 import { findDataDir } from '../data-root.js';
+import { runIfEntry } from './terminal.js';
 
 export function renderDisclosure(entries: RegistryEntry[]): string {
   const byChain = (chain: string) => entries.filter((e) => e.chain === chain);
@@ -99,7 +96,4 @@ async function main(): Promise<void> {
   console.log(`wrote ${target} from ${entries.length} registry entries`);
 }
 
-main().catch((err) => {
-  console.error(`disclosure failed: ${(err as Error).message}`);
-  process.exit(1);
-});
+runIfEntry(import.meta.url, main, 'disclosure failed');

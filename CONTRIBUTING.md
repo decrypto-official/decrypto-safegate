@@ -42,7 +42,7 @@ Weights, axis mapping, formula, and what counts as applicable. Requires a versio
 ## Code
 
 - `src/scoring/model2.ts` stays pure. A PR adding I/O there is rejected regardless of what it does.
-- `npm test` is offline and runs on every PR. `npm run test:live` reads mainnet and runs nightly; run it by hand before a release and when you change a pattern.
+- `npm test` is offline and runs on every PR. It covers the dashboard too, so run `npm ci` in `apps/web` once first. `npm run test:live` reads mainnet and runs nightly; run it by hand before a release and when you change a pattern.
 - `npm run validate` and `npm run disclosure:check` must pass.
 - Comments explain why, not what.
 

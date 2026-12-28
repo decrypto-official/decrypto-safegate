@@ -7,6 +7,9 @@ name: Live
 # Nightly rather than per commit: the reads take minutes, public endpoints
 # rate limit, and a node having a bad minute must not block a merge. Run it
 # by hand from the Actions tab before a release.
+#
+# GitHub switches a scheduled workflow off after 60 days without a commit.
+# Re-enable it from the Actions tab when picking the project up again.
 on:
   schedule:
     - cron: '0 3 * * *'
@@ -24,6 +27,9 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      - run: npm ci
+        working-directory: apps/web
 
       - name: Live regression locks
         run: npm run test:live

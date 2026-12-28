@@ -21,8 +21,9 @@ export type Capability =
   | 'transfer-restriction'
   | 'fee-control';
 
-/** The three axes. See METHODOLOGY.md for the capability to axis mapping. */
-export type Axis = 'control' | 'transparency' | 'exit';
+/** The three axes, in the order they are always shown. METHODOLOGY.md has the capability mapping. */
+export const AXES = ['control', 'transparency', 'exit'] as const;
+export type Axis = (typeof AXES)[number];
 
 /**
  * PRESENT  the capability exists and nothing justifies it
@@ -186,7 +187,7 @@ export interface Score {
   coverage: { scored: number; applicable: number; ratio: number };
 
   /**
-   * Model 1's incident axis. Deliberately not a number.
+   * Deliberately not a number.
    * A bare 0 would read as "no incidents, therefore safe", which is false for a
    * fresh token. Until a history adapter exists this stays as a literal.
    */

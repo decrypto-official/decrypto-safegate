@@ -90,6 +90,19 @@ describe('JSON-RPC error classification', () => {
     expect((globalThis.fetch as unknown as { mock: { calls: unknown[] } }).mock.calls).toHaveLength(2);
   });
 
+  it('stops trying a dead endpoint first once it has failed', async () => {
+    const tried: string[] = [];
+    globalThis.fetch = (async (url: string) => {
+      tried.push(url);
+      if (url === 'http://dead') throw new Error('timeout');
+      return jsonResponse({ jsonrpc: '2.0', id: 1, result: '0x1' });
+    }) as typeof fetch;
+    const client = new RpcClient({ endpoints: ['http://dead', 'http://alive'] });
+    await client.call('eth_blockNumber', []);
+    await client.call('eth_blockNumber', []);
+    expect(tried).toEqual(['http://dead', 'http://alive', 'http://alive']);
+  });
+
   it('records a throttled probe as UNKNOWN, not as absent', async () => {
     globalThis.fetch = vi.fn(async () =>
       jsonResponse({ jsonrpc: '2.0', id: 1, error: { code: -32005, message: 'rate limit exceeded' } })
@@ -615,6 +628,21 @@ describe('registry expiry', () => {
     expect(isStale(entry, new Date('2027-06-01'))).toBe(true);
     expect(expectationFor(entry, 'mint-authority', new Date('2026-06-01'))).not.toBeNull();
     expect(expectationFor(entry, 'mint-authority', new Date('2027-06-01'))).toBeNull();
+  });
+});
+
+describe('importing a command does not run it', () => {
+  it('leaves DISCLOSURE.md alone', async () => {
+    // Importing this file used to run its main(), so `npm test` rewrote the
+    // tracked file and hid a stale copy from the check meant to catch one.
+    const { stat } = await import('node:fs/promises');
+    const { fileURLToPath } = await import('node:url');
+    const target = fileURLToPath(new URL('../DISCLOSURE.md', import.meta.url));
+    const before = (await stat(target)).mtimeMs;
+    vi.resetModules();
+    await import('../src/cli/disclosure.js');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect((await stat(target)).mtimeMs).toBe(before);
   });
 });
 

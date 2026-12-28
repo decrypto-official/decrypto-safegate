@@ -1,21 +1,5 @@
 'use client';
 
-/**
- * The two figures the design spec asks for, drawn by hand.
- *
- * The spec names a library for both. That library does not exist: there is no
- * such npm package, no repository, and the only registry hit for the name is an
- * unrelated package that lists it beside real libraries as though it were one.
- * Nothing to install and nothing to fall back to.
- *
- * Neither shape needs one. A ring is a single circle with a dash offset, and a
- * three-point radar is three points at fixed angles joined into a polygon. A
- * charting library earns its weight through generality — arbitrary series,
- * legends, tooltips, animation — and none of that applies when the shape is
- * fixed and there is one of it. Inline SVG costs no dependency, inherits the
- * CSS custom properties directly, and renders on the server.
- */
-
 import type { Axis, Score } from '@safegate/types.js';
 import { useCountUp } from './CountUp';
 import { vars } from './vars';
@@ -43,9 +27,7 @@ export function severity(value: number): string {
 /**
  * Coverage as a ratio of a whole.
  *
- * The figure is never shown without its denominator: the spec's first rule is
- * that a bare number must be impossible to see, and a naked percentage is the
- * most screenshottable object a page like this can contain. The ring is also
+ * The figure is never shown without its denominator. The ring is also
  * deliberately not coloured by value — banding it green above 80 would make it
  * a verdict, and coverage is a statement about how much we could read, not
  * about whether the token is safe.
@@ -104,10 +86,8 @@ export function CoverageRing({ scored, applicable }: { scored: number; applicabl
 /**
  * The three axes as a triangle.
  *
- * The spec asks for a three-point radar with labelled bars beneath it, because
- * a three-point radar alone cannot be read precisely — you can see a shape, not
- * a value. That is the right call and both halves are kept: the polygon carries
- * the shape at a glance, the bars carry the numbers.
+ * A three-point radar gives a shape, not a value, so it never appears without
+ * the labelled bars beneath it.
  *
  * An unassessed axis is drawn at the centre and marked, never at zero. Plotting
  * "we could not check this" at the origin would draw the smallest, calmest

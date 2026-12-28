@@ -1,19 +1,10 @@
 #!/usr/bin/env node
 /**
- * How often does the dictionary actually fall short?
+ * How often does the dictionary fall short on the registry's own tokens?
  *
- * 0.1.4 added detection of privileged functions no pattern reads, and left one
- * question open on purpose (METHODOLOGY.md §7, Beyond the dictionary): should an unreadable capability
- * reduce the coverage figure? That decision moves every published score, so it
- * needs to be made on real numbers rather than an estimate — how often gaps
- * occur, and how many at a time.
- *
- * This walks the registry and reports, per token, what the scan found. It is a
- * measuring instrument, not a gate: a token with gaps is data, not a failure,
- * and this must never be the reason a build goes red.
- *
- * It needs live RPC, so it is the one part of the suite that cannot run in a
- * sandbox without network. CI is where the numbers come from.
+ * Walks the registry and reports the dictionary gaps found per token. A
+ * measuring instrument, not a gate: a token with gaps is data, so this exits 0
+ * whatever it finds. Needs live RPC.
  *
  *   npm run census            readable table
  *   npm run census -- --json  machine-readable, for diffing across runs
@@ -22,13 +13,7 @@
 import { loadRegistry } from '../registry/lookup.js';
 import { analyse } from '../pipeline.js';
 import type { Capability, GapScanStatus } from '../types.js';
-
-const RESET = '\x1b[0m';
-const DIM = '\x1b[2m';
-const BOLD = '\x1b[1m';
-const RED = '\x1b[31m';
-const YELLOW = '\x1b[33m';
-const GREEN = '\x1b[32m';
+import { RESET, DIM, BOLD, RED, YELLOW, GREEN, runIfEntry } from './terminal.js';
 
 /** Politeness gap between tokens. Public endpoints rate limit, and a census is bursty. */
 const PAUSE_MS = 400;
@@ -64,10 +49,7 @@ export interface CensusSummary {
 }
 
 /**
- * Reduce the per-token rows to the numbers the coverage decision needs.
- *
- * Pure, so it can be tested without a network: the reporting logic is the part
- * that would silently mislead if it were wrong.
+ * Reduce the per-token rows to a summary. Pure, so it is tested offline.
  */
 export function summarise(rows: TokenCensus[]): CensusSummary {
   const scanned = rows.filter((r) => r.gapScan === 'ran');
@@ -88,8 +70,7 @@ export function summarise(rows: TokenCensus[]): CensusSummary {
     errored: rows.filter((r) => r.gapScan === 'error').length,
     withGaps: withGaps.length,
     totalGaps: rows.reduce((n, r) => n + r.gapCount, 0),
-    // Denominator is tokens actually scanned, which since 0.1.8 is every token
-    // we could read on either chain.
+    // Of tokens actually scanned: an unreadable token is not a clean one.
     gapRate: scanned.length === 0 ? 0 : withGaps.length / scanned.length,
     byCapability,
   };
@@ -113,7 +94,7 @@ async function censusOne(entry: {
       signatures: score.dictionaryGaps.map((g) => g.signature),
     };
   } catch (err) {
-    // One unreachable token must not cost us the other nineteen. Recorded as
+    // One unreachable token must not cost us the rest. Recorded as
     // `error` rather than folded into `failed`, which means something narrower:
     // we read the token but could not read its bytecode.
     return {
@@ -178,11 +159,7 @@ function render(rows: TokenCensus[], summary: CensusSummary): void {
     }
   }
 
-  console.log(
-    `\n${DIM}These are the numbers behind the gap rule in METHODOLOGY.md §7. A high rate argues ` +
-      `\n  that gaps should reduce coverage; a rate near zero argues the dictionary ` +
-      `\n  already covers the seed set and the question is not urgent.${RESET}\n`
-  );
+  console.log('');
 }
 
 async function main(): Promise<void> {
@@ -192,7 +169,7 @@ async function main(): Promise<void> {
   const rows: TokenCensus[] = [];
   for (const entry of registry) {
     rows.push(await censusOne(entry));
-    if (PAUSE_MS > 0) await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
+    await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
   }
 
   const summary = summarise(rows);
@@ -204,9 +181,6 @@ async function main(): Promise<void> {
 
   render(rows, summary);
 
-  // Deliberately exits 0 even when tokens could not be read. This measures; it
-  // does not gate. A flaky public endpoint must never be the reason a merge is
-  // blocked, and a token with gaps is a finding, not a fault.
   if (summary.errored + summary.failed > 0) {
     console.log(
       `${YELLOW}note${RESET} ${summary.errored + summary.failed} token(s) could not be read. ` +
@@ -215,8 +189,4 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((err) => {
-  // Only a total failure reaches here: the registry itself unreadable.
-  console.error(`\n${RED}census could not run:${RESET} ${(err as Error).message}\n`);
-  process.exit(1);
-});
+runIfEntry(import.meta.url, main, 'census could not run');
