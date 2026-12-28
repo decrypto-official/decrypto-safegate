@@ -6,7 +6,7 @@ Safegate gives a one-line verdict with its reasons: can you sell it, is there mo
 
 On 13 documented Ethereum rug pulls, read just before each happened, it says "High risk" for 11 and "Be careful" for 2. The version before it painted all 13 green. See [benchmark/](benchmark/README.md) for how that was measured and what it does not show.
 
-Ethereum and Solana. A pattern dictionary, a reviewed registry, a CLI and a dashboard. `npm run validate` prints the current pattern and registry counts. Methodology 0.4.0; changes are in [UPDATE.md](UPDATE.md).
+Ethereum and Solana. A pattern dictionary, a reviewed registry, a CLI and a dashboard. `npm run validate` prints the current pattern and registry counts. Methodology 0.4.1; changes are in [UPDATE.md](UPDATE.md).
 
 ## Why
 

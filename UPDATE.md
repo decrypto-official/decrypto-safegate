@@ -8,7 +8,7 @@ Versions follow [semver](https://semver.org). Since the score is the product:
 - **minor**: new patterns, new registry entries, new capability coverage
 - **patch**: bug fixes, docs, tooling
 
-The methodology carries its own version in `METHODOLOGY.md`, currently 0.4.0. Any change to weights, the capability-to-axis mapping, or the formula bumps that too, and must publish which scores move as a result.
+The methodology carries its own version in `METHODOLOGY.md`, currently 0.4.1. Any change to weights, the capability-to-axis mapping, or the formula bumps that too, and must publish which scores move as a result.
 
 Grouped under **Added / Changed / Fixed / Removed**, following [Keep a Changelog](https://keepachangelog.com).
 
@@ -16,7 +16,7 @@ Grouped under **Added / Changed / Fixed / Removed**, following [Keep a Changelog
 
 ## 0.9.0, 2026-12-28
 
-The dashboard, redesigned around the verdict. No rule, threshold, score or API field changed.
+The dashboard, redesigned around the verdict. No rule, threshold, score or API field changed. Methodology 0.4.1, only because verdict sentences changed and `safegate verify` checks them word for word.
 
 ### Changed
 

@@ -39,11 +39,15 @@ export function Nav() {
 
   const links = (
     <nav className="nav" aria-label="Main">
-      {LINKS.map(({ href, label }) => (
-        <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>
-          {label}
-        </Link>
-      ))}
+      {LINKS.map(({ href, label }) => {
+        // Lookup reloads, or it would do nothing while a report is open.
+        const Tag = href === '/' ? 'a' : Link;
+        return (
+          <Tag key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>
+            {label}
+          </Tag>
+        );
+      })}
     </nav>
   );
 

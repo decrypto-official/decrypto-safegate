@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import './globals.css';
 import { Nav } from '@/components/Nav';
 import { METHODOLOGY_VERSION } from '@safegate/scoring/model2.js';
@@ -36,9 +35,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en">
       <body>
         <header className="site-header">
-          <Link className="brand" href="/">
+          {/* A plain link, so that it reloads: on a report it leads back to the start. */}
+          <a className="brand" href="/">
             Safegate
-          </Link>
+          </a>
           <Nav />
         </header>
         <main className="content">{children}</main>
