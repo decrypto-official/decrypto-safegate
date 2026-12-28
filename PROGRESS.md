@@ -32,5 +32,5 @@ Final message: 10 lines max (merged, old/new scores, could not check, needs owne
 
 ## Status
 - [x] Part 1: merged as PR 18, checked live. Nightly Live workflow re-enabled.
-- [ ] Part 2
+- [x] Part 2: merged as PR 19. Cost on 38 coins 160 to 20, held-out 60 to 8. Test set in benchmark/.
 - [ ] Part 3
