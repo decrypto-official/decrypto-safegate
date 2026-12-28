@@ -1,10 +1,12 @@
 # Methodology
 
-**Version 0.3.0.** Every score names the version it was computed under. The purpose of this document is to let a stranger recompute any Safegate score by hand, disagree with it precisely, and be right.
+**Version 0.4.0.** Every score names the version it was computed under. The purpose of this document is to let a stranger recompute any Safegate score by hand, disagree with it precisely, and be right.
 
 ## 1. What is measured
 
-Structural capability: what powers exist over this token right now, who holds them, whether anything on record justifies them, and how much of that we could verify. Not "is this a scam". A token with no dangerous capability can still fail; a token with several can be legitimate. So the output is capability with reasoning, never a verdict.
+Structural capability: what powers exist over this token right now, who holds them, whether anything on record justifies them, and how much of that we could verify. Not "is this a scam". A token with no dangerous capability can still fail; a token with several can be legitimate. So the three axes report capability with reasoning, and predict nothing.
+
+Since 0.4.0 a verdict sits on top of them. It adds what the axes cannot see: whether the token can be sold, how much money backs it, how long it has traded and who holds it. Its rules are in §13. It has four levels and none of them means safe.
 
 ## 2. Signal states
 
@@ -111,7 +113,11 @@ The residual blind spot is real: a privileged function whose signature is not in
 
 ## 8. Sources
 
-Every reading is our own, direct from public RPC. Third-party corroboration (GoPlus, RugCheck) is designed for, with a disagreement record in the score shape, and **not yet wired**: no third-party call is made in this version. Solana holder concentration is not read at all, because the public RPC rate limits the call required; it is declared as unverified with a null value, never filled from elsewhere.
+The three axes rest only on our own readings, direct from public RPC, on both chains.
+
+The verdict's trading facts are our own on Ethereum too: pools, burned or locked shares, age and a simulated trade, all from chain state at one block. On Solana they are not. Liquidity and age come from DexScreener, holder concentration from RugCheck, and `market.sources` says so on every score. When either is down its figures are null, which the verdict treats as unknown.
+
+The score shape also carries a disagreement record for cross-checking our readings against a third party. Nothing fills it yet.
 
 ## 9. The incident axis
 
@@ -131,6 +137,40 @@ Weights, the capability-to-axis mapping, the formula, and what counts as applica
 
 ## 12. Versions
 
+- **0.4.0** (2026-12-28). A verdict with reasons, built on trading facts (§13). No axis, weight or coverage figure changes. Measured on 38 coins with known outcomes in [benchmark/](benchmark/README.md).
 - **0.3.0** (2026-09-14). The transparency axis becomes readable on Ethereum. Two EVM patterns read derived balances as `metadata-mutability`, and that capability is recorded `ABSENT` on a contract whose bytecode is fixed and dispatches no metadata-mutating selector. 48 of 52 measured Ethereum tokens moved from 6 of 7 coverage to 7 of 7 and from an n/a transparency axis to an assessed one (46 since the longer setter list in 0.7.0); no control or exit value moves on any token, and Solana is untouched. Score movement is tabulated in [UPDATE.md](UPDATE.md).
 - **0.2.0** (2026-09-06). Every capability is applicable on every chain; unread ones are `UNKNOWN`. Extension-only capabilities on legacy Solana mints are verified `ABSENT`. Empty return data no longer counts as a function existing. Fixed-argument probes. The snapshot hash is canonical on both chains. Score movement is tabulated in [UPDATE.md](UPDATE.md).
 - **0.1.0** (2026-07-26). First published version.
+
+## 13. The verdict
+
+One level, and every reason for it. `src/scoring/verdict.ts` is the whole rule set, it is pure, and `safegate verify` recomputes it from the file.
+
+**The worst finding wins.** Good news never cancels bad news. Checked in this order:
+
+| Level | Shown as | When |
+|---|---|---|
+| `high` | High risk | Any high-risk finding below |
+| `unknown` | Not enough data | A check that could have found the danger was not made |
+| `caution` | Be careful | Any caution finding below |
+| `low` | No major red flags | Every check that decides was made, and nothing was found |
+
+| Check | High risk | Caution |
+|---|---|---|
+| Test purchase and sale (Ethereum) | the sale fails, or 30% or more is lost | 5% or more is lost |
+| Money in the main pool | under $10,000 | under $100,000 |
+| New and small pool | under 30 days old and under $500,000 | |
+| Age | | under 180 days |
+| Hidden supply (Ethereum) | the pool holds more than the reported total supply | |
+| Pool shares burned or in a known locker (Uniswap v2) | | under 80%, while under 180 days old |
+| Ten largest holders, pools left out (Solana) | 80% or more | 50% or more |
+| Price over 7 days (Ethereum) | | doubled, or halved |
+| Powers on the control and exit axes | | any that is `PRESENT`, or a `dictionaryGaps` entry |
+
+**What makes a verdict `unknown`.** On either chain: no pool found, pool size or age unread, any control or exit capability unread, or a code scan that did not finish. On Ethereum also a sale or a hidden supply that could not be tested. Two unread checks are listed as unknown but do not decide the level: holder concentration, which is never read on Ethereum, and pool shares on Uniswap v3.
+
+**The pool figure counts only the other side**, doubled. A token's own side is priced by the token, so a dead coin can show millions of dollars of itself.
+
+**The test trade** runs inside one read-only `eth_call`: the node is asked to imagine our code and some ETH at an empty address, buy 0.01 ETH of the token there and sell it again. Nothing is sent. The source is `src/sources/trade-probe.sol`. A sale that works for us today can still be blocked for you tomorrow.
+
+`metadata-mutability` is left out of the verdict: every Solana token in the registry has it.

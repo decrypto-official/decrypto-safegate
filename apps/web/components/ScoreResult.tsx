@@ -1,6 +1,6 @@
 'use client';
 
-import type { Score, Signal, Axis, SignalState } from '@safegate/types.js';
+import { VERDICT_WORDS, type Score, type Signal, type Axis, type SignalState } from '@safegate/types.js';
 import { AxesRadar, CoverageRing, severity } from './Figures';
 import { CountUp } from './CountUp';
 import { CopyAddress } from './CopyAddress';
@@ -72,6 +72,19 @@ export function ScoreResult({ score }: { score: Score }) {
           </div>
         </div>
       </div>
+
+      {score.verdict && (
+        <section className="panel enter">
+          <div className="panel-head">
+            <h2 className="panel-title">Verdict: {VERDICT_WORDS[score.verdict.level]}</h2>
+          </div>
+          <ul className="panel-body reason" style={{ margin: 0, paddingLeft: 32, display: 'grid', gap: 6 }}>
+            {score.verdict.reasons.map((r) => (
+              <li key={r.text}>{r.text}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="result-layout">
         {/* summary rail: a column beside the table when wide, a row across the

@@ -8,9 +8,36 @@ Versions follow [semver](https://semver.org). Since the score is the product:
 - **minor**: new patterns, new registry entries, new capability coverage
 - **patch**: bug fixes, docs, tooling
 
-The methodology carries its own version in `METHODOLOGY.md`, currently 0.3.0. Any change to weights, the capability-to-axis mapping, or the formula bumps that too, and must publish which scores move as a result.
+The methodology carries its own version in `METHODOLOGY.md`, currently 0.4.0. Any change to weights, the capability-to-axis mapping, or the formula bumps that too, and must publish which scores move as a result.
 
 Grouped under **Added / Changed / Fixed / Removed**, following [Keep a Changelog](https://keepachangelog.com).
+
+---
+
+## 0.8.0, 2026-12-28
+
+A verdict, and a test set that says how far to trust it. Methodology 0.4.0.
+
+### Added
+
+- **A verdict with every reason for it**: High risk, Be careful, No major red flags, or Not enough data. No level means safe, and a check that was not made can never lead to "No major red flags". METHODOLOGY §13 has the rules.
+- **Trading facts.** On Ethereum, read from chain state at one block: the main pool and its size, burned or locked shares, age, price over a week, hidden supply, and a simulated purchase and sale. On Solana, liquidity and age from DexScreener and holders from RugCheck.
+- **`benchmark/`**, 38 Ethereum coins with documented outcomes, scored as they looked beforehand. `npm run benchmark` replays it offline.
+
+### Which scores move
+
+No axis, coverage figure or snapshot hash moves on any token: the verdict sits on top of them. `score.verdict` and `score.market` are new fields in the API, and older published scores still parse.
+
+| 38 coins | Rug pulls that looked fine | Cost |
+|---|---|---|
+| 0.7.2, by the colour of the worst axis | 13 of 13 | 160 |
+| 0.8.0 | 0 of 13 | 20 |
+
+On the 14 coins held out from tuning: 60 before, 8 after.
+
+### Not done
+
+Solana has no benchmark, because no free service answers for its past state. Holder concentration is not read on Ethereum.
 
 ---
 

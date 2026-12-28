@@ -175,11 +175,78 @@ export interface AxisResult {
   signals: Signal[];
 }
 
+/**
+ * Whether the token can be traded, and on what terms.
+ *
+ * Every field is `null` when it could not be read or does not exist on that
+ * chain. Null is never good news.
+ */
+export interface MarketFacts {
+  /** Where the figures came from. Only `onchain` is our own reading. */
+  sources: Array<'onchain' | 'dexscreener' | 'rugcheck'>;
+  /** Block the reading was made at. Null when it was made at the latest block. */
+  block: number | null;
+  /** Null: could not be looked up. False: looked, and there is no pool where we look. */
+  poolFound: boolean | null;
+  pool: string | null;
+  /** Twice the quote side of the deepest pool, in US dollars. The token's own side is worth what the token is. */
+  liquidityUsd: number | null;
+  /** Share of a Uniswap v2 pool's shares that are burned or in a known locker. Null elsewhere. */
+  liquiditySecuredPct: number | null;
+  /** Share of total supply sitting in that pool. Above 100 means supply exists that the token does not admit to. */
+  supplyInPoolPct: number | null;
+  poolAgeDays: number | null;
+  /** Price change over the last 7 days. Null when the pool is younger. */
+  priceChange7dPct: number | null;
+  /** From a simulated purchase and sale. Null when it could not be run. */
+  buyWorks: boolean | null;
+  sellWorks: boolean | null;
+  /** Share of the money lost by buying and selling straight back, pool fees included. */
+  roundTripLossPct: number | null;
+  /** What the token said when the sale failed. Written by its author, so never repeated in the verdict. */
+  sellFailure: string | null;
+  /** Share of supply held by the ten largest holders, trading pools left out. */
+  topHoldersPct: number | null;
+}
+
+export const NO_MARKET_FACTS: MarketFacts = {
+  sources: [], block: null, poolFound: null, pool: null, liquidityUsd: null, liquiditySecuredPct: null,
+  supplyInPoolPct: null, poolAgeDays: null, priceChange7dPct: null, buyWorks: null, sellWorks: null,
+  roundTripLossPct: null, sellFailure: null, topHoldersPct: null,
+};
+
+/** There is no level that means safe. `low` says only that nothing we check went wrong. */
+export type VerdictLevel = 'high' | 'caution' | 'low' | 'unknown';
+
+/** The level in words, the same everywhere it is shown. */
+export const VERDICT_WORDS: Record<VerdictLevel, string> = {
+  high: 'High risk',
+  caution: 'Be careful',
+  low: 'No major red flags',
+  unknown: 'Not enough data',
+};
+
+export interface VerdictReason {
+  /** `ok` is a check that passed; `unknown` is one that could not be made. */
+  level: 'high' | 'caution' | 'unknown' | 'ok';
+  text: string;
+}
+
+export interface Verdict {
+  level: VerdictLevel;
+  /** Most serious first. Never empty. */
+  reasons: VerdictReason[];
+}
+
 export interface Score {
   chain: Chain;
   address: string;
   symbol?: string;
   name?: string;
+
+  /** Absent only on scores published before methodology 0.4.0. */
+  verdict?: Verdict;
+  market?: MarketFacts;
 
   axes: Record<Axis, AxisResult>;
 

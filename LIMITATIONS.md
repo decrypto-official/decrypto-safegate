@@ -32,17 +32,23 @@ That is not a hypothetical, and 0.7.0 exists because it happened. The reading sh
 
 Three things hold it in. The reading is refused on anything upgradeable, which is about a quarter of tokens sampled. The list is derived from the gap table in code, so widening one widens the other. And `npm run sweep` re-measures it against live mainnet on demand, which is the only remedy that actually works: the list is not reasoned about, it is measured, and it will need measuring again. None of that makes it complete.
 
-## 6. Solana holder concentration is not read
+## 6. Holder concentration is not our own reading
 
-The public RPC rate limits the call required. No third-party figure is fetched either. The field is declared unverified with a null value. Concentration is ambiguous even when measured: a treasury or a locker looks like a whale unless the address happens to be labelled.
+The public RPC refuses the call required, so the figure is RugCheck's, marked as theirs and unconfirmed. It feeds the verdict and never the axes. On Ethereum it is not read at all, and the verdict says so. Concentration is ambiguous even when measured: a treasury or a locker looks like a whale unless the address happens to be labelled.
 
 ## 7. What the score cannot rank
 
 Structure only. Nothing about whether the token is a good investment, fairly priced, competently run, or whether its product works. A token can score zero on every axis and be worthless.
 
-## 8. Third-party corroboration is not wired
+## 8. What the verdict misses
 
-The score shape carries a disagreement record for cross-checking against GoPlus and RugCheck. No such call is made in this version. Every reading is our own.
+The verdict rests on state at one moment, and the people behind a token can change it the next. Known holes:
+
+- **A patient or well-funded scam.** On the [benchmark](benchmark/README.md) 11 of 13 rug pulls were called high risk just before they happened. The two called only "Be careful" had the most money in them.
+- **Pools we do not look at.** On Ethereum only Uniswap v2 and v3, paired with WETH, USDC, USDT or DAI. A token that trades elsewhere reads "Not enough data".
+- **The test sale happens in the same block as the purchase.** A token that makes buyers wait before selling fails it, and is called high risk although it may be sellable later.
+- **Lockers.** A locked pool counts as secured without reading when the lock ends.
+- **On Solana, other people's data.** DexScreener and RugCheck supply the trading facts, and nothing cross-checks them. No sale is simulated there.
 
 ## 9. Point in time
 

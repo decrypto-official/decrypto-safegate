@@ -1,0 +1,154 @@
+/**
+ * The verdict: one level, and every reason for it.
+ *
+ * PURE, like the rest of this folder. METHODOLOGY.md §13 is the prose version
+ * and benchmark/ is where the thresholds are measured.
+ *
+ * Two rules decide everything here:
+ *
+ *  1. The worst finding wins. Good news never cancels bad news, because every
+ *     rug pull in the benchmark had plenty of good news.
+ *  2. `low` has to be earned. If a check that could have found the danger was
+ *     not made, the answer is `unknown`, whatever the other checks say.
+ */
+
+import type { DictionaryGap, GapScanStatus, MarketFacts, Signal, Verdict, VerdictReason, Chain } from '../types.js';
+
+/** Every threshold the verdict uses. Round numbers on purpose: 38 coins cannot support finer ones. */
+export const LIMITS = {
+  /** Below both, a pool is new and small. */
+  newPoolDays: 30,
+  smallPoolUsd: 500_000,
+  /** A coin younger than this has no track record, whatever else is true. */
+  youngPoolDays: 180,
+  /** Below this there is nothing to sell into. */
+  deadPoolUsd: 10_000,
+  thinPoolUsd: 100_000,
+  highLossPct: 30,
+  notableLossPct: 5,
+  spikePct: 100,
+  crashPct: -50,
+  securedPct: 80,
+  highConcentrationPct: 80,
+  notableConcentrationPct: 50,
+} as const;
+
+const POWER: Partial<Record<Signal['capability'], string>> = {
+  'mint-authority': 'Someone can create new tokens, which dilutes yours.',
+  'freeze-authority': 'Someone can freeze a holder and stop them selling.',
+  'admin-authority': 'An owner still controls the contract.',
+  'upgradeability': 'The code can be replaced with different code.',
+  'transfer-restriction': 'Transfers can be stopped or restricted.',
+  'fee-control': 'A fee on trades can be charged or changed.',
+};
+
+export interface VerdictInput {
+  chain: Chain;
+  signals: Pick<Signal, 'capability' | 'state'>[];
+  dictionaryGaps: Pick<DictionaryGap, 'signature' | 'capability'>[];
+  gapScan: GapScanStatus;
+  market: MarketFacts;
+}
+
+const usd = (n: number): string =>
+  n >= 999_500 ? `$${(n / 1e6).toFixed(1)} million` : n >= 1000 ? `$${Math.round(n / 1000)},000` : `$${Math.round(n)}`;
+const days = (n: number): string =>
+  n < 1 ? 'less than a day' : n < 60 ? `${Math.round(n)} day${Math.round(n) === 1 ? '' : 's'}` : n < 730 ? `${Math.round(n / 30.4)} months` : `${Math.floor(n / 365)} years`;
+
+export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: VerdictInput): Verdict {
+  const reasons: VerdictReason[] = [];
+  /** A check that could have found the danger was not made. */
+  let blind = false;
+  const add = (level: VerdictReason['level'], text: string): void => void reasons.push({ level, text });
+  const missing = (text: string): void => {
+    blind = true;
+    add('unknown', text);
+  };
+
+  // Can you get out?
+  if (m.sellWorks === false) {
+    add('high', 'A test sale failed after a test purchase worked. You may not be able to sell.');
+  } else if (m.roundTripLossPct !== null && m.roundTripLossPct >= LIMITS.highLossPct) {
+    add('high', `Buying and selling straight back loses ${Math.round(m.roundTripLossPct)}% of your money.`);
+  } else if (m.roundTripLossPct !== null && m.roundTripLossPct >= LIMITS.notableLossPct) {
+    add('caution', `Buying and selling straight back loses ${Math.round(m.roundTripLossPct)}% of your money.`);
+  } else if (m.sellWorks) {
+    add('ok', 'A test purchase and sale both went through at normal cost.');
+  } else if (chain === 'ethereum' && m.poolFound !== false) {
+    missing(m.buyWorks === false ? 'A test purchase failed, so we could not test a sale.' : 'We could not test whether you can sell.');
+  }
+
+  // Is there anything to sell into, and for how long has there been?
+  const small = m.liquidityUsd !== null && m.liquidityUsd < LIMITS.smallPoolUsd;
+  const young = m.poolAgeDays !== null && m.poolAgeDays < LIMITS.youngPoolDays;
+  if (m.poolFound === false) {
+    missing(chain === 'ethereum' ? 'We found no Uniswap v2 or v3 pool, so we could not check trading.' : 'We found no trading pool, so we could not check trading.');
+  } else if (m.liquidityUsd === null) {
+    missing('We could not read how much money backs this token.');
+  } else if (m.liquidityUsd < LIMITS.deadPoolUsd) {
+    add('high', `${m.liquidityUsd < 1 ? 'Nothing' : `Only ${usd(m.liquidityUsd)}`} is left in its main pool, so there is almost nothing to sell into.`);
+  } else if (m.poolAgeDays !== null && m.poolAgeDays < LIMITS.newPoolDays && small) {
+    add('high', `It has traded for ${days(m.poolAgeDays)} with ${usd(m.liquidityUsd)} in its main pool. Most new, small pools turn out to be scams.`);
+  } else if (m.liquidityUsd < LIMITS.thinPoolUsd) {
+    add('caution', `Its main pool holds only ${usd(m.liquidityUsd)}. A modest sale would move the price.`);
+  } else {
+    add('ok', `Its main pool holds ${usd(m.liquidityUsd)}.`);
+  }
+
+  if (m.poolFound !== false) {
+    if (m.poolAgeDays === null) missing('We could not read how long it has traded.');
+    else if (!young) add('ok', `It has traded for ${days(m.poolAgeDays)}.`);
+    else if (!(m.poolAgeDays < LIMITS.newPoolDays && small)) add('caution', `It has traded for only ${days(m.poolAgeDays)}. That is too short for a track record.`);
+  }
+
+  if (m.supplyInPoolPct !== null && m.supplyInPoolPct > 101) {
+    add('high', 'Its pool holds more tokens than the total supply it reports. Hidden tokens were created.');
+  }
+  if (chain === 'ethereum' && m.poolFound && m.supplyInPoolPct === null) {
+    missing('We could not check for hidden supply.');
+  }
+  if (young && m.liquiditySecuredPct !== null && m.liquiditySecuredPct < LIMITS.securedPct) {
+    add('caution', `Only ${Math.round(m.liquiditySecuredPct)}% of the pool is burned or in a locker we know. Whoever holds the rest can take the money out.`);
+  }
+
+  // Who holds it?
+  if (m.topHoldersPct === null) {
+    add('unknown', chain === 'ethereum' ? 'We do not check how concentrated the holders are on Ethereum.' : 'We could not read how concentrated the holders are.');
+  } else if (m.topHoldersPct >= LIMITS.highConcentrationPct) {
+    add('high', `Ten holders own ${Math.round(m.topHoldersPct)}% of the supply. They can crash the price by selling.`);
+  } else if (m.topHoldersPct >= LIMITS.notableConcentrationPct) {
+    add('caution', `Ten holders own ${Math.round(m.topHoldersPct)}% of the supply. They can crash the price by selling.`);
+  } else {
+    add('ok', `Its ten largest holders own ${Math.round(m.topHoldersPct)}% of the supply.`);
+  }
+
+  // Is it hype right now?
+  if (m.priceChange7dPct !== null && m.priceChange7dPct >= LIMITS.spikePct) {
+    add('caution', `Its price rose ${m.priceChange7dPct}% in a week. Spikes like that often reverse.`);
+  } else if (m.priceChange7dPct !== null && m.priceChange7dPct <= LIMITS.crashPct) {
+    add('caution', `Its price fell ${-m.priceChange7dPct}% in a week.`);
+  }
+
+  // What does the code allow?
+  for (const signal of signals) {
+    const text = POWER[signal.capability];
+    if (signal.state === 'PRESENT' && text) add('caution', text);
+  }
+  const unread = signals.filter((s) => s.state === 'UNKNOWN' && POWER[s.capability]).length;
+  if (unread > 0) missing(`We could not read ${unread} of the ${Object.keys(POWER).length} powers someone could hold over this token.`);
+  if (dictionaryGaps.length > 0) {
+    const names = dictionaryGaps.slice(0, 3).map((g) => g.signature.replace(/\(.*/, '')).join(', ');
+    add('caution', `The contract has privileged functions we cannot fully read: ${names}${dictionaryGaps.length > 3 ? ` and ${dictionaryGaps.length - 3} more` : ''}.`);
+  }
+  if (gapScan !== 'ran') missing('We could not scan all of the contract code.');
+  if (unread === 0 && dictionaryGaps.length === 0 && gapScan === 'ran' && !signals.some((s) => s.state === 'PRESENT' && POWER[s.capability])) {
+    add('ok', 'Nobody holds an unexplained power over it.');
+  }
+
+  const has = (level: VerdictReason['level']): boolean => reasons.some((r) => r.level === level);
+  const level = has('high') ? 'high' : blind ? 'unknown' : has('caution') ? 'caution' : 'low';
+
+  // Whatever decided the level comes first; order within a level is as found.
+  const order = level === 'unknown' ? ['unknown', 'caution', 'high', 'ok'] : ['high', 'caution', 'unknown', 'ok'];
+  return { level, reasons: reasons.sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level)) };
+}

@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from '../apps/web/node_modules/react-dom/server.
 import { GET } from '../apps/web/app/api/score/route.js';
 import { ScoreResult } from '../apps/web/components/ScoreResult.js';
 import { parseScore } from '../src/scoring/schema.js';
-import type { Score } from '../src/types.js';
+import { VERDICT_WORDS, type Score } from '../src/types.js';
 
 const TOKEN = '0x' + 'ab'.repeat(20);
 const OWNER = '0x' + '11'.repeat(20);
@@ -106,6 +106,8 @@ describe('the result page', () => {
       .replace(/&amp;/g, '&');
 
     expect(text).toContain('TEST');
+    expect(text).toContain(VERDICT_WORDS[score.verdict!.level]);
+    for (const reason of score.verdict!.reasons) expect(text).toContain(reason.text);
     for (const axis of Object.values(score.axes)) {
       for (const signal of axis.signals) {
         expect(text).toContain(signal.reasoning);

@@ -10,11 +10,12 @@
  * If you ever need I/O here, you need a different file.
  */
 
-import { AXES } from '../types.js';
-import type { Axis, AxisResult, Disagreement, DictionaryGap, GapScanStatus, Score, Signal, UnverifiedReference, Chain } from '../types.js';
+import { AXES, NO_MARKET_FACTS } from '../types.js';
+import { verdict } from './verdict.js';
+import type { Axis, AxisResult, Disagreement, DictionaryGap, GapScanStatus, MarketFacts, Score, Signal, UnverifiedReference, Chain } from '../types.js';
 import { CAPABILITY_WEIGHT } from '../signals/normalise.js';
 
-export const METHODOLOGY_VERSION = '0.3.0';
+export const METHODOLOGY_VERSION = '0.4.0';
 
 /** Always present, regardless of the token. These are the honest bounds of the method. */
 export const STANDING_LIMITATIONS = [
@@ -49,6 +50,8 @@ export interface ScoreInput {
    * which is the honest answer for a caller that did not attempt one.
    */
   gapScan?: GapScanStatus;
+  /** Trading facts. Left out, every one of them counts as unread. */
+  market?: MarketFacts;
 }
 
 export function score(input: ScoreInput): Score {
@@ -139,11 +142,15 @@ export function score(input: ScoreInput): Score {
     );
   }
 
+  const market = input.market ?? NO_MARKET_FACTS;
+
   return {
     chain: input.chain,
     address: input.address,
     ...(input.symbol ? { symbol: input.symbol } : {}),
     ...(input.name ? { name: input.name } : {}),
+    verdict: verdict({ chain: input.chain, signals: input.signals, dictionaryGaps, gapScan, market }),
+    market,
     axes,
     coverage: { scored, applicable, ratio: applicable === 0 ? 0 : scored / applicable },
     // A literal, never a number. A bare 0 reads as "no incidents, therefore safe", which is false for any

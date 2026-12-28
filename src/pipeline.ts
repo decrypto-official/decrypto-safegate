@@ -5,8 +5,10 @@
  */
 
 import { createHash } from 'node:crypto';
-import type { Chain, DictionaryGap, GapScanStatus, Observation, Score, UnverifiedReference } from './types.js';
-import { RpcClient, DEFAULT_EVM_ENDPOINTS, ethCall, ethGetCode, classifyCode } from './sources/rpc.js';
+import type { Chain, DictionaryGap, GapScanStatus, MarketFacts, Observation, Score, UnverifiedReference } from './types.js';
+import { RpcClient, ARCHIVE_EVM_ENDPOINTS, DEFAULT_EVM_ENDPOINTS, ethCall, ethGetCode, classifyCode } from './sources/rpc.js';
+import { readEvmMarket } from './sources/evm-market.js';
+import { readSolanaMarket } from './sources/solana-market.js';
 import { solanaClient, fetchMint, fetchTokenMetadata, type TokenMetaRecord } from './sources/solana.js';
 import {
   loadPatterns,
@@ -34,12 +36,16 @@ export { UnscoreableAddressError } from './errors.js';
 export interface AnalyseOptions {
   evmEndpoints?: string[];
   solanaEndpoints?: string[];
+  /** Ethereum only: read the token as it was at this block. */
+  block?: number;
+  /** Score without the registry. The benchmark does, because entries were written knowing the outcome. */
+  ignoreRegistry?: boolean;
 }
 
 export async function analyse(chain: Chain, address: string, options: AnalyseOptions = {}): Promise<Score> {
   const patterns = await loadPatterns();
   const registry = await loadRegistry();
-  const entry = findEntry(registry, chain, address);
+  const entry = options.ignoreRegistry ? null : findEntry(registry, chain, address);
 
   let observations: Observation[];
   let symbol: string | undefined;
@@ -47,9 +53,13 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
   const unverified: UnverifiedReference[] = [];
   let dictionaryGaps: DictionaryGap[] = [];
   let gapScan: GapScanStatus = 'not-applicable';
+  let market: MarketFacts;
 
   if (chain === 'ethereum') {
-    const client = new RpcClient({ endpoints: options.evmEndpoints ?? DEFAULT_EVM_ENDPOINTS });
+    const client = new RpcClient({
+      endpoints: options.evmEndpoints ?? (options.block === undefined ? DEFAULT_EVM_ENDPOINTS : ARCHIVE_EVM_ENDPOINTS),
+      ...(options.block === undefined ? {} : { block: options.block }),
+    });
 
     // Code first. An address with no contract scores 0 on every axis at full
     // coverage, because every probe reads "checked, nothing there". That is the
@@ -69,10 +79,13 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
       }
     }
 
-    const [patternReads, symbolRead] = await Promise.all([
+    const archive = new RpcClient({ endpoints: ARCHIVE_EVM_ENDPOINTS });
+    const [patternReads, symbolRead, marketRead] = await Promise.all([
       applyEvmPatterns(client, address, patterns),
       readErc20Symbol(client, address),
+      readEvmMarket(client, archive, address),
     ]);
+    market = marketRead;
 
     symbol = symbolRead ?? entry?.symbol;
     name = entry?.name;
@@ -125,6 +138,8 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
         `${address} is ${what}, not a token mint, so there is nothing to score.`);
     }
 
+    const marketRead = readSolanaMarket(address);
+
     // The metadata account is where name, symbol, URI and their update
     // authority live. A failed read stays UNKNOWN; a missing account is a
     // verified absence.
@@ -143,6 +158,7 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
     observations = fillMissingCapabilities(patternReads, 'solana', patterns, {
       legacySolanaMint: !mint.isToken2022,
     });
+    market = await marketRead;
 
     symbol = entry?.symbol ?? tokenMeta?.symbol ?? undefined;
     name = entry?.name ?? tokenMeta?.name ?? undefined;
@@ -153,18 +169,14 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
     gapScan = 'ran';
     dictionaryGaps = findExtensionGaps(mint.raw, patterns, observations);
 
-    // Holder concentration is not obtainable from our own reading: the public
-    // RPC rate limits getTokenLargestAccounts. Declared rather than omitted.
-    // No third-party figure is fetched; the value stays null.
+    // The public RPC refuses getTokenLargestAccounts, so this is never ours.
     unverified.push({
       label: 'Holder concentration',
-      value: null,
+      value: market.topHoldersPct === null ? null : `${market.topHoldersPct}% held by the ten largest`,
       source: 'rugcheck',
       caveat:
-        'We could not verify holder concentration ourselves. The public Solana RPC rate limits the ' +
-        'call required (getTokenLargestAccounts). No third-party figure is fetched in this version. ' +
-        'Any figure shown here comes from a third party, has not been independently confirmed by Safegate, ' +
-        'and is not included in the score.',
+        'The public Solana RPC refuses the call this needs, so the figure is RugCheck\u2019s and has not been ' +
+        'independently confirmed by Safegate. It feeds the verdict and never the three axes.',
     });
   }
 
@@ -196,6 +208,7 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
     computedAt: new Date().toISOString(),
     dictionaryGaps,
     gapScan,
+    market,
   });
 }
 

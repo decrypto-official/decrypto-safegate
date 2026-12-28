@@ -11,6 +11,8 @@
 export interface RpcConfig {
   endpoints: string[];
   timeoutMs?: number;
+  /** Read Ethereum as of this block instead of the latest. Needs an archive endpoint. */
+  block?: number;
 }
 
 /**
@@ -23,6 +25,15 @@ export const DEFAULT_EVM_ENDPOINTS = [
   'https://eth.drpc.org',
   'https://rpc.mevblocker.io',
   'https://cloudflare-eth.com',
+];
+
+/** Endpoints that answer for any past block, without a key. Checked 2026-12-28. */
+export const ARCHIVE_EVM_ENDPOINTS = [
+  'https://eth.drpc.org',
+  'https://cloudflare-eth.com',
+  'https://eth-mainnet.public.blastapi.io',
+  'https://eth-pokt.nodies.app',
+  'https://rpc.mevblocker.io',
 ];
 
 export const DEFAULT_SOLANA_ENDPOINTS = [
@@ -59,11 +70,14 @@ export function isRevertError(code?: number, message?: string): boolean {
 export class RpcClient {
   private endpoints: string[];
   private readonly timeoutMs: number;
+  /** The block tag every state read uses. */
+  readonly blockTag: string;
 
   constructor(config: RpcConfig) {
     if (config.endpoints.length === 0) throw new Error('RpcClient needs at least one endpoint');
     this.endpoints = [...config.endpoints];
     this.timeoutMs = config.timeoutMs ?? 15_000;
+    this.blockTag = config.block === undefined ? 'latest' : '0x' + config.block.toString(16);
   }
 
   /**
@@ -127,6 +141,11 @@ export class RpcClient {
     throw new RpcError(`all endpoints failed: ${failures.join('; ')}`, 'rpc');
   }
 
+  /** The same endpoints, reading a different block. */
+  at(block: number): RpcClient {
+    return new RpcClient({ endpoints: this.endpoints, timeoutMs: this.timeoutMs, block });
+  }
+
   /** Try this endpoint last from now on. */
   private demote(endpoint: string): void {
     this.endpoints = [...this.endpoints.filter((e) => e !== endpoint), endpoint];
@@ -144,7 +163,7 @@ export async function ethCall(
   data: string
 ): Promise<{ ok: true; data: string } | { ok: false; reverted: true; message: string }> {
   try {
-    const result = await client.call<string>('eth_call', [{ to, data }, 'latest']);
+    const result = await client.call<string>('eth_call', [{ to, data }, client.blockTag]);
     return { ok: true, data: result };
   } catch (err) {
     if (err instanceof RpcError && err.kind === 'revert') {
@@ -155,11 +174,11 @@ export async function ethCall(
 }
 
 export async function ethGetStorageAt(client: RpcClient, address: string, slot: string): Promise<string> {
-  return client.call<string>('eth_getStorageAt', [address, slot, 'latest']);
+  return client.call<string>('eth_getStorageAt', [address, slot, client.blockTag]);
 }
 
 export async function ethGetCode(client: RpcClient, address: string): Promise<string> {
-  return client.call<string>('eth_getCode', [address, 'latest']);
+  return client.call<string>('eth_getCode', [address, client.blockTag]);
 }
 
 /**

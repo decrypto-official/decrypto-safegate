@@ -68,6 +68,27 @@ describeLive('every endpoint in the failover list can do the whole job', () => {
   });
 });
 
+describeLive('the verdict on tokens whose story is known', () => {
+  it('buys and sells PEPE in simulation and finds its pool', { timeout: TIMEOUT, retry: 1 }, async () => {
+    const { market, verdict } = await analyse('ethereum', PEPE_ETH);
+    expect(market).toMatchObject({ poolFound: true, buyWorks: true, sellWorks: true });
+    expect(market!.liquidityUsd).toBeGreaterThan(100_000);
+    expect(market!.poolAgeDays).toBeGreaterThan(1300);
+    expect(verdict!.level).not.toBe('unknown');
+  });
+
+  it('catches a real honeypot by trying to sell it, as of the block before it was drained', { timeout: TIMEOUT, retry: 1 }, async () => {
+    const { market, verdict } = await analyse('ethereum', '0x0d6a4f6b019dd74ea24b4569bb19161f298fd6db', { block: 17874345 });
+    expect(market).toMatchObject({ block: 17874345, buyWorks: true, sellWorks: false });
+    expect(verdict!.level).toBe('high');
+  });
+
+  it('calls LIBRA high risk on Solana', { timeout: TIMEOUT, retry: 1 }, async () => {
+    const { verdict } = await analyse('solana', 'Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU');
+    expect(verdict!.level).toBe('high');
+  });
+});
+
 describeLive('USDC on Ethereum: the proxy false negative', () => {
   it(
     'detects upgradeability via the legacy zeppelinos slot, not EIP-1967',

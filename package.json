@@ -1,6 +1,6 @@
 {
   "name": "decrypto-safegate",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "description": "An open, reproducible risk methodology for crypto tokens. Reads structure from the chain, scores three axes, and always publishes how much it could actually check.",
   "license": "Apache-2.0",
   "type": "module",
@@ -22,6 +22,7 @@
     "census": "tsx src/cli/census.ts",
     "sweep": "tsx src/cli/sweep.ts",
     "seed-scores": "tsx src/cli/seed-scores.ts",
+    "benchmark": "tsx src/cli/benchmark.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
