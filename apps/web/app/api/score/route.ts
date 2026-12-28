@@ -41,7 +41,6 @@ export async function GET(request: Request): Promise<NextResponse> {
     });
   } catch (err) {
     // A wallet, an empty address or a non-mint account has nothing to score.
-    // Before 0.2.0 it got a clean 0 on every axis instead of this.
     if (err instanceof UnscoreableAddressError) {
       return NextResponse.json({ error: err.message, reason: err.reason }, { status: 404 });
     }

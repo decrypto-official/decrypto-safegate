@@ -618,6 +618,21 @@ describe('registry expiry', () => {
   });
 });
 
+describe('importing a command does not run it', () => {
+  it('leaves DISCLOSURE.md alone', async () => {
+    // Importing this file used to run its main(), so `npm test` rewrote the
+    // tracked file and hid a stale copy from the check meant to catch one.
+    const { stat } = await import('node:fs/promises');
+    const { fileURLToPath } = await import('node:url');
+    const target = fileURLToPath(new URL('../DISCLOSURE.md', import.meta.url));
+    const before = (await stat(target)).mtimeMs;
+    vi.resetModules();
+    await import('../src/cli/disclosure.js');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect((await stat(target)).mtimeMs).toBe(before);
+  });
+});
+
 describe('disclosure generation', () => {
   it('is deterministic and dates itself from the registry, not the clock', () => {
     const entries: RegistryEntry[] = [

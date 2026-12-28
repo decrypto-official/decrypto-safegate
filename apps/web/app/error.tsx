@@ -3,13 +3,9 @@
 /**
  * The error boundary for every page under app/.
  *
- * Three pages read the engine's data directly at render time: /patterns,
- * /registry and /disclosure all call loadPatterns() or loadRegistry() in the
- * server component body. Since 0.1.1 those loaders throw rather than returning
- * an empty array, which is correct, but without a boundary Next renders its
- * generic 500 and production hides the message behind "a server-side exception
- * has occurred". 0.1.1 gave /api/score an honest 503 naming the fault and left
- * these three pages opaque.
+ * Most pages read the engine's data at render time, and its loaders throw
+ * rather than return an empty list. Without a boundary Next renders a generic
+ * 500.
  *
  * The rule this page exists to uphold is the same one the scorer applies to
  * token capabilities: an absence must never be presentable as a clean result.

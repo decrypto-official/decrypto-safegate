@@ -6,10 +6,6 @@
  *   npm run disclosure            rewrite DISCLOSURE.md
  *   npm run disclosure -- --check exit 1 if DISCLOSURE.md is stale
  *
- * GOVERNANCE.md says disclosure is generated, not hand-maintained. Before
- * 0.2.0 nothing generated it: the file said 20 entries while the registry
- * held 21. The check runs in CI so it cannot drift again.
- *
  * The "as of" date is the newest verifiedAt in the registry, not the wall
  * clock, so regenerating on an unchanged registry produces an identical file.
  */

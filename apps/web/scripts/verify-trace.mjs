@@ -22,9 +22,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = join(HERE, '..');
 const ROOT = join(WEB, '..', '..');
 
-/** Routes whose handlers reach the engine, so must carry the data. */
-// The root layout reads both directories for its topbar readouts since 0.4.1,
-// so every server-rendered route needs the data, /limitations included.
+/** Every server-rendered route: the root layout reads both directories. */
 const MUST_INCLUDE_DATA = ['api/score/route', 'registry/page', 'patterns/page', 'disclosure/page', 'limitations/page'];
 
 async function countSourceFiles() {

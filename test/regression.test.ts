@@ -21,6 +21,8 @@ import { analyse } from '../src/pipeline.js';
 import { loadPatterns, PatternLoadError } from '../src/patterns/resolve.js';
 import { loadRegistry, findEntry, RegistryLoadError } from '../src/registry/lookup.js';
 import { findDataDir, clearDataDirCache } from '../src/data-root.js';
+import { RpcClient, DEFAULT_EVM_ENDPOINTS, DEFAULT_SOLANA_ENDPOINTS } from '../src/sources/rpc.js';
+import { fetchMint } from '../src/sources/solana.js';
 
 const TIMEOUT = 60_000;
 const LIVE = process.env.SAFEGATE_LIVE === '1';
@@ -43,6 +45,28 @@ const IMD_ETH = '0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7';
 const USDC_SOL = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const RAY_SOL = '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R';
 const PYUSD_SOL = '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo';
+
+describeLive('every endpoint in the failover list can do the whole job', () => {
+  // A fallback that refuses eth_call is not a fallback, and nothing says so:
+  // rpc.flashbots.net sat second in this list for weeks answering only half.
+  const READS: [string, unknown[]][] = [
+    ['eth_call', [{ to: UNI_ETH, data: '0x18160ddd' }, 'latest']],
+    ['eth_getCode', [UNI_ETH, 'latest']],
+    ['eth_getStorageAt', [UNI_ETH, '0x0', 'latest']],
+  ];
+
+  it.each(DEFAULT_EVM_ENDPOINTS)('%s', { timeout: TIMEOUT, retry: 2 }, async (endpoint) => {
+    const client = new RpcClient({ endpoints: [endpoint] });
+    for (const [method, params] of READS) {
+      expect(await client.call(method, params), `${endpoint} ${method}`).toMatch(/^0x/);
+    }
+  });
+
+  it.each(DEFAULT_SOLANA_ENDPOINTS)('%s', { timeout: TIMEOUT, retry: 2 }, async (endpoint) => {
+    const mint = await fetchMint(new RpcClient({ endpoints: [endpoint] }), USDC_SOL);
+    expect(mint.accountType).toBe('mint');
+  });
+});
 
 describeLive('USDC on Ethereum: the proxy false negative', () => {
   it(

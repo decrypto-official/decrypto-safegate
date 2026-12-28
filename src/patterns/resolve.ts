@@ -11,9 +11,10 @@ import { join } from 'node:path';
 import type { Capability, ChainFamily, Observation } from '../types.js';
 import { capabilitySchema } from '../scoring/schema.js';
 import { RpcClient, ethCall, ethGetStorageAt, wordToAddress, isBurnAddress } from '../sources/rpc.js';
-// selectors.ts imports Pattern from this file as a type only, so it is erased
-// and these value imports create no runtime cycle.
+// selectors.ts and extensions.ts import Pattern from here as a type only, so
+// these value imports create no runtime cycle.
 import { dispatchesMetadataMutator, metadataMutatorSignatures } from './selectors.js';
+import { extensionList } from './extensions.js';
 import { isPositive } from '../signals/normalise.js';
 import { findDataDir, DataRootError } from '../data-root.js';
 
@@ -257,7 +258,7 @@ export async function applyEvmPatterns(
 
         // Empty return data is not an answer. A contract whose fallback accepts
         // any calldata (WETH9's deposit fallback, for one) returns 0x to every
-        // selector, and before 0.2.0 that counted as the function existing.
+        // selector, which must not count as the function existing.
         if (!hasReturnData(result.data)) {
           observations.push({
             capability: pattern.capability,
@@ -420,17 +421,10 @@ export interface EvmSurface {
 /**
  * Settle metadata mutability on EVM from the contract's dispatch surface.
  *
- * This exists because of an interaction that would otherwise ship a false
- * clean reading. The dictionary's two EVM metadata patterns read derived
- * balances — `scaledTotalSupply()` and `getTotalShares()` — and a pattern that
- * reverts records `value: null`, which `resolveState` treats as ABSENT. So
- * simply adding those patterns would make every token that is not a rebasing
- * token report metadata mutability as verified absent, on the strength of two
- * probes for a mechanism it was never likely to have. That is precisely the
- * "absence is never safety" failure the project exists to prevent, arriving as
- * a side effect rather than a decision.
- *
- * The rule instead:
+ * The two EVM metadata patterns only look for derived balances. A probe that
+ * reverts records `value: null`, which `resolveState` treats as ABSENT, so on
+ * their own they would report every non-rebasing token as verified unable to
+ * change its name. The rule instead:
  *
  *  - Any probe that positively found a derived balance wins. The capability is
  *    PRESENT and nothing here touches it.
@@ -443,12 +437,9 @@ export interface EvmSurface {
  *    metadata-mutating selectors the table names cannot have one, because
  *    fixed bytecode enumerates every function it can dispatch.
  *
- * The residual is real and stated everywhere it matters: the surface is
- * complete, but our list of spellings for what counts as a metadata mutator is
- * not provably so. A setter under a name nobody has catalogued reads as a
- * clean absence. That is weaker than the Solana legacy-mint absence, which
- * rests on a program having no such mechanism at all, and METHODOLOGY §7 and
- * LIMITATIONS say so rather than letting the two wear the same word silently.
+ * The residual: the surface is complete, but our list of setter spellings is
+ * not provably so. A setter nobody has catalogued reads as a clean absence.
+ * METHODOLOGY §7 and LIMITATIONS §5 say so.
  */
 export function settleEvmMetadataMutability(
   observations: Observation[],
@@ -493,22 +484,13 @@ export function settleEvmMetadataMutability(
 /**
  * Give every capability the methodology defines an observation.
  *
- * A capability with no pattern on this chain family used to produce no
- * observation, so it never entered the applicable count and coverage read
- * 4 of 4 when the dictionary could see 4 of 7. Since methodology 0.2.0 it is
- * emitted as UNKNOWN: "no pattern reads this here", which costs coverage and
- * stays visible.
+ * A capability no pattern reads is emitted as UNKNOWN, which costs coverage.
+ * Left out, it would drop from the denominator and coverage would read full.
  *
  * One exception, and it is a verified absence rather than a guess: on a mint
  * owned by the legacy Token program, a capability that only exists as a
  * Token-2022 extension cannot be present. The program has no mechanism for
  * it. Those are recorded as ABSENT with the reason stated.
- *
- * EVM has an absence of its own since 0.6.0, for metadata mutability, but it
- * is not reached from here: every capability has an EVM pattern now, so
- * nothing on that chain family is unseen by the time this runs.
- * `settleEvmMetadataMutability` above owns it, and says why it is the weaker
- * of the two.
  */
 export function fillMissingCapabilities(
   observations: Observation[],
@@ -544,7 +526,6 @@ export function fillMissingCapabilities(
       continue;
     }
 
-
     out.push({
       capability,
       value: undefined,
@@ -555,16 +536,6 @@ export function fillMissingCapabilities(
   }
 
   return out;
-}
-
-/**
- * The Token-2022 extension list on a mint account, or null if there is none.
- * Null covers both a legacy mint and an unreadable account; the caller separates them.
- */
-function extensionList(mintAccount: Record<string, unknown> | null): unknown[] | null {
-  if (mintAccount === null) return null;
-  const value = readPath(mintAccount, 'data.parsed.info.extensions');
-  return Array.isArray(value) ? value : null;
 }
 
 /**

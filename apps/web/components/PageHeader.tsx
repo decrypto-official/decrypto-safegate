@@ -21,15 +21,8 @@ export function PageHeader({
           <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
             {stats.map((s) => (
               <div key={s.label}>
-                {/* Counts are never tinted with a state colour.
-                    `tone: 'good'` painted these in --absent green and `'warn'`
-                    in --unknown amber, which are the colours for "verified not
-                    present" and "could not check". A tally of registry entries
-                    is neither, and the registry page was rendering 0 commercial
-                    ties in the same green used for a capability we confirmed is
-                    absent — reading as "clean" when it can only honestly mean
-                    "none declared". That is this product's own absence-is-not-
-                    safety error, committed in its own interface. */}
+                {/* Never tinted with a state colour: green zero commercial ties would read
+                    as "clean" when it can only mean "none declared". */}
                 <div data-numeric style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-bold)', color: 'var(--text)' }}>
                   {s.value}
                 </div>

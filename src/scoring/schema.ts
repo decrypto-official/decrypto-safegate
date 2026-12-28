@@ -2,11 +2,7 @@
  * The published shape of a Score.
  *
  * `GET /api/score` and `safegate score --json` hand this object to somebody
- * else's code. Nothing in the repository previously noticed if a field was
- * added, removed or retyped: adding `assessed` in 0.1.3 changed the contract
- * and every test still passed.
- *
- * This file is the contract, and it defends it twice.
+ * else's code. This file is the contract, and it defends it twice.
  *
  *  1. At compile time. The two assertions at the bottom prove the schema and
  *     the `Score` interface in types.ts describe the same shape, in both

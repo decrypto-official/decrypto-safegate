@@ -50,14 +50,17 @@ It does not say "safe". It says which capabilities exist, which are justified an
 
 ## Getting started
 
+Node 22.12 or newer.
+
 ```bash
 npm install
 npm run safegate -- score solana EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
 npm run safegate -- score ethereum 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
 npm run safegate -- score ethereum 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 --json > usdc.json
 npm run safegate -- verify usdc.json   # recomputes the hash and the axes from the file alone
-npm test              # offline
-npm run test:live     # reads mainnet
+npm test              # offline; run `npm ci` in apps/web once first
+npm run test:live     # also reads mainnet
+cd apps/web && npm ci && npm run dev   # the dashboard, on port 3100
 ```
 
 No API keys. Both chains are read through free public RPC endpoints. An address that holds no token (a wallet, an empty address, a Solana holder account) is refused rather than scored.
@@ -70,6 +73,7 @@ patterns/   the dictionary: which slot, selector, field or extension, for which 
 signals/    PRESENT | EXPECTED | ABSENT | UNKNOWN. absence is never safety.
 registry/   which capabilities are expected, for which address, with evidence.
 scoring/    a pure function. same inputs, same bytes.
+apps/web/   the dashboard and the public /api/score endpoint.
 docs/samples/  measured samples: the tokens people actually trade, scored before and after a change.
 ```
 
@@ -87,7 +91,7 @@ Two rules shape everything. **Absence is never safety**: what we could not check
 
 USDC on Ethereum reads as not upgradeable through the standard EIP-1967 slot; it uses the older zeppelinos slot. UNI's `owner()` reverts, so Ownable is not its design and its admin is `minter()`; a token whose `owner()` answers the zero address is the renounced one, and the two are said differently. WETH9 answers every function selector with empty data, which read as "every function exists" until 0.2.0. Knowing which slot and which selector, for which contract shape, is what commercial scanners accumulated privately. Publishing it is the point, and every case above is locked in the test suite.
 
-Ethereum has no name setter to read: of 52 tokens scanned for 0.6.0, not one exposed `setName` or any spelling of it, so metadata mutability is read there as the other half of the capability, a balance computed from a factor rather than stored, and as a verified absence on a contract whose fixed bytecode dispatches no setter at all. Where no pattern reads a capability, the score says so and the coverage figure drops. Where a contract exposes a privileged function the dictionary cannot read, it is reported as a `dictionaryGaps` entry, never folded into the score.
+No getter says who can rename an Ethereum token, so metadata mutability is read there two other ways: a balance computed from a factor rather than stored, and a verified absence on a contract whose fixed bytecode dispatches no setter we know. About 3% of 1,200 sampled tokens do carry a setter; those stay `UNKNOWN`, with the setter named. Where no pattern reads a capability, the score says so and the coverage figure drops. Where a contract exposes a privileged function the dictionary cannot read, it is reported as a `dictionaryGaps` entry, never folded into the score.
 
 ## What it cannot do
 

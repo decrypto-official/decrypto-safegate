@@ -23,17 +23,7 @@ const NAV = [
   },
 ];
 
-/**
- * `variant="bar"` is the same links as one horizontal strip, for viewports
- * where the sidebar is hidden. Below 1024px the sidebar was set to
- * `display: none` with nothing in its place, so every destination except the
- * brand link — Registry, Patterns, Methodology, Limitations, Disclosure — was
- * unreachable on a phone or a tablet in portrait except by typing the URL.
- *
- * The bar drops the section headings rather than laying them out sideways:
- * six links fit on one line, and the grouping is a convenience at sidebar
- * width rather than information the reader needs to navigate.
- */
+/** `variant="bar"` is the same links as one strip, for viewports where the sidebar is hidden. */
 export function Nav({ variant = 'sidebar' }: { variant?: 'sidebar' | 'bar' }) {
   const pathname = usePathname();
 

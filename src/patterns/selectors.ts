@@ -75,10 +75,8 @@ const PRIVILEGED_FUNCTIONS: PrivilegedFunction[] = [
   { signature: 'setBots(address[],bool)', capability: 'freeze-authority', implies: 'addresses can be marked as bots and blocked' },
   { signature: 'addBots(address[])', capability: 'freeze-authority', implies: 'addresses can be marked as bots and blocked' },
 
-  // Blocking one holder is freeze authority, the same capability a Solana
-  // freeze authority holds. Since 0.2.0 the dictionary reads it through the
-  // isBlacklisted getters, and the write functions stay here so a contract
-  // with a blacklist and no readable getter is still reported.
+  // The dictionary reads blacklists through their getters. The write functions
+  // stay here so a contract with no readable getter is still reported.
   { signature: 'blacklist(address)', capability: 'freeze-authority', implies: 'an address can be blocked from transacting' },
   { signature: 'addBlackList(address)', capability: 'freeze-authority', implies: 'an address can be added to a block list' },
   { signature: 'blockAccount(address)', capability: 'freeze-authority', implies: 'an account can be blocked' },
@@ -97,9 +95,8 @@ const PRIVILEGED_FUNCTIONS: PrivilegedFunction[] = [
   { signature: 'setMaxTxAmount(uint256)', capability: 'transfer-restriction', implies: 'the per-transaction limit can be changed' },
   { signature: 'setMaxWallet(uint256)', capability: 'transfer-restriction', implies: 'the per-wallet limit can be changed' },
 
-  // Economics. setParams is Tether's: since 0.3.0 the dictionary reads its
-  // getter, and the write function stays here for a contract that carries
-  // the switch under a getter we do not read.
+  // Economics. setParams is Tether's; it stays for a contract that carries the
+  // switch under a getter the dictionary does not read.
   { signature: 'setParams(uint256,uint256)', capability: 'fee-control', implies: 'a transfer fee and its cap can be set' },
   { signature: 'setFee(uint256)', capability: 'fee-control', implies: 'a transfer fee can be changed' },
   { signature: 'setFeeRate(uint256)', capability: 'fee-control', implies: 'the fee rate can be changed' },
@@ -311,10 +308,8 @@ export interface ImplementationCode {
  * their slot holds one (`method.pointsTo: implementation`).
  *
  * A proxy's own bytecode dispatches upgradeTo and little else; every
- * privileged function lives in the implementation. A scan that stops at the
- * proxy therefore reports nothing for exactly the tokens most worth scanning,
- * and before 0.3.0 it did. A beacon slot holds the beacon, not the code, and
- * is not followed.
+ * privileged function lives in the implementation. A beacon slot holds the
+ * beacon, not the code, and is not followed.
  */
 export function implementationAddresses(patterns: Pattern[], observations: Observation[]): string[] {
   const pointing = new Set(patterns.filter((p) => p.method.pointsTo === 'implementation').map((p) => p.id));

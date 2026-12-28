@@ -187,7 +187,7 @@ export interface Score {
   coverage: { scored: number; applicable: number; ratio: number };
 
   /**
-   * Model 1's incident axis. Deliberately not a number.
+   * Deliberately not a number.
    * A bare 0 would read as "no incidents, therefore safe", which is false for a
    * fresh token. Until a history adapter exists this stays as a literal.
    */
