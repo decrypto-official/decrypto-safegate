@@ -12,7 +12,7 @@
 import { analyse } from '../pipeline.js';
 import { runVerify } from './verify.js';
 import { addressProblem } from '../address.js';
-import { AXES, type Score, type Signal } from '../types.js';
+import { AXES, VERDICT_WORDS, type Score, type Signal } from '../types.js';
 import { RESET, DIM, BOLD, RED, YELLOW, GREEN, BLUE, runIfEntry } from './terminal.js';
 
 async function main(): Promise<void> {
@@ -83,6 +83,14 @@ function render(s: Score): void {
     );
   } else {
     console.log(`${DIM}registry: no entry. scored on structure alone.${RESET}`);
+  }
+
+  if (s.verdict) {
+    const { level, reasons } = s.verdict;
+    const colour = { high: RED, caution: YELLOW, unknown: BLUE, low: GREEN }[level];
+    console.log(`\n${BOLD}VERDICT${RESET}       ${colour}${BOLD}${VERDICT_WORDS[level]}${RESET}`);
+    const mark = { high: `${RED}!!${RESET}`, caution: `${YELLOW} !${RESET}`, unknown: `${BLUE} ?${RESET}`, ok: `${GREEN}ok${RESET}` };
+    for (const reason of reasons) console.log(`  ${mark[reason.level]} ${wrap(reason.text, 74, 5)}`);
   }
 
   console.log(`\n${BOLD}AXES${RESET} ${DIM}(higher is worse)${RESET}`);

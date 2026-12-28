@@ -22,6 +22,7 @@ export interface SeedScore {
   id: string;
   chain: string;
   symbol: string;
+  verdict: string;
   axes: Record<Axis, number | 'n/a'>;
   coverage: string;
   gaps: number;
@@ -43,6 +44,7 @@ async function main(): Promise<void> {
         id: entry.id,
         chain: entry.chain,
         symbol: entry.symbol,
+        verdict: s.verdict?.level ?? 'NA',
         axes: { control: axis('control'), transparency: axis('transparency'), exit: axis('exit') },
         coverage: `${s.coverage.scored}/${s.coverage.applicable}`,
         gaps: s.dictionaryGaps.length,
@@ -56,6 +58,7 @@ async function main(): Promise<void> {
         id: entry.id,
         chain: entry.chain,
         symbol: entry.symbol,
+        verdict: 'NA',
         axes: { control: 'n/a', transparency: 'n/a', exit: 'n/a' },
         coverage: 'NA',
         gaps: 0,
@@ -72,10 +75,10 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log(`\n${'token'.padEnd(18)} ${'ctl'.padStart(4)} ${'trn'.padStart(4)} ${'ext'.padStart(4)} ${'cov'.padStart(6)}  gaps scan`);
+  console.log(`\n${'token'.padEnd(18)} ${'verdict'.padEnd(8)} ${'ctl'.padStart(4)} ${'trn'.padStart(4)} ${'ext'.padStart(4)} ${'cov'.padStart(6)}  gaps scan`);
   for (const r of rows) {
     console.log(
-      `${r.id.padEnd(18)} ${String(r.axes.control).padStart(4)} ${String(r.axes.transparency).padStart(4)} ` +
+      `${r.id.padEnd(18)} ${r.verdict.padEnd(8)} ${String(r.axes.control).padStart(4)} ${String(r.axes.transparency).padStart(4)} ` +
         `${String(r.axes.exit).padStart(4)} ${r.coverage.padStart(6)}  ${String(r.gaps).padStart(4)} ${r.gapScan}` +
         (r.error ? `  ${r.error.slice(0, 60)}` : '')
     );

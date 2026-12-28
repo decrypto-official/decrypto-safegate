@@ -52,7 +52,7 @@ const SECTIONS = [
   {
     title: 'Concentration is ambiguous even when measured',
     body: [
-      'Solana holder concentration is not verified by us. The public RPC permanently rate limits the call required, so any figure shown comes from a third party, is labelled as such, and is excluded from the score.',
+      'Solana holder concentration is not verified by us. The public RPC refuses the call required, so the figure comes from RugCheck and is labelled as such. It feeds the verdict and never the three axes.',
       'More broadly, a genuine treasury, vesting contract or locker is indistinguishable on-chain from a whale about to dump unless the address happens to be labelled, and it often is not. Two of the highest-concentration tokens we tested were established blue chips.',
     ],
   },
@@ -76,7 +76,7 @@ export default function LimitationsPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad)' }}>
       <PageHeader
         title="Limitations"
-        lead="What Safegate cannot tell you. This is why the tool reports capabilities with reasoning instead of verdicts."
+        lead="What Safegate cannot tell you. This is why no verdict it gives says safe."
       />
 
       <div className="callout callout-warn" style={{ fontSize: 'var(--fs-body)' }}>

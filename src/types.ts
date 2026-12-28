@@ -218,6 +218,14 @@ export const NO_MARKET_FACTS: MarketFacts = {
 /** There is no level that means safe. `low` says only that nothing we check went wrong. */
 export type VerdictLevel = 'high' | 'caution' | 'low' | 'unknown';
 
+/** The level in words, the same everywhere it is shown. */
+export const VERDICT_WORDS: Record<VerdictLevel, string> = {
+  high: 'High risk',
+  caution: 'Be careful',
+  low: 'No major red flags',
+  unknown: 'Not enough data',
+};
+
 export interface VerdictReason {
   /** `ok` is a check that passed; `unknown` is one that could not be made. */
   level: 'high' | 'caution' | 'unknown' | 'ok';

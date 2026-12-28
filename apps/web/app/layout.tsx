@@ -8,7 +8,7 @@ import { loadRegistry } from '@safegate/registry/lookup.js';
 export const metadata: Metadata = {
   title: 'Safegate',
   description:
-    'An open, reproducible way to read what a crypto token can actually do to you. Structural capability, with coverage and reasoning, never a verdict.',
+    'Paste a token address and see whether you can sell it, what money backs it and who controls it. Open, reproducible, with every reason shown.',
 };
 
 /**

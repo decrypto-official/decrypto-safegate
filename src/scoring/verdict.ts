@@ -1,7 +1,7 @@
 /**
  * The verdict: one level, and every reason for it.
  *
- * PURE, like the rest of this folder. METHODOLOGY.md §5 is the prose version
+ * PURE, like the rest of this folder. METHODOLOGY.md §13 is the prose version
  * and benchmark/ is where the thresholds are measured.
  *
  * Two rules decide everything here:
@@ -86,7 +86,7 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   } else if (m.liquidityUsd === null) {
     missing('We could not read how much money backs this token.');
   } else if (m.liquidityUsd < LIMITS.deadPoolUsd) {
-    add('high', `Only ${usd(m.liquidityUsd)} is left in its main pool. There is almost nothing to sell into.`);
+    add('high', `${m.liquidityUsd < 1 ? 'Nothing' : `Only ${usd(m.liquidityUsd)}`} is left in its main pool, so there is almost nothing to sell into.`);
   } else if (m.poolAgeDays !== null && m.poolAgeDays < LIMITS.newPoolDays && small) {
     add('high', `It has traded for ${days(m.poolAgeDays)} with ${usd(m.liquidityUsd)} in its main pool. Most new, small pools turn out to be scams.`);
   } else if (m.liquidityUsd < LIMITS.thinPoolUsd) {

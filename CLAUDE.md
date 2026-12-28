@@ -16,6 +16,8 @@ npm run typecheck && npm run validate && npm run disclosure:check && npm test
 npm run test:live                       # reads mainnet; run it when a pattern or rule changes
 ```
 
+`npm run benchmark` scores 38 coins with known outcomes, offline. Before changing `src/scoring/verdict.ts`, read `benchmark/README.md`: tune on `-- --tuning` output only, and never on the held-out coins.
+
 CI runs the offline steps. `npm run census` and `npm run sweep` measure; they never gate.
 
 ## Working here

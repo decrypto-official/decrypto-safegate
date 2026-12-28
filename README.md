@@ -2,9 +2,11 @@
 
 An open, reproducible way to read what a crypto token can do to you.
 
-Safegate reads a token's structure directly from the chain, scores it on three axes, and always says how much of the token it could check. Every score can be recomputed by a stranger from public inputs.
+Safegate gives a one-line verdict with its reasons: can you sell it, is there money behind it, how long has it traded, and what can its owners do to you. Underneath, it reads the token's structure directly from the chain, scores it on three axes, and always says how much it could check. A stranger can recompute every score.
 
-Ethereum and Solana. A pattern dictionary, a reviewed registry, a CLI and a dashboard. `npm run validate` prints the current pattern and registry counts. Methodology 0.3.0; changes are in [UPDATE.md](UPDATE.md).
+On 13 documented Ethereum rug pulls, read just before each happened, it says "High risk" for 11 and "Be careful" for 2. The version before it painted all 13 green. See [benchmark/](benchmark/README.md) for how that was measured and what it does not show.
+
+Ethereum and Solana. A pattern dictionary, a reviewed registry, a CLI and a dashboard. `npm run validate` prints the current pattern and registry counts. Methodology 0.4.0; changes are in [UPDATE.md](UPDATE.md).
 
 ## Why
 
@@ -16,7 +18,7 @@ The fix is reproducibility. If anyone can take public inputs, apply a published 
 
 Solana USDC has an active mint authority and an active freeze authority. On most scanners those are the two scariest flags a token can carry. USDC is also the safest token in this registry. Both are true: a regulated issuer must mint against reserves and must be able to freeze on lawful order.
 
-Captured from the CLI on 2026-09-06:
+Captured from the CLI on 2026-09-06, before the verdict was added at the top:
 
 ```
 USDC (USD Coin)  solana EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
@@ -46,7 +48,7 @@ SIGNALS
       authority and freeze authority, both of which were read.
 ```
 
-It does not say "safe". It says which capabilities exist, which are justified and by whom, what it could not check, and what it cannot know. The transparency 100 is real and explained in [METHODOLOGY.md](METHODOLOGY.md) §3: metadata mutability is the only transparency capability, so it decides that axis alone.
+No level of the verdict says "safe". The report says which capabilities exist, which are justified and by whom, what it could not check, and what it cannot know. The transparency 100 is real and explained in [METHODOLOGY.md](METHODOLOGY.md) §3: metadata mutability is the only transparency capability, so it decides that axis alone.
 
 ## Getting started
 
@@ -68,11 +70,12 @@ No API keys. Both chains are read through free public RPC endpoints. An address 
 ## How it works
 
 ```
-sources/    read the chain. nothing else is a source yet.
+sources/    read the chain; on Solana, DexScreener and RugCheck for trading facts.
 patterns/   the dictionary: which slot, selector, field or extension, for which shape.
 signals/    PRESENT | EXPECTED | ABSENT | UNKNOWN. absence is never safety.
 registry/   which capabilities are expected, for which address, with evidence.
-scoring/    a pure function. same inputs, same bytes.
+scoring/    pure functions: the axes and the verdict. same inputs, same bytes.
+benchmark/  38 coins with known outcomes, scored as they looked before.
 apps/web/   the dashboard and the public /api/score endpoint.
 docs/samples/  measured samples: the tokens people actually trade, scored before and after a change.
 ```
@@ -95,7 +98,7 @@ No getter says who can rename an Ethereum token, so metadata mutability is read 
 
 ## What it cannot do
 
-Read [LIMITATIONS.md](LIMITATIONS.md) before relying on anything here. Short version: structural, not predictive. It cannot see team intent, custody, private agreements or unlock schedules, and it cannot tell you whether a token will rug.
+Read [LIMITATIONS.md](LIMITATIONS.md) before relying on anything here. Short version: it reads what is there, and predicts nothing. It cannot see team intent, custody, private agreements or unlock schedules, and it cannot tell you whether a token will rug.
 
 ## Contributing
 

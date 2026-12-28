@@ -207,8 +207,8 @@ coverage = resolved signals / applicable signals`}
           </div>
           <div className="panel-body">
             <p className="reason" style={{ marginTop: 0 }}>
-              Every reading is our own, direct from the chain. Third-party corroboration is designed for and
-              not yet wired: no GoPlus or RugCheck call is made in this version.
+              The three axes rest only on our own readings, direct from the chain. So do the verdict&apos;s
+              trading facts on Ethereum. On Solana those come from DexScreener and RugCheck.
             </p>
             <p className="reason" style={{ marginBottom: 0 }}>
               Where readings conflict, both values are shown and the capability is reported unresolved. Where a
