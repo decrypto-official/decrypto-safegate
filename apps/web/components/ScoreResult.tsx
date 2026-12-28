@@ -45,7 +45,8 @@ export function ScoreResult({ score }: { score: Score }) {
   return (
     <article className="report">
       <h1 className="token">
-        {score.symbol ?? 'Unnamed token'}
+        {/* One line each. The token's author wrote these, and they sit above our verdict. */}
+        <span>{score.symbol ?? 'Unnamed token'}</span>
         {score.name && score.name !== score.symbol && <small>{score.name}</small>}
         <CopyAddress chain={score.chain} address={score.address} />
       </h1>
