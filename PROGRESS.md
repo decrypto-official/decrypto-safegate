@@ -42,3 +42,7 @@ All three parts are done. Nothing is half-finished.
 - Solana has no benchmark: no free source of past Solana state was found.
 - Uniswap v4 and other exchanges are not read, so tokens trading only there get "Not enough data". WETH does too, because the test trade needs a WETH pair.
 - Registry entries expire: the first on 2027-03-02, most on 2027-07-22.
+
+## Seen once, not explained
+In the minutes after the 0.9.0 deploy, 2 of about 30 live page loads logged React hydration error 418 and one script failed to load.
+The next 65 loads were clean, 12 local loads were clean, and slowing the HTML down did not reproduce it. React recovers from 418 by itself.
