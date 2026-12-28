@@ -6,7 +6,7 @@
 
 import { createHash } from 'node:crypto';
 import type { Chain, DictionaryGap, GapScanStatus, Observation, Score, UnverifiedReference } from './types.js';
-import { RpcClient, DEFAULT_EVM_ENDPOINTS, ethCall, ethGetCode, classifyCode } from './sources/rpc.js';
+import { RpcClient, ARCHIVE_EVM_ENDPOINTS, DEFAULT_EVM_ENDPOINTS, ethCall, ethGetCode, classifyCode } from './sources/rpc.js';
 import { solanaClient, fetchMint, fetchTokenMetadata, type TokenMetaRecord } from './sources/solana.js';
 import {
   loadPatterns,
@@ -34,12 +34,16 @@ export { UnscoreableAddressError } from './errors.js';
 export interface AnalyseOptions {
   evmEndpoints?: string[];
   solanaEndpoints?: string[];
+  /** Ethereum only: read the token as it was at this block. */
+  block?: number;
+  /** Score without the registry. The benchmark does, because entries were written knowing the outcome. */
+  ignoreRegistry?: boolean;
 }
 
 export async function analyse(chain: Chain, address: string, options: AnalyseOptions = {}): Promise<Score> {
   const patterns = await loadPatterns();
   const registry = await loadRegistry();
-  const entry = findEntry(registry, chain, address);
+  const entry = options.ignoreRegistry ? null : findEntry(registry, chain, address);
 
   let observations: Observation[];
   let symbol: string | undefined;
@@ -49,7 +53,10 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
   let gapScan: GapScanStatus = 'not-applicable';
 
   if (chain === 'ethereum') {
-    const client = new RpcClient({ endpoints: options.evmEndpoints ?? DEFAULT_EVM_ENDPOINTS });
+    const client = new RpcClient({
+      endpoints: options.evmEndpoints ?? (options.block === undefined ? DEFAULT_EVM_ENDPOINTS : ARCHIVE_EVM_ENDPOINTS),
+      ...(options.block === undefined ? {} : { block: options.block }),
+    });
 
     // Code first. An address with no contract scores 0 on every axis at full
     // coverage, because every probe reads "checked, nothing there". That is the

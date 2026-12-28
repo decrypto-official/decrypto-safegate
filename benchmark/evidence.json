@@ -1,0 +1,4096 @@
+{
+ "0xc3c51c071e5f1eca09575ac35e90956ae3b27311": {
+  "before": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "enableTrading()",
+     "capability": "transfer-restriction"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 17610617,
+    "poolFound": true,
+    "pool": "0xc49474b68f3c3e41ed607bdc3cd9c7ee0525c28f",
+    "poolVersion": 2,
+    "liquidityUsd": 293948,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 6.7,
+    "poolAgeDays": 5.8,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x05c9b6764a153faf4262d3885a845af694775953": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "openTrading()",
+     "capability": "transfer-restriction"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 17567935,
+    "poolFound": true,
+    "pool": "0x9f890ca169d39ff031b366715202534f9c87f9c7",
+    "poolVersion": 2,
+    "liquidityUsd": 143310,
+    "liquiditySecuredPct": 100,
+    "supplyInPoolPct": 6.6,
+    "poolAgeDays": 9.1,
+    "priceChange7dPct": 560,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x820ba67398c3ea745eb8766fd3f444a92d4de316": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 17596054,
+    "poolFound": true,
+    "pool": "0xdd6359aa5754d593608fdf5b9e359555bea0bd1e",
+    "poolVersion": 2,
+    "liquidityUsd": 126370,
+    "liquiditySecuredPct": 100,
+    "supplyInPoolPct": 32,
+    "poolAgeDays": 1.3,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x4876c5892d975780405f1b73802221b2850feb8e": {
+  "before": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "enableTrading()",
+     "capability": "transfer-restriction"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 17603968,
+    "poolFound": true,
+    "pool": "0x6090cfc8a6e1471853eab76bd9b90a04ffdfac08",
+    "poolVersion": 2,
+    "liquidityUsd": 307234,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 5,
+    "poolAgeDays": 5,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x7e3e6db63aaa23f25fdd97064093681dfdff5a07": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 17084913,
+    "poolFound": true,
+    "pool": "0x4218accab808cacdf982eac35fe9ccd11609e26d",
+    "poolVersion": 2,
+    "liquidityUsd": 158402,
+    "liquiditySecuredPct": 100,
+    "supplyInPoolPct": 35.1,
+    "poolAgeDays": 0,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 10.3,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xdc1a16194e246a7483780b65f52fe197742c8ae1": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 15692592,
+    "poolFound": true,
+    "pool": "0xc066b4d817efeb0b7d28966839ac4a104ae749f2",
+    "poolVersion": 2,
+    "liquidityUsd": 162773,
+    "liquiditySecuredPct": 100,
+    "supplyInPoolPct": 39.1,
+    "poolAgeDays": 0.1,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xb504035a11e672e12a099f32b1672b9c4a78b22f": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 18414799,
+    "poolFound": true,
+    "pool": "0x3681a3feed68414617d61aeed92ca5c13eb2ae4a",
+    "poolVersion": 2,
+    "liquidityUsd": 1412968,
+    "liquiditySecuredPct": 99.9,
+    "supplyInPoolPct": 5.1,
+    "poolAgeDays": 16.8,
+    "priceChange7dPct": 180,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x5773681cbebf0f3fb79fdb139bda12efbc12a7a9": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 17787721,
+    "poolFound": true,
+    "pool": "0x8b2b7607f92823fb8ce609a27653429c042b787d",
+    "poolVersion": 2,
+    "liquidityUsd": 68361,
+    "liquiditySecuredPct": 100,
+    "supplyInPoolPct": 80.4,
+    "poolAgeDays": 0,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xe935faf8eeeeac1fc4a15349244555c27c61f5c4": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "removeLimits()",
+     "capability": "transfer-restriction"
+    },
+    {
+     "signature": "openTrading()",
+     "capability": "transfer-restriction"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 17870236,
+    "poolFound": true,
+    "pool": "0xcd8d0838ceda8e0b227e453310f4f473ddb6b58c",
+    "poolVersion": 2,
+    "liquidityUsd": 21546,
+    "liquiditySecuredPct": 99,
+    "supplyInPoolPct": 25.3,
+    "poolAgeDays": 0.1,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": false,
+    "roundTripLossPct": 100,
+    "sellFailure": "TransferHelper: TRANSFER_FROM_FAILED"
+   }
+  }
+ },
+ "0x0d6a4f6b019dd74ea24b4569bb19161f298fd6db": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "removeLimits()",
+     "capability": "transfer-restriction"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 17874345,
+    "poolFound": true,
+    "pool": "0xe9b54c5f4c060c1e03e1228cfbc4c089d5141179",
+    "poolVersion": 2,
+    "liquidityUsd": 31886,
+    "liquiditySecuredPct": 99,
+    "supplyInPoolPct": 20.7,
+    "poolAgeDays": 0.2,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": false,
+    "roundTripLossPct": 100,
+    "sellFailure": "TransferHelper: TRANSFER_FROM_FAILED"
+   }
+  }
+ },
+ "0x082d7215fdfa70d969d7fb5e783f8fe86a463330": {
+  "before": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    },
+    {
+     "signature": "addMinter(address)",
+     "capability": "mint-authority"
+    },
+    {
+     "signature": "mint(uint256)",
+     "capability": "mint-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 18142303,
+    "poolFound": true,
+    "pool": "0x1cbe7da4d0ee9e284f6debc136d2977a7728797a",
+    "poolVersion": 2,
+    "liquidityUsd": 155359,
+    "liquiditySecuredPct": 4.9,
+    "supplyInPoolPct": 10.7,
+    "poolAgeDays": 8.6,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 8.4,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x215d253583d79259c56ffa188dc0744f6a7d26c1": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 18767211,
+    "poolFound": true,
+    "pool": "0x5bfef45859cdd4d5f798e55472b551173d318f9d",
+    "poolVersion": 2,
+    "liquidityUsd": 124256,
+    "liquiditySecuredPct": 100,
+    "supplyInPoolPct": 3.7,
+    "poolAgeDays": 0.7,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x7ef1081ecc8b5b5b130656a41d4ce4f89dbbcc8c": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 11364289,
+    "poolFound": true,
+    "pool": "0xbc6b3dc17e86c8cacf0f384f2e19468c36154a22",
+    "poolVersion": 2,
+    "liquidityUsd": 617503,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 6.4,
+    "poolAgeDays": 22,
+    "priceChange7dPct": -48,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x9bf1d7d63dd7a4ce167cf4866388226eeefa702e": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 17429653,
+    "poolFound": true,
+    "pool": "0xdce93ed9ae7c53143e19cf799d156b72d1cc2777",
+    "poolVersion": 3,
+    "liquidityUsd": 2505409,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 3.4,
+    "poolAgeDays": 32.7,
+    "priceChange7dPct": -28,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 17229453,
+    "poolFound": true,
+    "pool": "0xdce93ed9ae7c53143e19cf799d156b72d1cc2777",
+    "poolVersion": 3,
+    "liquidityUsd": 3714425,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 3.8,
+    "poolAgeDays": 4.5,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x15874d65e649880c2614e7a480cb7c9a55787ff6": {
+  "before": {
+   "axes": {
+    "control": 44,
+    "transparency": null,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "UNKNOWN"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 12718296,
+    "poolFound": true,
+    "pool": "0xb6ca52c7916ad7960c12dc489fd93e5af7ca257f",
+    "poolVersion": 2,
+    "liquidityUsd": 2254059,
+    "liquiditySecuredPct": 57.7,
+    "supplyInPoolPct": 1.3,
+    "poolAgeDays": 33.4,
+    "priceChange7dPct": -43,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 12.2,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 44,
+    "transparency": null,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "UNKNOWN"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 12518096,
+    "poolFound": true,
+    "pool": "0xb6ca52c7916ad7960c12dc489fd93e5af7ca257f",
+    "poolVersion": 2,
+    "liquidityUsd": 3069191,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.4,
+    "poolAgeDays": 2.3,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 4.5,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xa2b4c0af19cc16a6cfacce81f192b024d625817d": {
+  "before": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 12480910,
+    "poolFound": true,
+    "pool": "0xf82d8ec196fb0d56c6b82a8b1870f09502a49f88",
+    "poolVersion": 2,
+    "liquidityUsd": 5735596,
+    "liquiditySecuredPct": 66.2,
+    "supplyInPoolPct": 0.3,
+    "poolAgeDays": 34,
+    "priceChange7dPct": 38,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 4.5,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 12280710,
+    "poolFound": true,
+    "pool": "0xf82d8ec196fb0d56c6b82a8b1870f09502a49f88",
+    "poolVersion": 2,
+    "liquidityUsd": 1053791,
+    "liquiditySecuredPct": 40.1,
+    "supplyInPoolPct": 1,
+    "poolAgeDays": 3.1,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 4.5,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xfad45e47083e4607302aa43c65fb3106f1cd7607": {
+  "before": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 12040357,
+    "poolFound": true,
+    "pool": "0x7fd1de95fc975fbbd8be260525758549ec477960",
+    "poolVersion": 2,
+    "liquidityUsd": 3290861,
+    "liquiditySecuredPct": 84.8,
+    "supplyInPoolPct": 0.3,
+    "poolAgeDays": 35.5,
+    "priceChange7dPct": 270,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 4.5,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 11840157,
+    "poolFound": true,
+    "pool": "0x7fd1de95fc975fbbd8be260525758549ec477960",
+    "poolVersion": 2,
+    "liquidityUsd": 107865,
+    "liquiditySecuredPct": 92.4,
+    "supplyInPoolPct": 3.8,
+    "poolAgeDays": 4.7,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 4.5,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x8b3192f5eebd8579568a2ed41e6feb402f93f73f": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 12761068,
+    "poolFound": true,
+    "pool": "0x9cbfb60a09a9a33a10312da0f39977cbdb7fde23",
+    "poolVersion": 2,
+    "liquidityUsd": 297415,
+    "liquiditySecuredPct": 83.3,
+    "supplyInPoolPct": 4.2,
+    "poolAgeDays": 35,
+    "priceChange7dPct": -24,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 4.5,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 12560868,
+    "poolFound": true,
+    "pool": "0x9cbfb60a09a9a33a10312da0f39977cbdb7fde23",
+    "poolVersion": 2,
+    "liquidityUsd": 201770,
+    "liquiditySecuredPct": 83.3,
+    "supplyInPoolPct": 6.3,
+    "poolAgeDays": 3.9,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 4.4,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xf4d2888d29d722226fafa5d9b24f9164c092421e": {
+  "before": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 14191798,
+    "poolFound": true,
+    "pool": "0xdc00ba87cc2d99468f7f34bc04cbf72e111a32f7",
+    "poolVersion": 2,
+    "liquidityUsd": 25537586,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 1.4,
+    "poolAgeDays": 33.2,
+    "priceChange7dPct": -47,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 13991598,
+    "poolFound": true,
+    "pool": "0x6231e794773e4dc0b1ad79105d850a05d5fc0fcb",
+    "poolVersion": 3,
+    "liquidityUsd": 26520198,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 0.7,
+    "poolAgeDays": 2.3,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 2,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xa35923162c49cf95e6bf26623385eb431ad920d3": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 17386880,
+    "poolFound": true,
+    "pool": "0x7baece5d47f1bc5e1953fbe0e9931d54dab6d810",
+    "poolVersion": 3,
+    "liquidityUsd": 270104,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 4.6,
+    "poolAgeDays": 30.8,
+    "priceChange7dPct": -45,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 2,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 17186680,
+    "poolFound": true,
+    "pool": "0x7baece5d47f1bc5e1953fbe0e9931d54dab6d810",
+    "poolVersion": 3,
+    "liquidityUsd": 908460,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 3.5,
+    "poolAgeDays": 2.6,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 2,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x5283d291dbcf85356a21ba090e6db59121208b44": {
+  "before": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 16843674,
+    "poolFound": true,
+    "pool": "0x824a30f2984f9013f2c8d0a29c0a3cc5fd5c0673",
+    "poolVersion": 3,
+    "liquidityUsd": 2494560,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 0.2,
+    "poolAgeDays": 30.2,
+    "priceChange7dPct": -6,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 16643474,
+    "poolFound": true,
+    "pool": "0x6f41040b9e098c2ac4b88e27b50d4e9ab486781b",
+    "poolVersion": 3,
+    "liquidityUsd": 8858320,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 0.2,
+    "poolAgeDays": 2.1,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 2,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 11971921,
+    "poolFound": true,
+    "pool": "0x811beed0119b4afce20d2583eb608c6f7af1954f",
+    "poolVersion": 2,
+    "liquidityUsd": 1364131,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 2.8,
+    "poolAgeDays": 215.7,
+    "priceChange7dPct": 323,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 11771721,
+    "poolFound": true,
+    "pool": "0x811beed0119b4afce20d2583eb608c6f7af1954f",
+    "poolVersion": 2,
+    "liquidityUsd": 1165598,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 2.4,
+    "poolAgeDays": 184.9,
+    "priceChange7dPct": 18270,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x6982508145454ce325ddbe47a25d4ec3d2311933": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 17264980,
+    "poolFound": true,
+    "pool": "0xa43fe16908251ee70ef74718545e4fe6c5ccec9f",
+    "poolVersion": 2,
+    "liquidityUsd": 10928975,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.8,
+    "poolAgeDays": 30.8,
+    "priceChange7dPct": -24,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 17064780,
+    "poolFound": true,
+    "pool": "0xa43fe16908251ee70ef74718545e4fe6c5ccec9f",
+    "poolVersion": 2,
+    "liquidityUsd": 866973,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 1.8,
+    "poolAgeDays": 2.5,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xaaee1a9723aadb7afa2810263653a34ba2c21c7a": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "removeLimits()",
+     "capability": "transfer-restriction"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 17947196,
+    "poolFound": true,
+    "pool": "0xc2eab7d33d3cb97692ecb231a5d0e4a649cb539d",
+    "poolVersion": 2,
+    "liquidityUsd": 1331647,
+    "liquiditySecuredPct": 99,
+    "supplyInPoolPct": 1.8,
+    "poolAgeDays": 30.2,
+    "priceChange7dPct": 193,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "removeLimits()",
+     "capability": "transfer-restriction"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 17746996,
+    "poolFound": true,
+    "pool": "0xc2eab7d33d3cb97692ecb231a5d0e4a649cb539d",
+    "poolVersion": 2,
+    "liquidityUsd": 404122,
+    "liquiditySecuredPct": 99,
+    "supplyInPoolPct": 3.6,
+    "poolAgeDays": 2.2,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xe0f63a424a4439cbe457d80e4f4b51ad25b2c56c": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "removeLimits()",
+     "capability": "transfer-restriction"
+    },
+    {
+     "signature": "addBots(address[])",
+     "capability": "freeze-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 18161058,
+    "poolFound": true,
+    "pool": "0x52c77b0cb827afbad022e6d6caf2c44452edbc39",
+    "poolVersion": 2,
+    "liquidityUsd": 233495,
+    "liquiditySecuredPct": 82.7,
+    "supplyInPoolPct": 5.6,
+    "poolAgeDays": 33.2,
+    "priceChange7dPct": -22,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "removeLimits()",
+     "capability": "transfer-restriction"
+    },
+    {
+     "signature": "addBots(address[])",
+     "capability": "freeze-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 17960858,
+    "poolFound": true,
+    "pool": "0x52c77b0cb827afbad022e6d6caf2c44452edbc39",
+    "poolVersion": 2,
+    "liquidityUsd": 217969,
+    "liquiditySecuredPct": 95.8,
+    "supplyInPoolPct": 2.4,
+    "poolAgeDays": 5.1,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984": {
+  "before": {
+   "axes": {
+    "control": 28,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 11092953,
+    "poolFound": true,
+    "pool": "0xd3d2e2692501a5c9ca623199d38826e513033a17",
+    "poolVersion": 2,
+    "liquidityUsd": 45499806,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.8,
+    "poolAgeDays": 33.5,
+    "priceChange7dPct": -11,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 28,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 10892753,
+    "poolFound": true,
+    "pool": "0xd3d2e2692501a5c9ca623199d38826e513033a17",
+    "poolVersion": 2,
+    "liquidityUsd": 50877183,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.4,
+    "poolAgeDays": 2.5,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9": {
+  "before": {
+   "axes": {
+    "control": 44,
+    "transparency": null,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "UNKNOWN"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 11195606,
+    "poolFound": true,
+    "pool": "0xdfc14d2af169b0d36c4eff567ada9b2e0cae044f",
+    "poolVersion": 2,
+    "liquidityUsd": 6037565,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.7,
+    "poolAgeDays": 33.5,
+    "priceChange7dPct": -22,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 44,
+    "transparency": null,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "UNKNOWN"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 10995406,
+    "poolFound": true,
+    "pool": "0xdfc14d2af169b0d36c4eff567ada9b2e0cae044f",
+    "poolVersion": 2,
+    "liquidityUsd": 2028992,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.1,
+    "poolAgeDays": 2.7,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x514910771af9ca656af840dff83e8264ecf986ca": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 10316638,
+    "poolFound": true,
+    "pool": "0xa2107fa5b38d9bbd2c461d6edf11b11a50f6b974",
+    "poolVersion": 2,
+    "liquidityUsd": 784941,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0,
+    "poolAgeDays": 34.9,
+    "priceChange7dPct": 7,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 10116438,
+    "poolFound": true,
+    "pool": "0xa2107fa5b38d9bbd2c461d6edf11b11a50f6b974",
+    "poolVersion": 2,
+    "liquidityUsd": 140915,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0,
+    "poolAgeDays": 3.9,
+    "priceChange7dPct": null,
+    "buyWorks": false,
+    "sellWorks": null,
+    "roundTripLossPct": null,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2": {
+  "before": {
+   "axes": {
+    "control": 22,
+    "transparency": null,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "UNKNOWN"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    },
+    {
+     "signature": "setName(bytes32)",
+     "capability": "metadata-mutability"
+    },
+    {
+     "signature": "mint(uint256)",
+     "capability": "mint-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 10316638,
+    "poolFound": true,
+    "pool": "0xc2adda861f89bbb333c90c492cb837741916a225",
+    "poolVersion": 2,
+    "liquidityUsd": 4564100,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.4,
+    "poolAgeDays": 34.9,
+    "priceChange7dPct": -4,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 22,
+    "transparency": null,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "UNKNOWN"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    },
+    {
+     "signature": "setName(bytes32)",
+     "capability": "metadata-mutability"
+    },
+    {
+     "signature": "mint(uint256)",
+     "capability": "mint-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 10116438,
+    "poolFound": true,
+    "pool": "0xc2adda861f89bbb333c90c492cb837741916a225",
+    "poolVersion": 2,
+    "liquidityUsd": 359023,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.1,
+    "poolAgeDays": 3.9,
+    "priceChange7dPct": null,
+    "buyWorks": false,
+    "sellWorks": null,
+    "roundTripLossPct": null,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f": {
+  "before": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 10472756,
+    "poolFound": true,
+    "pool": "0x43ae24960e5534731fc831386c07755a2dc33d47",
+    "poolVersion": 2,
+    "liquidityUsd": 3374273,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.3,
+    "poolAgeDays": 59.1,
+    "priceChange7dPct": 16,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 10272556,
+    "poolFound": true,
+    "pool": "0x43ae24960e5534731fc831386c07755a2dc33d47",
+    "poolVersion": 2,
+    "liquidityUsd": 115831,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0,
+    "poolAgeDays": 28.1,
+    "priceChange7dPct": 27,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x4a220e6096b25eadb88358cb44068a3248254675": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 11142141,
+    "poolFound": true,
+    "pool": "0x0c4a68cf6857cc76fe946d04fe85fac5fae9625e",
+    "poolVersion": 2,
+    "liquidityUsd": 637750,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.1,
+    "poolAgeDays": 124.5,
+    "priceChange7dPct": 23,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 10941941,
+    "poolFound": true,
+    "pool": "0x0c4a68cf6857cc76fe946d04fe85fac5fae9625e",
+    "poolVersion": 2,
+    "liquidityUsd": 106587,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0,
+    "poolAgeDays": 93.6,
+    "priceChange7dPct": -10,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x45804880de22913dafe09f4980848ece6ecbaf78": {
+  "before": {
+   "axes": {
+    "control": 44,
+    "transparency": null,
+    "exit": 58
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "UNKNOWN"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "setFeeRate(uint256)",
+     "capability": "fee-control"
+    },
+    {
+     "signature": "freeze(address)",
+     "capability": "freeze-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 10817072,
+    "poolFound": true,
+    "pool": "0x9c4fe5ffd9a9fc5678cfbd93aa2d4fd684b67c4c",
+    "poolVersion": 2,
+    "liquidityUsd": 250446,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.2,
+    "poolAgeDays": 109.9,
+    "priceChange7dPct": 23,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 44,
+    "transparency": null,
+    "exit": 58
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "UNKNOWN"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "setFeeRate(uint256)",
+     "capability": "fee-control"
+    },
+    {
+     "signature": "freeze(address)",
+     "capability": "freeze-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 10616872,
+    "poolFound": true,
+    "pool": "0x9c4fe5ffd9a9fc5678cfbd93aa2d4fd684b67c4c",
+    "poolVersion": 2,
+    "liquidityUsd": 118526,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.1,
+    "poolAgeDays": 79.2,
+    "priceChange7dPct": -2,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xc944e90c64b2c07662a292be6244bdf05cda44a7": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    },
+    {
+     "signature": "addMinter(address)",
+     "capability": "mint-authority"
+    },
+    {
+     "signature": "transferOwnership(address)",
+     "capability": "admin-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 11687487,
+    "poolFound": true,
+    "pool": "0x2e81ec0b8b4022fac83a21b2f2b4b8f5ed744d70",
+    "poolVersion": 2,
+    "liquidityUsd": 3646854,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0,
+    "poolAgeDays": 33.1,
+    "priceChange7dPct": 46,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    },
+    {
+     "signature": "addMinter(address)",
+     "capability": "mint-authority"
+    },
+    {
+     "signature": "transferOwnership(address)",
+     "capability": "admin-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 11487287,
+    "poolFound": true,
+    "pool": "0xdfa42ba0130425b21a1568507b084cc246fb0c8f",
+    "poolVersion": 2,
+    "liquidityUsd": 3424759,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0,
+    "poolAgeDays": 2.3,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x808507121b80c02388fad14726482e061b8da827": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 18449770,
+    "poolFound": true,
+    "pool": "0x50fe1432a9127b25d81ba12d739b744f84111134",
+    "poolVersion": 3,
+    "liquidityUsd": 1334021,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 0.5,
+    "poolAgeDays": 123.8,
+    "priceChange7dPct": 8,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 2,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 18249570,
+    "poolFound": true,
+    "pool": "0x57af956d3e2cca3b86f3d8c6772c03ddca3eaacb",
+    "poolVersion": 3,
+    "liquidityUsd": 134079,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 0.9,
+    "poolAgeDays": 877.9,
+    "priceChange7dPct": 7,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x6de037ef9ad2725eb40118bb1702ebb27e4aeb24": {
+  "before": {
+   "axes": {
+    "control": 44,
+    "transparency": null,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "UNKNOWN"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 11777308,
+    "poolFound": true,
+    "pool": "0xc0a6bb3d31bb63033176edba7c48542d6b4e406d",
+    "poolVersion": 2,
+    "liquidityUsd": 134005,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.1,
+    "poolAgeDays": 230.6,
+    "priceChange7dPct": 11,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 44,
+    "transparency": null,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "UNKNOWN"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 11577108,
+    "poolFound": true,
+    "pool": "0xc0a6bb3d31bb63033176edba7c48542d6b4e406d",
+    "poolVersion": 2,
+    "liquidityUsd": 115666,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.1,
+    "poolAgeDays": 199.9,
+    "priceChange7dPct": -29,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xfaba6f8e4a5e8ab82f62fe7c39859fa577269be3": {
+  "before": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 19249610,
+    "poolFound": true,
+    "pool": "0x7b1e5d984a43ee732de195628d20d05cfabc3cc7",
+    "poolVersion": 3,
+    "liquidityUsd": 6432435,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 0.1,
+    "poolAgeDays": 30.3,
+    "priceChange7dPct": -2,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 22,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "PRESENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [
+    {
+     "signature": "mint(address,uint256)",
+     "capability": "mint-authority"
+    }
+   ],
+   "gapScan": "ran",
+   "market": {
+    "block": 19049410,
+    "poolFound": true,
+    "pool": "0x7b1e5d984a43ee732de195628d20d05cfabc3cc7",
+    "poolVersion": 3,
+    "liquidityUsd": 655517,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 0,
+    "poolAgeDays": 2.2,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ },
+ "0x4d224452801aced8b2f0aebe155379bb5d594381": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 14617381,
+    "poolFound": true,
+    "pool": "0xac4b3dacb91461209ae9d41ec517c2b9cb1b7daf",
+    "poolVersion": 3,
+    "liquidityUsd": 42062056,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 0.1,
+    "poolAgeDays": 33.3,
+    "priceChange7dPct": 14,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 14417181,
+    "poolFound": true,
+    "pool": "0xf79fc43494ce8a4613cb0b2a67a1b1207fd05d27",
+    "poolVersion": 3,
+    "liquidityUsd": 38772926,
+    "liquiditySecuredPct": null,
+    "supplyInPoolPct": 0.1,
+    "poolAgeDays": 2.4,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 2,
+    "sellFailure": null
+   }
+  }
+ },
+ "0xe28b3b32b6c345a34ff64674606124dd5aceca30": {
+  "before": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 11313230,
+    "poolFound": true,
+    "pool": "0x3c70f4faea49e50adc8305f2e1aa0ea326a54ffc",
+    "poolVersion": 2,
+    "liquidityUsd": 304105,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.1,
+    "poolAgeDays": 33.2,
+    "priceChange7dPct": -14,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  },
+  "early": {
+   "axes": {
+    "control": 0,
+    "transparency": 0,
+    "exit": 0
+   },
+   "signals": [
+    {
+     "capability": "upgradeability",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "mint-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "freeze-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "admin-authority",
+     "axis": "control",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "metadata-mutability",
+     "axis": "transparency",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "transfer-restriction",
+     "axis": "exit",
+     "state": "ABSENT"
+    },
+    {
+     "capability": "fee-control",
+     "axis": "exit",
+     "state": "ABSENT"
+    }
+   ],
+   "dictionaryGaps": [],
+   "gapScan": "ran",
+   "market": {
+    "block": 11113030,
+    "poolFound": true,
+    "pool": "0x3c70f4faea49e50adc8305f2e1aa0ea326a54ffc",
+    "poolVersion": 2,
+    "liquidityUsd": 173013,
+    "liquiditySecuredPct": 0,
+    "supplyInPoolPct": 0.1,
+    "poolAgeDays": 2.4,
+    "priceChange7dPct": null,
+    "buyWorks": true,
+    "sellWorks": true,
+    "roundTripLossPct": 0.6,
+    "sellFailure": null
+   }
+  }
+ }
+}
