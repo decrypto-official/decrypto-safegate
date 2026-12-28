@@ -113,7 +113,7 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
 
   // Who holds it?
   if (m.topHoldersPct === null) {
-    add('unknown', chain === 'ethereum' ? 'We do not check how concentrated the holders are on Ethereum.' : 'We could not read how concentrated the holders are.');
+    add('unknown', chain === 'ethereum' ? 'Not checked: how much the biggest holders own.' : 'We could not read how concentrated the holders are.');
   } else if (m.topHoldersPct >= LIMITS.highConcentrationPct) {
     add('high', `Ten holders own ${Math.round(m.topHoldersPct)}% of the supply. They can crash the price by selling.`);
   } else if (m.topHoldersPct >= LIMITS.notableConcentrationPct) {
@@ -138,17 +138,19 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   if (unread > 0) missing(`We could not read ${unread} of the ${Object.keys(POWER).length} powers someone could hold over this token.`);
   if (dictionaryGaps.length > 0) {
     const names = dictionaryGaps.slice(0, 3).map((g) => g.signature.replace(/\(.*/, '')).join(', ');
-    add('caution', `The contract has privileged functions we cannot fully read: ${names}${dictionaryGaps.length > 3 ? ` and ${dictionaryGaps.length - 3} more` : ''}.`);
+    add('caution', `It has control functions we cannot fully read: ${names}${dictionaryGaps.length > 3 ? ` and ${dictionaryGaps.length - 3} more` : ''}.`);
   }
   if (gapScan !== 'ran') missing('We could not scan all of the contract code.');
   if (unread === 0 && dictionaryGaps.length === 0 && gapScan === 'ran' && !signals.some((s) => s.state === 'PRESENT' && POWER[s.capability])) {
-    add('ok', 'Nobody can mint, freeze, block or tax it without a recorded reason.');
+    add('ok', 'We found nobody who can create, freeze, block or tax it, beyond what is expected for this token.');
   }
 
   const has = (level: VerdictReason['level']): boolean => reasons.some((r) => r.level === level);
   const level = has('high') ? 'high' : blind ? 'unknown' : has('caution') ? 'caution' : 'low';
 
   // Whatever decided the level comes first; order within a level is as found.
-  const order = level === 'unknown' ? ['unknown', 'caution', 'high', 'ok'] : ['high', 'caution', 'unknown', 'ok'];
+  // A gap that decided nothing goes last: it is about us, not about this token.
+  const order =
+    level === 'unknown' ? ['unknown', 'caution', 'ok'] : blind ? ['high', 'caution', 'unknown', 'ok'] : ['high', 'caution', 'ok', 'unknown'];
   return { level, reasons: reasons.sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level)) };
 }

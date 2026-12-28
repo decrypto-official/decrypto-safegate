@@ -95,35 +95,47 @@ export default async function GuidePage() {
           <h3>2. What someone could do to it</h3>
           <p>
             Seven powers a token&apos;s owners might hold. Open a row to read how we reached the answer, and which
-            pattern read it, so you can check our work.
+            pattern read it, so you can check our work. The word in capitals is the one our data and method use.
           </p>
           <div className="table-wrap">
             <table className="table states">
               <thead>
                 <tr>
-                  <th scope="col">State</th>
+                  <th scope="col">Answer</th>
                   <th scope="col">What it means</th>
                   <th scope="col">How to read it</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row"><span className="state state-PRESENT">PRESENT</span></th>
+                  <th scope="row">
+                    <span className="state state-PRESENT">Yes</span>
+                    <div className="under">PRESENT</div>
+                  </th>
                   <td>The power exists and nothing we know of justifies it.</td>
                   <td>Someone holds it. Ask who, and what stops them using it.</td>
                 </tr>
                 <tr>
-                  <th scope="row"><span className="state state-EXPECTED">EXPECTED</span></th>
+                  <th scope="row">
+                    <span className="state state-EXPECTED">Yes, expected</span>
+                    <div className="under">EXPECTED</div>
+                  </th>
                   <td>The power exists and our registry records a documented reason.</td>
                   <td>Still a real power. The reason is shown — decide if you accept it.</td>
                 </tr>
                 <tr>
-                  <th scope="row"><span className="state state-ABSENT">ABSENT</span></th>
+                  <th scope="row">
+                    <span className="state state-ABSENT">No</span>
+                    <div className="under">ABSENT</div>
+                  </th>
                   <td>We looked for it and it is genuinely not there.</td>
-                  <td>The one state that is actually reassuring.</td>
+                  <td>The one answer that is actually reassuring.</td>
                 </tr>
                 <tr>
-                  <th scope="row"><span className="state state-UNKNOWN">UNKNOWN</span></th>
+                  <th scope="row">
+                    <span className="state state-UNKNOWN">Not known</span>
+                    <div className="under">UNKNOWN</div>
+                  </th>
                   <td>We could not check. Nothing more.</td>
                   <td>Treat as an open question, never as a clean result.</td>
                 </tr>

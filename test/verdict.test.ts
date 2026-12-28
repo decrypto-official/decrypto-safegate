@@ -81,7 +81,7 @@ describe('the verdict', () => {
   it('says unread holder concentration out loud without letting it decide', () => {
     const v = verdict(input({}, { topHoldersPct: null }));
     expect(v.level).toBe('low');
-    expect(v.reasons[0]).toMatchObject({ level: 'unknown', text: expect.stringMatching(/holders/) });
+    expect(v.reasons.at(-1)).toMatchObject({ level: 'unknown', text: expect.stringMatching(/holders/) });
   });
 
   it('asks for caution about a power nobody justified, and not about an expected one', () => {

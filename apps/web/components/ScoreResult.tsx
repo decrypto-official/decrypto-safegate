@@ -12,10 +12,10 @@ import { Mark } from './Mark';
  * the limits and the provenance.
  */
 
-const SUMMARY: Record<VerdictLevel, string> = {
+export const SUMMARY: Record<VerdictLevel, string> = {
   high: 'We found at least one serious warning sign.',
   caution: 'Nothing here proves a scam, but look at this first.',
-  low: 'Every check that decides came back clean. That is not a promise.',
+  low: 'The checks we rely on found no serious problem. That does not make it safe.',
   unknown: 'We could not make every check, so we will not guess.',
 };
 
@@ -27,6 +27,13 @@ const POWER: Record<Capability, string> = {
   'transfer-restriction': 'Stop or seize transfers',
   'fee-control': 'Charge a fee on trades',
   'metadata-mutability': 'Change the name or displayed balance',
+};
+
+const ANSWER: Record<SignalState, string> = {
+  PRESENT: 'Yes',
+  EXPECTED: 'Yes, expected',
+  ABSENT: 'No',
+  UNKNOWN: 'Not known',
 };
 
 const STATE_ORDER: Record<SignalState, number> = { PRESENT: 0, UNKNOWN: 1, EXPECTED: 2, ABSENT: 3 };
@@ -69,13 +76,13 @@ export function ScoreResult({ score }: { score: Score }) {
                 <summary>
                   <span>{POWER[signal.capability]}</span>
                   <span>
-                    <span className={`state state-${signal.state}`}>{signal.state}</span>
+                    <span className={`state state-${signal.state}`}>{ANSWER[signal.state]}</span>
                   </span>
                 </summary>
                 <div className="body">
                   <p>{signal.reasoning}</p>
                   <p className="source">
-                    {signal.capability}, counts towards {signal.axis}
+                    {signal.capability}: {signal.state}, counts towards {signal.axis}
                     {hit?.patternId ? `, read by ${hit.patternId}` : ''}
                   </p>
                 </div>

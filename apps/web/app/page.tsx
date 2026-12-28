@@ -3,7 +3,8 @@
 import { useRef, useState } from 'react';
 import type { Chain, Score } from '@safegate/types.js';
 import { addressProblem } from '@safegate/address.js';
-import { ScoreResult } from '@/components/ScoreResult';
+import { VERDICT_WORDS } from '@safegate/types.js';
+import { ScoreResult, SUMMARY } from '@/components/ScoreResult';
 
 const EXAMPLES = [
   { label: 'PEPE', address: '0x6982508145454Ce325dDbE47a25d4ec3d2311933' },
@@ -25,6 +26,7 @@ export default function LookupPage() {
   const [address, setAddress] = useState('');
   const [view, setView] = useState<View>({ kind: 'idle' });
   const latest = useRef(0);
+  const field = useRef<HTMLInputElement>(null);
 
   async function lookup(raw: string) {
     const wanted = raw.trim();
@@ -82,10 +84,11 @@ export default function LookupPage() {
         className="lookup"
         onSubmit={(e) => {
           e.preventDefault();
-          void lookup(address);
+          if (!loading) void lookup(address);
         }}
       >
         <input
+          ref={field}
           className="input"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
@@ -96,7 +99,7 @@ export default function LookupPage() {
           autoCorrect="off"
           spellCheck={false}
         />
-        <button className="btn" type="submit" disabled={loading}>
+        <button className="btn" type="submit" aria-disabled={loading}>
           Check
         </button>
       </form>
@@ -110,6 +113,8 @@ export default function LookupPage() {
               className="link-button"
               onClick={() => {
                 setAddress(ex.address);
+                // This button is about to go, and focus would go with it.
+                field.current?.focus({ preventScroll: true });
                 void lookup(ex.address);
               }}
             >
@@ -119,7 +124,13 @@ export default function LookupPage() {
         </p>
       )}
 
-      <div aria-live="polite" aria-busy={loading}>
+      {/* One line to announce. The report itself is read by moving into it. */}
+      <p className="visually-hidden" aria-live="polite">
+        {loading && 'Reading the chain.'}
+        {view.kind === 'done' && view.score.verdict && `${VERDICT_WORDS[view.score.verdict.level]}. ${SUMMARY[view.score.verdict.level]}`}
+      </p>
+
+      <div>
         {loading && (
           <div className="report">
             <p className="token">

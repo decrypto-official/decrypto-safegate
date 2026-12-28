@@ -14,6 +14,25 @@ Grouped under **Added / Changed / Fixed / Removed**, following [Keep a Changelog
 
 ---
 
+## 0.9.0, 2026-12-28
+
+The dashboard, redesigned around the verdict. No rule, threshold, score or API field changed.
+
+### Changed
+
+- **The verdict comes first**, in words as well as colour, with every reason under it. On a phone both fit without scrolling. The seven powers, the scores and the fine print follow.
+- **One search box.** The chain is read from the address, so there is nothing to pick.
+- **A plain header replaces the sidebar and top bar**, and there is a light theme beside the dark one, following the system setting.
+- **Four verdict sentences are plainer**, and "holders not checked" now comes last when it did not decide the verdict.
+- On a phone, choosing a row in the registry or the pattern list now takes you to its detail. It used to open out of sight below the list.
+- The Methodology page shows the verdict rules, read from the running code.
+
+### Removed
+
+- The radar chart, coverage ring and counting numbers. Every figure they showed is still on the page as text.
+
+---
+
 ## 0.8.0, 2026-12-28
 
 A verdict, and a test set that says how far to trust it. Methodology 0.4.0.
