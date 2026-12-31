@@ -24,7 +24,8 @@ import {
   implementationAddresses,
   extractSelectors,
   cloneTarget,
-  dispatchesErc20Surface,
+  delegates,
+  isTokenCode,
   dispatchesUpgradeFunction,
   type ImplementationCode,
 } from './patterns/selectors.js';
@@ -251,9 +252,9 @@ function evmSurface(
 /**
  * The code that runs behind a token, wherever the token says it is.
  *
- * `unread` when some of it could not be read, or when none of what was read is
- * a token's code: the contract forwards to somewhere we could not find, and a
- * scan of the forwarder must not pass for a scan of the token.
+ * `unread` when some of it could not be read, or when none of what was read is a
+ * token's code: the contract forwards to somewhere we could not find, and a scan
+ * of the forwarder must not pass for a scan of the token.
  */
 async function readImplementations(
   client: RpcClient,
@@ -261,22 +262,25 @@ async function readImplementations(
   patterns: Pattern[],
   patternReads: Observation[]
 ): Promise<{ implementations: ImplementationCode[]; unread: boolean }> {
+  // First, and alone: nothing in a clone but its target ever runs, so what its
+  // trailing data looks like must not count.
+  const clone = cloneTarget(bytecode);
+  if (clone) {
+    const code = await ethGetCode(client, clone).catch(() => null);
+    if (code === null) return { implementations: [], unread: true };
+    return { implementations: [{ address: clone, bytecode: code, permanent: !delegates(code) }], unread: !isTokenCode(code) };
+  }
+
   const implementations: ImplementationCode[] = [];
   let unread = false;
-  const follow = async (address: string, permanent = false): Promise<void> => {
+  const follow = async (address: string): Promise<void> => {
     const code = await ethGetCode(client, address).catch(() => null);
     if (code === null) unread = true;
-    else implementations.push({ address, bytecode: code, permanent });
+    else implementations.push({ address, bytecode: code });
   };
-  const found = (): boolean =>
-    [bytecode, ...implementations.map((i) => i.bytecode)].some((code) => dispatchesErc20Surface(extractSelectors(code)));
+  const found = (): boolean => [bytecode, ...implementations.map((i) => i.bytecode)].some(isTokenCode);
 
   for (const address of implementationAddresses(patterns, patternReads)) await follow(address);
-
-  if (!found()) {
-    const clone = cloneTarget(bytecode);
-    if (clone) await follow(clone, true);
-  }
 
   if (!found()) {
     // A beacon holds the address of the code, for many proxies at once.

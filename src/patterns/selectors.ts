@@ -83,6 +83,7 @@ const PRIVILEGED_FUNCTIONS: PrivilegedFunction[] = [
 
   // Restricting transfer for everyone.
   { signature: 'pause()', capability: 'transfer-restriction', implies: 'all transfers can be halted' },
+  { signature: 'stop()', capability: 'transfer-restriction', implies: 'all transfers can be halted' },
   // Trading gates and per-wallet limits, the launchpad template's shape of
   // the same power: until trading is enabled nobody can sell, and a limit
   // caps what anyone can move.
@@ -301,55 +302,80 @@ export function extractSelectors(bytecode: string): Set<string> {
 export interface ImplementationCode {
   address: string;
   bytecode: string;
-  /** True for a clone's target, which is written into code nobody can change. */
+  /** Written into code nobody can change, and runs no one else's code itself. */
   permanent?: boolean;
 }
 
-const ERC20_SURFACE = [
-  '0x95d89b41', // symbol()
-  '0x313ce567', // decimals()
-  '0x18160ddd', // totalSupply()
-  '0x70a08231', // balanceOf(address)
-  '0x06fdde03', // name()
+/** The functions no token can do without. */
+const TOKEN_CORE = [
   '0xa9059cbb', // transfer(address,uint256)
+  '0x70a08231', // balanceOf(address)
+  '0x18160ddd', // totalSupply()
 ];
 
 /**
- * Is any of this the token's own code, rather than a forwarder's?
+ * Is this the token's own code, rather than a forwarder's?
  *
- * We only scan addresses that hold a contract, and score ones that answer as a
- * token, so these functions exist somewhere. If none is in the code we scanned,
- * that code is somewhere we did not look, and what we did not find in it means
- * nothing. A low bar on purpose: recognising every proxy shape is a losing game.
+ * If a token's core functions are not in the code we scanned, that code is
+ * somewhere we did not look, and what we did not find in it means nothing. All of
+ * them, because one can appear in a forwarder by chance or be planted there.
  */
-export function dispatchesErc20Surface(selectors: ReadonlySet<string>): boolean {
-  return ERC20_SURFACE.some((selector) => selectors.has(selector));
+export function isTokenCode(bytecode: string): boolean {
+  const selectors = extractSelectors(bytecode);
+  return TOKEN_CORE.every((selector) => selectors.has(selector));
+}
+
+/** Does this code run another contract's code anywhere? Errs towards yes. */
+export function delegates(bytecode: string): boolean {
+  return opcodes(bytecode).some(({ op }) => op === DELEGATECALL);
+}
+
+const DELEGATECALL = 0xf4;
+const JUMPDEST = 0x5b;
+const JUMPI = 0x57;
+const RETURN = 0xf3;
+/** Pushing numbers, copying the call in and the answer out, stack order, add, revert. */
+const harmless = (op: number): boolean =>
+  (op >= 0x5f && op <= 0x73) || (op >= 0x80 && op <= 0x9f) || [0x01, 0x36, 0x37, 0x39, 0x3d, 0x3e, 0xfd].includes(op);
+
+function opcodes(bytecode: string, limit = Infinity): Array<{ at: number; op: number; operand: string }> {
+  const hex = bytecode.replace(/^0x/, '').toLowerCase();
+  const found = [];
+  for (let at = 0; at < hex.length / 2 && found.length < limit; at += 1) {
+    const op = parseInt(hex.slice(at * 2, at * 2 + 2), 16);
+    const size = op >= 0x60 && op <= 0x7f ? op - 0x5f : 0;
+    found.push({ at, op, operand: hex.slice((at + 1) * 2, (at + 1 + size) * 2) });
+    at += size;
+  }
+  return found;
 }
 
 /**
- * The contract a minimal clone forwards to, or null.
+ * The contract a minimal clone forwards every call to, or null.
  *
- * A clone (EIP-1167 and its variants) is a few dozen bytes that delegate every
- * call to one address written into the code itself. It cannot be changed, and it
- * holds none of the token's functions. Walks opcodes, like extractSelectors.
+ * A clone (EIP-1167 and its many variants) has the target written into its code, so
+ * it cannot be changed. This is read off what the code does, not off a list of
+ * shapes, because calling something else a clone would vouch for code that can be
+ * replaced. From the first byte it must run straight, without a jump, into
+ * delegating to an address it has just pushed. After that it may only hand back the
+ * answer. Whatever follows the RETURN is data and cannot run.
  */
 export function cloneTarget(bytecode: string): string | null {
-  const hex = bytecode.replace(/^0x/, '').toLowerCase();
-  const targets = new Set<string>();
-  let delegates = false;
-  // Beyond this it is a contract with logic of its own, or data after the clone.
-  const end = Math.min(hex.length / 2, 100);
-  for (let i = 0; i < end; i += 1) {
-    const op = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-    if (op === 0xf4) delegates = true;
-    if (op >= 0x60 && op <= 0x7f) {
-      const size = op - 0x5f;
-      const operand = hex.slice((i + 1) * 2, (i + 1 + size) * 2);
-      if (size === 20 && operand.length === 40 && !/^(0+|f+)$/.test(operand)) targets.add('0x' + operand);
-      i += size;
-    }
-  }
-  return delegates && targets.size === 1 ? [...targets][0]! : null;
+  const ops = opcodes(bytecode, 60);
+  const call = ops.findIndex(({ op }) => op === DELEGATECALL);
+  const push = ops[call - 2];
+  if (!push || ops[call - 1]!.op !== 0x5a || push.op < 0x60 || push.op > 0x73) return null;
+  if (!ops.slice(0, call - 1).every(({ op }) => harmless(op) && op !== 0xfd)) return null;
+
+  const end = ops.findIndex(({ op }, i) => i > call && op === RETURN);
+  if (end === -1) return null;
+  const tail = ops.slice(call + 1, end);
+  const safe = tail.every(({ op }, i) => {
+    if (op !== JUMPI) return harmless(op) || op === JUMPDEST;
+    const to = parseInt(tail[i - 1]?.operand || 'ff', 16);
+    return tail.some((t) => t.op === JUMPDEST && t.at === to);
+  });
+  return safe ? '0x' + push.operand.padStart(40, '0') : null;
 }
 
 /**
@@ -358,7 +384,7 @@ export function cloneTarget(bytecode: string): string | null {
  *
  * A proxy's own bytecode dispatches upgradeTo and little else; every
  * privileged function lives in the implementation. A beacon slot holds the
- * beacon, not the code, and is not followed.
+ * beacon, not the code, and is followed separately.
  */
 export function implementationAddresses(patterns: Pattern[], observations: Observation[]): string[] {
   const pointing = new Set(patterns.filter((p) => p.method.pointsTo === 'implementation').map((p) => p.id));
