@@ -66,7 +66,7 @@ describe('JSON-RPC error classification', () => {
     expect(isRevertError(-32005, 'rate limit exceeded')).toBe(false);
     expect(isRevertError(-32601, 'method not found')).toBe(false);
     expect(isRevertError(undefined, undefined)).toBe(false);
-    // How contracts from before 2017 refuse a call, in the words of different nodes.
+    // How many contracts from 2017 and earlier refuse a call, in the words of different nodes.
     expect(isRevertError(-32003, 'EVM error: InvalidJump')).toBe(true);
     expect(isRevertError(-32000, 'invalid jump destination')).toBe(true);
     expect(isRevertError(-32000, 'invalid opcode: INVALID')).toBe(true);

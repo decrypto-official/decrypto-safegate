@@ -62,7 +62,7 @@ export class RpcError extends Error {
  * Geth-family nodes use code 3 with "execution reverted". Some others use
  * -32000 with a message containing "revert".
  *
- * Contracts from before 2017 have no revert. They refuse a call by jumping nowhere or
+ * Many contracts from 2017 and earlier have no revert. They refuse a call by jumping nowhere or
  * running the opcode reserved for being invalid, and nodes report just that. It is
  * the contract's answer, the same from every node, so asking the next one only
  * wastes the reader's time. No other "invalid opcode" counts: a node that has missed
