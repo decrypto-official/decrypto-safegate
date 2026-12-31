@@ -1,4 +1,5 @@
-{"note":"The verdict on 218 tokens listed by price sites on 2026-12-31, before and after Uniswap v4 was read. Not a list of scams.","columns":["chain","address","0.9.1","0.10.0"],
+{"note":"The verdict on 218 tokens listed by price sites on 2026-12-31, before and after Uniswap v4 was read. Not a list of scams.",
+"columns":["chain","address","0.9.1","0.10.0"],
 "rows":[
 ["ethereum","0x0000000000000000000000000000000000000000","refused","refused"],
 ["ethereum","0x0059188d454c858d069de5053fd4ca0dddd4a836","high","high"],
@@ -18,7 +19,7 @@
 ["ethereum","0x143150200082dd95615fd82189932263f99f9af0","high","high"],
 ["ethereum","0x184b6254255aa1b8707a7ead0d442c75d62a6496","unknown","high"],
 ["ethereum","0x1aa7c7fbdf78b440033f4c737eea5b77f7dd0b33","unknown","unknown"],
-["ethereum","0x1ac9d37ce1d0f7211c12d8c9d36061ba6449cb4c","unknown","high"],
+["ethereum","0x1ac9d37ce1d0f7211c12d8c9d36061ba6449cb4c","unknown","unknown"],
 ["ethereum","0x1f59baf9f1302a991ff44f565ca9f27d87f4ecd7","unknown","high"],
 ["ethereum","0x1f9840a85d5af5bf1d1762f925bdaddc4201f984","low","low"],
 ["ethereum","0x206d9f37abbe4252a496aae9e294033e9b9fd59e","unknown","high"],
@@ -73,7 +74,7 @@
 ["ethereum","0x7b14dae85e48a9ceaefdfb60c950821b732b8c55","unknown","high"],
 ["ethereum","0x7ea61ee144af146dd02f82a50b79b4cfa5c3f71c","unknown","high"],
 ["ethereum","0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9","caution","caution"],
-["ethereum","0x8602b2fd8d105a56d3152e936e66b1d414142148","high","high"],
+["ethereum","0x8602b2fd8d105a56d3152e936e66b1d414142148","high","unknown"],
 ["ethereum","0x89125fb1eac068cba394ee1b55fe642b2542614b","high","high"],
 ["ethereum","0x89cf5c1b3bc04ea54795b37a85258f1dfc9c31df","unknown","unknown"],
 ["ethereum","0x8b1484d57abbe239bb280661377363b03c89caea","unknown","caution"],
@@ -218,4 +219,25 @@
 ["solana","Nho27ZGRxo3Cu3RHAzXfmcCsuvSktwjk6qXaEN5pump","unknown","high"],
 ["solana","NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump","low","low"],
 ["solana","SNKYX2Lf3g146FMDXri48Cqi9cWi3SStbno74Ndpump","high","high"]
-]}
+],
+"v4Note":"Main pools on Uniswap v4 that DexScreener sizes too: twice the other coin, in US dollars.",
+"v4Columns":["address","ours","DexScreener"],
+"v4":[
+["0xa27ec0006e59f245217ff08cd52a7e8b169e62d2",7383027,8198684],
+["0xe172e9b6cfbeeb5593bdce3f077356fdb33af904",716797,794693],
+["0x118b70df4f06fa5678e7d543e6066e028c8ea0c0",464191,464190],
+["0x249130f5e2dd4cf278180c0df8273f3592ad1247",342447,375055],
+["0xc43c6bfeda065fe2c4c11765bf838789bd0bb5de",251141,251451],
+["0xe76c5b78f93909d34404e9eb4c1f19e7582a5de1",196752,218612],
+["0xa0df17b5ac76ababa36e1450e2cbcd18a620c845",181210,182787],
+["0xa1313eb9f3a445606d9583bcac3ebeb56a858279",147910,160235],
+["0xca14007eff0db1f8135f4c25b34de49ab0d42766",123609,123608],
+["0x63d83af3b6d42e85dd945ac4e9f3bd161e94775c",60852,61309],
+["0x5886e4d8d6a41a5ea2f3f77f23d7a7e942d581f1",53327,56946],
+["0x32708538a107253b51a735a724330a23106ca4ca",14659,14676],
+["0x5ab3d4c385b400f3abb49e80de2faf6a88a7b691",11557,12841],
+["0x318f96bbfd417e795ee530ec9677a4cea320c8cd",7751,7751],
+["0xc1a5d2a623c44408553fe720570530e1710b9f46",175,194],
+["0x8602b2fd8d105a56d3152e936e66b1d414142148",99,105]
+]
+}
