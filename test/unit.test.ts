@@ -20,6 +20,7 @@ import { normalise } from '../src/signals/normalise.js';
 import { snapshotHash, decodeSymbol } from '../src/pipeline.js';
 import { findMetadataPda, parseMetadata, METADATA_PROGRAM_ID } from '../src/sources/metaplex.js';
 import {
+  cloneTarget,
   implementationAddresses,
   findDictionaryGaps,
   privilegedFunctionTable,
@@ -400,10 +401,10 @@ describe('the gap scan follows a proxy to its implementation', () => {
     expect(found).toEqual([implementation.toLowerCase()]);
   });
 
-  it('declares the slot on both implementation patterns and on nothing else', async () => {
+  it('declares it on the patterns that read the code itself, and on nothing else', async () => {
     const patterns = await loadPatterns();
     const pointing = patterns.filter((p) => p.method.pointsTo === 'implementation').map((p) => p.id).sort();
-    expect(pointing).toEqual(['proxy-eip1967', 'proxy-zeppelinos']);
+    expect(pointing).toEqual(['proxy-eip1967', 'proxy-erc20impl', 'proxy-implementation-getter', 'proxy-zeppelinos']);
   });
 });
 
@@ -601,8 +602,8 @@ describe('the scorer', () => {
     expect(result.limitations.some((l) => /two thirds/.test(l))).toBe(false);
   });
 
-  it('carries methodology 0.5.0', () => {
-    expect(score({ ...input, signals: [] }).methodologyVersion).toBe('0.5.0');
+  it('carries methodology 0.5.1', () => {
+    expect(score({ ...input, signals: [] }).methodologyVersion).toBe('0.5.1');
   });
 });
 
@@ -844,7 +845,8 @@ describe('the sweep that keeps the metadata list honest', () => {
 
 describe('an absence needs a surface that was actually read', () => {
   const addr = '0x' + '1'.repeat(40);
-  const SYMBOL = '0x95d89b41';
+  /** What every real token has: transfer and balanceOf. */
+  const TOKEN = ['0xa9059cbb', '0x70a08231'];
 
   /** A minimal contract dispatching only the selectors given. */
   function codeDispatching(selectors: string[]): string {
@@ -875,7 +877,7 @@ describe('an absence needs a surface that was actually read', () => {
     // slot that read zero. Counting the two alike let a rate limit publish
     // "its bytecode cannot be replaced" about a proxy.
     const result = await scoreWith((method) => {
-      if (method === 'eth_getCode') return codeDispatching([SYMBOL]);
+      if (method === 'eth_getCode') return codeDispatching(TOKEN);
       if (method === 'eth_getStorageAt') return new Error('rate limit exceeded');
       return '0x';
     });
@@ -896,9 +898,111 @@ describe('an absence needs a surface that was actually read', () => {
     expect(result.axes.transparency.assessed).toBe(false);
   });
 
+  describe('code that is somewhere else', () => {
+    const TARGET = '0x' + 'ab'.repeat(20);
+    const CLONE = '0x363d3d373d3d3d363d73' + 'ab'.repeat(20) + '5af43d82803e903d91602b57fd5bf3';
+    const MINT = '0x40c10f19';
+
+    it('follows a minimal clone, and reports what its code can do', async () => {
+      const result = await scoreWith((method, params) => {
+        if (method === 'eth_getCode') return params[0].toLowerCase() === TARGET ? codeDispatching([...TOKEN, MINT]) : CLONE;
+        if (method === 'eth_getStorageAt') return ZERO_WORD;
+        return '0x';
+      });
+      expect(result.gapScan).toBe('ran');
+      expect(result.dictionaryGaps.map((g: any) => g.signature)).toEqual(['mint(address,uint256)']);
+      // A clone's target is written into its code, so nothing can be added later.
+      expect(metadataOf(result).state).toBe('ABSENT');
+    });
+
+    it.each([
+      ['a token function in the data after a clone', CLONE + '6395d89b41' + '63a9059cbb'],
+      ['nothing more', CLONE],
+    ])('reads the target, not the clone, with %s', async (_name, code) => {
+      const result = await scoreWith((method, params) => {
+        if (method === 'eth_getCode') return params[0].toLowerCase() === TARGET ? codeDispatching([...TOKEN, MINT]) : code;
+        if (method === 'eth_getStorageAt') return ZERO_WORD;
+        return '0x';
+      });
+      expect(result.dictionaryGaps).toHaveLength(1);
+    });
+
+    it.each(['f4', 'f2'])("does not vouch for a clone whose target runs someone else's code (0x%s)", async (op) => {
+      const result = await scoreWith((method, params) => {
+        if (method === 'eth_getCode') return params[0].toLowerCase() === TARGET ? codeDispatching(TOKEN) + op : CLONE;
+        if (method === 'eth_getStorageAt') return ZERO_WORD;
+        return '0x';
+      });
+      expect(metadataOf(result).state).toBe('UNKNOWN');
+    });
+
+    it('says the scan failed when the token answers a function we cannot see in its code', async () => {
+      const answering = (supply: string) => scoreWith((method, params) => {
+        if (method === 'eth_getCode') return codeDispatching(TOKEN);
+        if (method === 'eth_getStorageAt') return ZERO_WORD;
+        return params[0].data === '0x18160ddd' ? supply : '0x';
+      });
+      expect((await answering('0x' + '1'.padStart(64, '0'))).gapScan).toBe('failed');
+      expect((await answering('0x')).gapScan).toBe('ran');
+    });
+
+    it('is not taken in by one planted token function', async () => {
+      const result = await scoreWith((method) => {
+        if (method === 'eth_getCode') return codeDispatching(['0xa9059cbb']) + '6000545af4';
+        if (method === 'eth_getStorageAt') return ZERO_WORD;
+        return '0x';
+      });
+      expect(result.gapScan).toBe('failed');
+    });
+
+    it('follows a beacon to the code it names', async () => {
+      const BEACON = '0x' + 'be'.repeat(20);
+      const result = await scoreWith((method, params) => {
+        if (method === 'eth_getCode') return params[0].toLowerCase() === TARGET ? codeDispatching([...TOKEN, MINT]) : '0x6000f4';
+        if (method === 'eth_getStorageAt') return params[1].startsWith('0xa3f0ad74') ? '0x' + BEACON.slice(2).padStart(64, '0') : ZERO_WORD;
+        if (params[0].to?.toLowerCase() === BEACON) return '0x' + TARGET.slice(2).padStart(64, '0');
+        return '0x';
+      });
+      expect(result.gapScan).toBe('ran');
+      expect(result.dictionaryGaps).toHaveLength(1);
+    });
+
+    it('follows the code behind the target of a clone too', async () => {
+      const BEHIND = '0x' + 'cd'.repeat(20);
+      const result = await scoreWith((method, params) => {
+        if (method === 'eth_getCode') return { [TARGET]: codeDispatching(TOKEN) + 'f4', [BEHIND]: codeDispatching([MINT]) }[params[0].toLowerCase() as string] ?? CLONE;
+        if (method === 'eth_getStorageAt') return ZERO_WORD;
+        return params[0].data === '0x5c60da1b' ? '0x' + BEHIND.slice(2).padStart(64, '0') : '0x';
+      });
+      expect(result.dictionaryGaps).toHaveLength(1);
+    });
+
+    it('opens a beacon even when the token has functions of its own', async () => {
+      const BEACON = '0x' + 'be'.repeat(20);
+      const read = (answer: string) => scoreWith((method, params) => {
+        if (method === 'eth_getCode') return params[0].toLowerCase() === TARGET ? codeDispatching([MINT]) : codeDispatching(TOKEN);
+        if (method === 'eth_getStorageAt') return params[1].startsWith('0xa3f0ad74') ? '0x' + BEACON.slice(2).padStart(64, '0') : ZERO_WORD;
+        return params[0].to?.toLowerCase() === BEACON ? answer : '0x';
+      });
+      expect((await read('0x' + TARGET.slice(2).padStart(64, '0'))).dictionaryGaps).toHaveLength(1);
+      expect((await read('0x')).gapScan).toBe('failed');
+    });
+
+    it('says the scan failed, and gives no clean verdict, when it cannot find the code', async () => {
+      const result = await scoreWith((method) => {
+        if (method === 'eth_getCode') return '0x6000f4';
+        if (method === 'eth_getStorageAt') return ZERO_WORD;
+        return '0x';
+      });
+      expect(result.gapScan).toBe('failed');
+      expect(result.verdict.level).toBe('unknown');
+      expect(JSON.stringify(result.verdict)).not.toMatch(/found nobody/);
+    });
+  });
+
   it('still reads the absence on a contract whose own surface was scanned', async () => {
     const result = await scoreWith((method) => {
-      if (method === 'eth_getCode') return codeDispatching([SYMBOL, '0xa9059cbb']);
+      if (method === 'eth_getCode') return codeDispatching([...TOKEN, '0xa9059cbb']);
       if (method === 'eth_getStorageAt') return ZERO_WORD;
       return '0x';
     });
@@ -932,5 +1036,41 @@ describe('a uint256 reading is the first word, not the whole payload', () => {
     const [obs] = await applyEvmPatterns(client(), addr, [scaled()]);
     expect(obs!.value).not.toBeUndefined();
     expect(normalise([obs!], null).signals[0]!.state).not.toBe('UNKNOWN');
+  });
+});
+
+describe('telling a clone from something that looks like one', () => {
+  const T = 'ab'.repeat(20);
+
+  it.each([
+    ['EIP-1167', `363d3d373d3d3d363d73${T}5af43d82803e903d91602b57fd5bf3`],
+    ['the 44-byte variant', `3d3d3d3d363d3d37363d73${T}5af43d3d93803e602a57fd5bf3`],
+    ['EIP-7511, with PUSH0', `365f5f375f5f365f73${T}5af43d5f5f3e5f3d91602a57fd5bf3`],
+    ['old Vyper', `366000600037611000600036600073${T}5af4602c57600080fd5b6110006000f3`],
+    ['immutable arguments after it', `363d3d373d3d3d363d73${T}5af43d82803e903d91602b57fd5bf373${'cd'.repeat(20)}`],
+  ])('follows %s', (_name, code) => {
+    expect(cloneTarget('0x' + code)).toBe('0x' + T);
+  });
+
+  it('follows one whose target has leading zeros', () => {
+    const short = 'ab'.repeat(16);
+    expect(cloneTarget(`0x363d3d373d3d3d363d6f${short}5af43d82803e903d91602757fd5bf3`)).toBe('0x00000000' + short);
+  });
+
+  // JUMPI takes its place from the stack. Byte 255 has a decoy; the real place, 0x103,
+  // is after the RETURN and delegates to whatever storage slot 0 holds.
+  const head = `365f5f375f5f365f73${T}5af46101038057`;
+  const filler = 255 - head.length / 2;
+  const plantedJump =
+    head + ('73' + '00'.repeat(20)).repeat(Math.floor(filler / 21)) + '5f'.repeat(filler % 21) + '5b5f5ff3' + '5b365f5f375f5f365f5f545af43d5f5f3e3d5ff3';
+
+  it.each([
+    ['an address pushed and dropped, then a target from storage', `73${T}50363d3d373d3d3d363d6000545af43d82803e903d91601957fd5bf3`],
+    ['a jump before the call', `600e573d3d3d363d73${T}5af43d82803e903d91602b57fd5bf3`],
+    ['a second call after the first', `363d3d373d3d3d363d73${T}5af43d3d3d363d6000545af43d82803e903d91602b57fd5bf3`],
+    ['a jump whose place is not written right before it', plantedJump],
+    ['a jump out to the data after it', `363d3d373d3d3d363d73${T}5af43d82803e903d91602e57fd5bf35b6000545af4`],
+  ])('refuses %s', (_name, code) => {
+    expect(cloneTarget('0x' + code)).toBeNull();
   });
 });

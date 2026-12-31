@@ -94,6 +94,9 @@ describe('the verdict', () => {
       expect(verdict(input({}, unlisted)).level).toBe('unknown');
       expect(verdict(input({}, { ...unlisted, sellWorks: false })).level).toBe('unknown');
       expect(verdict(input({}, { ...unlisted, roundTripLossPct: 68 })).level).toBe('unknown');
+      // Stated all the same, and held against a new token.
+      expect(JSON.stringify(verdict(input({}, { ...unlisted, roundTripLossPct: 68 })))).toMatch(/lost 68%/);
+      expect(verdict(input({}, { ...unlisted, poolAgeDays: 5, sellWorks: false })).level).toBe('high');
     });
 
     it('does not call an established token empty while a larger pool may exist', () => {
@@ -107,8 +110,19 @@ describe('the verdict', () => {
       const side = { liquidityUsd: 900, largestUnreadPoolUsd: 0, unvaluedPool: true };
       expect(verdict(input({}, { ...side, sellWorks: false })).level).toBe('unknown');
       expect(verdict(input({}, { ...side, roundTripLossPct: 45 })).level).toBe('unknown');
+      // With real money in our pool a listing against a made-up coin is no excuse.
+      expect(verdict(input({}, { ...side, liquidityUsd: 200_000, sellWorks: false })).level).toBe('high');
       expect(verdict(input({}, { ...side, unvaluedPool: false, sellWorks: false })).level).toBe('high');
       expect(verdict(input({}, { ...side, poolAgeDays: 3, sellWorks: false })).level).toBe('high');
+    });
+
+    it('keeps a moderate loss as a caution, and does not call our pool the main one', () => {
+      const v = verdict(input({}, { liquidityUsd: 200_000, unvaluedPool: true, roundTripLossPct: 6 }));
+      expect(v.level).toBe('caution');
+      expect(JSON.stringify(v)).toMatch(/loses 6%/);
+      expect(JSON.stringify(v)).not.toMatch(/main pool/);
+      const theirs = verdict(input({}, { liquidityUsd: 200_000, largestUnreadPoolUsd: 1_500_000, unvaluedPool: true }));
+      expect(JSON.stringify(theirs)).not.toMatch(/main pool/);
     });
 
     it('lets nobody rescue a new, empty token by listing a pool full of nothing', () => {
@@ -133,6 +147,8 @@ describe('the verdict', () => {
     const v = verdict(input({}, { poolHasHook: true }));
     expect(v.level).toBe('caution');
     expect(JSON.stringify(v)).not.toMatch(/found nobody/);
+    // That code is in our pool, not in the main one.
+    expect(JSON.stringify(verdict(input({}, { poolHasHook: true, largestUnreadPoolUsd: 9e7 })))).not.toMatch(/extra code/);
   });
 
   it('says out loud when the price a week ago could not be read', () => {

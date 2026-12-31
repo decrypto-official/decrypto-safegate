@@ -35,7 +35,7 @@ const VERDICT_RULES: Array<[string, string, string]> = [
 const STATES = [
   { state: 'PRESENT', colour: 'var(--present)', meaning: 'The capability exists and nothing on record justifies it.' },
   { state: 'EXPECTED', colour: 'var(--expected)', meaning: 'The capability exists AND a reviewed registry entry justifies it for this exact token.' },
-  { state: 'ABSENT', colour: 'var(--absent)', meaning: 'At least one pattern ran and confirmed the capability is not there.' },
+  { state: 'ABSENT', colour: 'var(--absent)', meaning: 'We looked where we know to look, and did not find it.' },
   { state: 'UNKNOWN', colour: 'var(--unknown)', meaning: 'We could not determine it. Never treated as absent.' },
 ];
 

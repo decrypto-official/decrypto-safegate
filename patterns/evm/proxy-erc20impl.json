@@ -1,0 +1,31 @@
+{
+  "id": "proxy-erc20impl",
+  "title": "Token front with a replaceable back",
+  "chainFamily": "evm",
+  "capability": "upgradeability",
+  "method": {
+    "kind": "call-selector",
+    "callSelector": "0x3c389cc4",
+    "signature": "erc20Impl() returns (address)",
+    "pointsTo": "implementation",
+    "returnType": "address"
+  },
+  "detects": "A token that answers transfer() itself and passes the work to another contract, whose address it names here. Whoever may change that address can change every rule of the token.",
+  "nonEmptyMeans": "capability-present",
+  "knownFalseNegative": "The name is one project's choice. A token built the same way under any other name is missed, and looks like a plain token.",
+  "coversExamples": [
+    {
+      "chain": "ethereum",
+      "address": "0x056Fd409E1d7A124BD7017459dFEa2F387b6d5Cd",
+      "symbol": "GUSD",
+      "observed": "0x483a1e7f16f46266400f1baf7abdf445c8d140a2. The token also has requestImplChange(address) and confirmImplChange(bytes32), and that contract has confirmPrint(bytes32), which creates tokens",
+      "verifiedAt": "2026-12-31"
+    }
+  ],
+  "rationale": "No proxy slot is set and the token has all of a token's functions, so without this GUSD reads as a token nobody can create, freeze or change.",
+  "references": [
+    "https://github.com/gemini/dollar"
+  ],
+  "addedAt": "2026-12-31",
+  "addedBy": "decrypto"
+}

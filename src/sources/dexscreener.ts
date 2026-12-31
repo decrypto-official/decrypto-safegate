@@ -31,6 +31,7 @@ const REAL_MONEY: Record<Chain, ReadonlySet<string>> = {
     '0x853d955acef822db058eb8505911ed77f175b99e', // FRAX
     '0xcacd6fd266af91b8aed52accc382b4e165586e29', // frxUSD
     '0x6c3ea9036406852006290770bedfcaba0e23a0e8', // PYUSD
+    '0x6c3f90f043a72fa612cbac8115ee7e52bde6e490', // 3Crv, Curve's basket of DAI, USDC and USDT
     '0x4c9edd5852cd905f086c759e8383e09bff1e68b3', // USDe
     '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f', // GHO
   ]),

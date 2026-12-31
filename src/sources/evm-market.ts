@@ -357,15 +357,16 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
   const elsewhere = (listed ?? []).filter((p) => !ours.has(p.id));
   if (listed) {
     facts.largestUnreadPoolUsd = Math.round(Math.max(0, ...elsewhere.map((p) => p.usd ?? 0)));
-    // About to call it empty. Is there a pool that we could not put a figure on?
-    if (Math.max(facts.largestUnreadPoolUsd, pools[0]?.usd ?? 0) < LIMITS.deadPoolUsd) {
-      facts.unvaluedPool = elsewhere.some((p) => p.usd === null && (p.claimedUsd ?? 0) >= LIMITS.deadPoolUsd);
-      if (!facts.unvaluedPool) {
-        const known = new Set([...ours, ...elsewhere.filter((p) => p.claimedUsd !== null).map((p) => p.id)]);
-        facts.unvaluedPool = await listsLargerPool(token, known, LIMITS.deadPoolUsd);
-        if (facts.unvaluedPool !== null) facts.sources.push('geckoterminal');
-      }
-      facts.firstListedDays = firstListed(listed);
+    // Is there a larger pool that we could not put a figure on? A failed test sale
+    // in ours would then say little, and so would finding ours empty.
+    const largest = Math.max(LIMITS.deadPoolUsd, facts.largestUnreadPoolUsd, pools[0]?.usd ?? 0);
+    facts.unvaluedPool = elsewhere.some((p) => p.usd === null && (p.claimedUsd ?? 0) >= largest);
+    facts.firstListedDays = firstListed(listed);
+    // About to call it empty, so ask a second list. Only then: it allows few requests.
+    if (!facts.unvaluedPool && largest === LIMITS.deadPoolUsd) {
+      const known = new Set([...ours, ...elsewhere.filter((p) => p.claimedUsd !== null).map((p) => p.id)]);
+      facts.unvaluedPool = await listsLargerPool(token, known, LIMITS.deadPoolUsd);
+      if (facts.unvaluedPool !== null) facts.sources.push('geckoterminal');
     }
   }
 

@@ -1,0 +1,31 @@
+{
+  "id": "proxy-implementation-getter",
+  "title": "implementation() on a proxy",
+  "chainFamily": "evm",
+  "capability": "upgradeability",
+  "method": {
+    "kind": "call-selector",
+    "callSelector": "0x5c60da1b",
+    "signature": "implementation() returns (address)",
+    "pointsTo": "implementation",
+    "returnType": "address"
+  },
+  "detects": "A contract that names the contract whose code it runs. The code behind the token is not in the token, and in almost every such contract someone can point it elsewhere.",
+  "nonEmptyMeans": "capability-present",
+  "knownFalseNegative": "Most proxies answer this only to their admin, or not at all, so a revert says nothing. Read the storage slots as well. The answer is the contract's own claim, so it can also be a lie.",
+  "coversExamples": [
+    {
+      "chain": "ethereum",
+      "address": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+      "symbol": "stETH",
+      "observed": "0x028271e30a695c0527a0c50ca30603fed004cdb0, 23,855 bytes of code; proxyType() answers 2, upgradeable. Neither storage slot is set",
+      "verifiedAt": "2026-12-31"
+    }
+  ],
+  "rationale": "Aragon proxies keep the implementation outside every standard slot. Without this, stETH reads as impossible to upgrade, with no admin and nothing unread, off 1,035 bytes that are not the token's code.",
+  "references": [
+    "https://eips.ethereum.org/EIPS/eip-897"
+  ],
+  "addedAt": "2026-12-31",
+  "addedBy": "decrypto"
+}

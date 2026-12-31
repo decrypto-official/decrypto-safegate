@@ -58,6 +58,7 @@ const PRIVILEGED_FUNCTIONS: PrivilegedFunction[] = [
 
   // Supply.
   { signature: 'mint(address,uint256)', capability: 'mint-authority', implies: 'new supply can be created' },
+  { signature: 'confirmPrint(bytes32)', capability: 'mint-authority', implies: 'new supply can be created' },
   { signature: 'setMinter(address)', capability: 'mint-authority', implies: 'the minting authority can be reassigned' },
   { signature: 'addMinter(address)', capability: 'mint-authority', implies: 'additional minters can be appointed' },
   { signature: 'mint(uint256)', capability: 'mint-authority', implies: 'new supply can be created' },
@@ -83,6 +84,7 @@ const PRIVILEGED_FUNCTIONS: PrivilegedFunction[] = [
 
   // Restricting transfer for everyone.
   { signature: 'pause()', capability: 'transfer-restriction', implies: 'all transfers can be halted' },
+  { signature: 'stop()', capability: 'transfer-restriction', implies: 'all transfers can be halted' },
   // Trading gates and per-wallet limits, the launchpad template's shape of
   // the same power: until trading is enabled nobody can sell, and a limit
   // caps what anyone can move.
@@ -301,15 +303,86 @@ export function extractSelectors(bytecode: string): Set<string> {
 export interface ImplementationCode {
   address: string;
   bytecode: string;
+  /** Written into code nobody can change, and runs no one else's code itself. */
+  permanent?: boolean;
+}
+
+/**
+ * Is this a token's own code, rather than a forwarder's?
+ *
+ * If transfer() and balanceOf() are not in the code we scanned, that code is
+ * somewhere we did not look, and what we did not find in it means nothing. Both,
+ * because one can turn up in a forwarder by chance. A forwarder written to deceive
+ * can carry both, and this does not catch it.
+ */
+export function isTokenCode(bytecode: string): boolean {
+  const selectors = extractSelectors(bytecode);
+  return selectors.has('0xa9059cbb') && selectors.has('0x70a08231');
+}
+
+/** Does this code run another contract's code anywhere? Errs towards yes. */
+export function delegates(bytecode: string): boolean {
+  return opcodes(bytecode).some(({ op }) => op === DELEGATECALL || op === CALLCODE);
+}
+
+const DELEGATECALL = 0xf4;
+/** The old way to do the same. */
+const CALLCODE = 0xf2;
+const JUMPDEST = 0x5b;
+const JUMPI = 0x57;
+const RETURN = 0xf3;
+/** Pushing numbers, copying the call in and the answer out, stack order, add, revert. */
+const harmless = (op: number): boolean =>
+  (op >= 0x5f && op <= 0x73) || (op >= 0x80 && op <= 0x9f) || [0x01, 0x36, 0x37, 0x39, 0x3d, 0x3e, 0xfd].includes(op);
+
+function opcodes(bytecode: string, limit = Infinity): Array<{ at: number; op: number; operand: string }> {
+  const hex = bytecode.replace(/^0x/, '').toLowerCase();
+  const found = [];
+  for (let at = 0; at < hex.length / 2 && found.length < limit; at += 1) {
+    const op = parseInt(hex.slice(at * 2, at * 2 + 2), 16);
+    const size = op >= 0x60 && op <= 0x7f ? op - 0x5f : 0;
+    found.push({ at, op, operand: hex.slice((at + 1) * 2, (at + 1 + size) * 2) });
+    at += size;
+  }
+  return found;
+}
+
+/**
+ * The contract a minimal clone forwards every call to, or null.
+ *
+ * A clone (EIP-1167 and its many variants) has the target written into its code, so
+ * it cannot be changed. This is read off what the code does, not off a list of
+ * shapes, because calling something else a clone would vouch for code that can be
+ * replaced. From the first byte it must run straight, without a jump, into
+ * delegating to an address it has just pushed. After that it may only hand back the
+ * answer. Whatever follows the RETURN is data and cannot run.
+ */
+export function cloneTarget(bytecode: string): string | null {
+  const ops = opcodes(bytecode, 60);
+  const call = ops.findIndex(({ op }) => op === DELEGATECALL);
+  const push = ops[call - 2];
+  if (!push || ops[call - 1]!.op !== 0x5a || push.op < 0x60 || push.op > 0x73) return null;
+  if (!ops.slice(0, call - 1).every(({ op }) => harmless(op) && op !== 0xfd)) return null;
+
+  const end = ops.findIndex(({ op }, i) => i > call && op === RETURN);
+  if (end === -1) return null;
+  const tail = ops.slice(call + 1, end);
+  const safe = tail.every(({ op }, i) => {
+    if (op !== JUMPI) return harmless(op) || op === JUMPDEST;
+    // The place it jumps to must be written right before it, or it could be anywhere.
+    const to = tail[i - 1]?.operand;
+    return !!to && tail.some((t) => t.op === JUMPDEST && t.at === parseInt(to, 16));
+  });
+  return safe ? '0x' + push.operand.padStart(40, '0') : null;
 }
 
 /**
  * Addresses whose code runs behind this token, from the patterns that declare
- * their slot holds one (`method.pointsTo: implementation`).
+ * they read one (`method.pointsTo: implementation`).
  *
  * A proxy's own bytecode dispatches upgradeTo and little else; every
  * privileged function lives in the implementation. A beacon slot holds the
- * beacon, not the code, and is not followed.
+ * beacon, not the code, and is followed separately.
  */
 export function implementationAddresses(patterns: Pattern[], observations: Observation[]): string[] {
   const pointing = new Set(patterns.filter((p) => p.method.pointsTo === 'implementation').map((p) => p.id));

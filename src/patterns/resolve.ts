@@ -37,8 +37,7 @@ export interface PatternMethod {
   /** account-extension: the field to read inside that extension's `state` object. */
   extensionField?: string;
   /**
-   * storage-slot only: the address this slot holds is the contract whose code
-   * runs behind the token. The gap scan reads that bytecode too, because a
+   * The address read is the contract whose code runs behind the token. The gap scan reads that bytecode too, because a
    * proxy's own bytecode dispatches its upgrade functions and nothing else.
    */
   pointsTo?: 'implementation';
@@ -107,9 +106,9 @@ function assertExecutable(pattern: Pattern, file: string): void {
       `pattern ${file}: nonEmptyMeans capability-absent needs a value to invert; under ${pattern.presenceIndicatedBy} the read is the function existing and the pattern could never fire`
     );
   }
-  if (pattern.method.pointsTo && (pattern.method.kind !== 'storage-slot' || pattern.method.returnType !== 'address')) {
+  if (pattern.method.pointsTo && (!['storage-slot', 'call-selector'].includes(pattern.method.kind) || pattern.method.returnType !== 'address')) {
     throw new PatternLoadError(
-      `pattern ${file}: method.pointsTo requires kind storage-slot and returnType address; only a slot holding an address can name the contract whose code runs`
+      `pattern ${file}: method.pointsTo requires returnType address, read from a storage slot or a call; nothing else can name the contract whose code runs`
     );
   }
 }

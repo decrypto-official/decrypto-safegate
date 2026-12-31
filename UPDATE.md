@@ -1,8 +1,34 @@
 # Update log
 
-Newest first: what changed, which scores moved, what was not done. Rules for entries are in [CONTRIBUTING.md](CONTRIBUTING.md) §2. The methodology's own version, currently 0.5.0, is explained in [METHODOLOGY.md](METHODOLOGY.md).
+Newest first: what changed, which scores moved, what was not done. Rules for entries are in [CONTRIBUTING.md](CONTRIBUTING.md) §2. The methodology's own version, currently 0.5.1, is explained in [METHODOLOGY.md](METHODOLOGY.md).
 
 Entries before 0.8.0 were condensed on 2026-12-31. The [full original text](https://github.com/decrypto-official/decrypto-safegate/blob/ae2e9b5aec1e9d4ab825c40b32daa63e89d2bcfd/UPDATE.md) stays in git.
+
+---
+
+## 0.11.0, 2026-12-31. Methodology 0.5.1
+
+Some tokens keep their code in another contract. When we did not follow them there, we scanned the wrong contract and said "We found nobody who can create, freeze, block or tax it".
+
+- **We follow four more kinds**: minimal clones, beacons, and contracts that name the code they use through `implementation()`, such as stETH, or `erc20Impl()`, such as GUSD.
+- **When we cannot find the token's own code**, the scan counts as failed and the verdict is "Not enough data" at best.
+- **`stop()` and `confirmPrint()`** are now recognised as control functions.
+- **A failed test sale** is always stated, also when it may have happened in a side pool. For a token under 30 days old it is always "High risk".
+
+Of 147 Ethereum tokens, 9 read differently (`docs/samples/code-scan-147-2026-12.json`):
+
+| Token | What we had missed |
+|---|---|
+| GUSD, stETH, cDAI | the code can be replaced: control 0 to 22. GUSD can also print tokens, and stETH can stop transfers |
+| TUSD | an owner, minting and a blacklist: control 22 to 44 |
+| dmt-nat, Wormhole SOL | minting |
+| scrvUSD | the name can be changed |
+| MKR | transfers can be stopped |
+| yvUSDC | nothing: its name cannot be changed, which we could not tell before |
+
+GUSD's verdict goes from "High risk" to "Not enough data", because its money is in a Curve pool we cannot test. The benchmark is unchanged at 20 on 38 coins.
+
+**Not done:** a token that hands its work to another contract under a name we do not know still reads as a plain token. Verdicts on nearly empty older tokens can differ between two readings, because GeckoTerminal often refuses to answer.
 
 ---
 
