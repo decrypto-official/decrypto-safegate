@@ -2673,6 +2673,10 @@
    ],
    "dictionaryGaps": [
     {
+     "signature": "stop()",
+     "capability": "transfer-restriction"
+    },
+    {
      "signature": "mint(address,uint256)",
      "capability": "mint-authority"
     },
@@ -2743,6 +2747,10 @@
     }
    ],
    "dictionaryGaps": [
+    {
+     "signature": "stop()",
+     "capability": "transfer-restriction"
+    },
     {
      "signature": "mint(address,uint256)",
      "capability": "mint-authority"

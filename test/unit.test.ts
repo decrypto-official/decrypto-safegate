@@ -66,6 +66,14 @@ describe('JSON-RPC error classification', () => {
     expect(isRevertError(-32005, 'rate limit exceeded')).toBe(false);
     expect(isRevertError(-32601, 'method not found')).toBe(false);
     expect(isRevertError(undefined, undefined)).toBe(false);
+    // How many contracts from 2017 and earlier refuse a call, in the words of different nodes.
+    expect(isRevertError(-32003, 'EVM error: InvalidJump')).toBe(true);
+    expect(isRevertError(-32000, 'invalid jump destination')).toBe(true);
+    expect(isRevertError(-32000, 'invalid opcode: INVALID')).toBe(true);
+    expect(isRevertError(-32003, 'EVM error: InvalidFEOpcode')).toBe(true);
+    // A node that has missed an upgrade. It says nothing about the contract.
+    expect(isRevertError(-32000, 'invalid opcode: TLOAD')).toBe(false);
+    expect(isRevertError(-32000, 'out of gas')).toBe(false);
   });
 
   it('returns a revert as an answer and does not fail over', async () => {
