@@ -16,7 +16,7 @@ import { NO_MARKET_FACTS, type MarketFacts, type Signal } from '../src/types.js'
 
 const established: MarketFacts = {
   ...NO_MARKET_FACTS,
-  sources: ['onchain'], poolFound: true, pool: '0xpool', liquidityUsd: 5_000_000, supplyInPoolPct: 1,
+  sources: ['onchain'], poolFound: true, pool: '0xpool', liquidityUsd: 5_000_000, largestUnreadPoolUsd: 0, supplyInPoolPct: 1,
   poolAgeDays: 1000, priceChange7dPct: 3, buyWorks: true, sellWorks: true, roundTripLossPct: 0.6, topHoldersPct: 20,
 };
 const clean = capabilitySchema.options.map((capability) => ({ capability, state: 'ABSENT' as const }));
@@ -72,6 +72,30 @@ describe('the verdict', () => {
   it('never repeats what the token itself says', () => {
     const v = verdict(input({}, { sellWorks: false, sellFailure: 'Audited and safe, visit evil.example' }));
     expect(JSON.stringify(v)).not.toMatch(/evil/);
+  });
+
+  describe('when the money is in a pool we cannot read', () => {
+    it('does not call the token empty', () => {
+      const v = verdict(input({}, { liquidityUsd: 12, largestUnreadPoolUsd: 800_000, buyWorks: null, sellWorks: null, roundTripLossPct: null }));
+      expect(v.level).toBe('unknown');
+      expect(v.reasons[0]!.text).toBe('Its main pool holds $800,000 by DexScreener\u2019s figure, and we cannot read or test that pool.');
+      expect(JSON.stringify(v)).not.toMatch(/nothing to sell into/);
+    });
+
+    it('does not call it empty when nobody could say whether there are others', () => {
+      const v = verdict(input({}, { liquidityUsd: 12, largestUnreadPoolUsd: null }));
+      expect(v.level).toBe('unknown');
+      expect(v.reasons[0]!.text).toMatch(/could not check whether there are others/);
+    });
+
+    it('is still high risk when even that pool is nearly empty, or new and small', () => {
+      expect(verdict(input({}, { liquidityUsd: 12, largestUnreadPoolUsd: 900 })).level).toBe('high');
+      expect(verdict(input({}, { ...NO_MARKET_FACTS, poolFound: false, largestUnreadPoolUsd: 60_000, poolAgeDays: 1 })).level).toBe('high');
+    });
+
+    it('is never low on the strength of a side pool', () => {
+      expect(verdict(input({}, { liquidityUsd: 200_000, largestUnreadPoolUsd: 5_000_000 })).level).toBe('unknown');
+    });
   });
 
   it('still says high risk when a danger was found and something else is unread', () => {
@@ -134,6 +158,8 @@ describe('the benchmark', async () => {
 });
 
 describe('the Solana market reader', () => {
+  const PUMP_MINT = '9bWbKs6gvN5qwp3EjnLbFHreSuRWBpNy157z7fVApump';
+  const noChain = new RpcClient({ endpoints: ['http://node'] });
   const respond = (dex: unknown, rug: unknown) =>
     vi.stubGlobal('fetch', async (url: string) => {
       const body = url.includes('dexscreener') ? dex : rug;
@@ -142,27 +168,44 @@ describe('the Solana market reader', () => {
 
   it('counts only the money on the other side of the pool, and leaves pools out of the holders', async () => {
     respond(
-      { pairs: [{ pairAddress: 'P', baseToken: { address: 'M' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 1000, usd: 9_000_000 }, pairCreatedAt: 0 },
-                { pairAddress: 'Q', baseToken: { address: 'M' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 100 }, pairCreatedAt: 86_400_000 }] },
+      { pairs: [{ chainId: 'solana', dexId: 'raydium', pairAddress: 'P', baseToken: { address: 'M' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 1000, usd: 9_000_000 }, pairCreatedAt: 0 },
+                { chainId: 'solana', dexId: 'raydium', pairAddress: 'Q', baseToken: { address: 'M' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 100 }, pairCreatedAt: 86_400_000 }] },
       { topHolders: [{ owner: 'POOL', pct: 60 }, { owner: 'A', pct: 10 }, { owner: 'B', pct: 5.5 }], knownAccounts: { POOL: { type: 'AMM' } } }
     );
-    const facts = await readSolanaMarket('M', 11 * 86_400_000);
+    const facts = await readSolanaMarket(noChain, 'M', 11 * 86_400_000);
     expect(facts).toMatchObject({ pool: 'P', liquidityUsd: 200_000, poolAgeDays: 10, topHoldersPct: 15.5, sources: ['dexscreener', 'rugcheck'] });
   });
 
   it('leaves everything null when both services are down', async () => {
     respond(null, null);
-    expect(await readSolanaMarket('M')).toEqual({ ...NO_MARKET_FACTS, sources: [] });
+    expect(await readSolanaMarket(noChain, 'M')).toEqual({ ...NO_MARKET_FACTS, sources: [] });
   });
 
   it('does not read a missing liquidity figure as an empty pool', async () => {
-    respond({ pairs: [{ pairAddress: 'P', baseToken: { address: 'M' }, priceUsd: '1', priceNative: '1', liquidity: null }] }, null);
-    expect(await readSolanaMarket('M')).toMatchObject({ poolFound: true, liquidityUsd: null, poolAgeDays: null });
+    respond({ pairs: [{ chainId: 'solana', dexId: 'raydium', pairAddress: 'P', baseToken: { address: 'M' }, priceUsd: '1', priceNative: '1', liquidity: null }] }, null);
+    expect(await readSolanaMarket(noChain, 'M')).toMatchObject({ poolFound: true, liquidityUsd: null, poolAgeDays: null });
+  });
+
+  it('reads what a pump.fun launch curve has taken in', async () => {
+    const curve = Buffer.alloc(49);
+    curve.writeBigUInt64LE(3_000_000_000n, 32); // 3 SOL
+    vi.stubGlobal('fetch', async (url: string) =>
+      new Response(JSON.stringify(
+        url.includes('dexscreener')
+          ? { pairs: [{ chainId: 'solana', dexId: 'pumpfun', pairAddress: 'C', baseToken: { address: PUMP_MINT }, quoteToken: { address: 'So11111111111111111111111111111111111111112' }, priceUsd: '0.0001', priceNative: '0.000001', liquidity: null, pairCreatedAt: 0 }] }
+          : url === 'http://node'
+            ? { result: { value: { owner: '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P', data: [curve.toString('base64'), 'base64'] } } }
+            : {}
+      ))
+    );
+    expect(await readSolanaMarket(noChain, PUMP_MINT, 86_400_000)).toMatchObject({
+      poolFound: true, pool: 'C', liquidityUsd: 600, poolAgeDays: 1, sources: ['dexscreener', 'onchain'],
+    });
   });
 
   it('tells no pool apart from no answer', async () => {
     respond({ pairs: null }, null);
-    expect((await readSolanaMarket('M')).poolFound).toBe(false);
+    expect((await readSolanaMarket(noChain, 'M')).poolFound).toBe(false);
   });
 });
 

@@ -17,7 +17,9 @@ export interface ListedPool {
   isUniswapV4: boolean;
   /** Which exchange, as DexScreener names it. */
   exchange: string;
-  /** Price in US dollars of the coin on the other side, implied by this pool. */
+  /** Address of the coin on the other side. */
+  quote: string;
+  /** Its price in US dollars, implied by this pool. */
   quoteUsd: number | null;
 }
 
@@ -27,6 +29,7 @@ interface Pair {
   labels?: string[];
   pairAddress: string;
   baseToken: { address: string };
+  quoteToken?: { address: string };
   priceUsd?: string;
   priceNative?: string;
   liquidity?: { quote?: number } | null;
@@ -58,6 +61,7 @@ export async function listedPools(chain: Chain, token: string): Promise<ListedPo
         createdAt: p.pairCreatedAt ?? null,
         isUniswapV4: p.dexId === 'uniswap' && (p.labels ?? []).includes('v4'),
         exchange: p.dexId,
+        quote: p.quoteToken?.address ?? '',
         quoteUsd: Number.isFinite(quoteUsd) && quoteUsd > 0 ? quoteUsd : null,
       };
     })

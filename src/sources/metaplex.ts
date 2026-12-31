@@ -43,20 +43,21 @@ function concat(...parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
-/** The metadata PDA for a mint, and the bump that produced it. */
-export function findMetadataPda(mint: string): { address: string; bump: number } {
-  const program = base58.decode(METADATA_PROGRAM_ID);
-  const mintBytes = base58.decode(mint);
+/** A program-derived address, and the bump that produced it. */
+export function findPda(seeds: Uint8Array[], programId: string): { address: string; bump: number } {
+  const program = base58.decode(programId);
   const marker = encoder.encode('ProgramDerivedAddress');
-  const seed = encoder.encode('metadata');
 
   for (let bump = 255; bump >= 0; bump -= 1) {
-    const candidate = sha256(concat(seed, program, mintBytes, new Uint8Array([bump]), program, marker));
-    if (!isOnCurve(candidate)) {
-      return { address: base58.encode(candidate), bump };
-    }
+    const candidate = sha256(concat(...seeds, new Uint8Array([bump]), program, marker));
+    if (!isOnCurve(candidate)) return { address: base58.encode(candidate), bump };
   }
-  throw new Error(`no program-derived address found for mint ${mint}`);
+  throw new Error(`no program-derived address found under ${programId}`);
+}
+
+/** The metadata account of a mint. */
+export function findMetadataPda(mint: string): { address: string; bump: number } {
+  return findPda([encoder.encode('metadata'), base58.decode(METADATA_PROGRAM_ID), base58.decode(mint)], METADATA_PROGRAM_ID);
 }
 
 export interface MetaplexMetadata {

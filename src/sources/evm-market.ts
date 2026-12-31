@@ -377,6 +377,9 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
       if (then && today) facts.priceChange7dPct = Math.round(100 * (today / then - 1));
     })()),
     orNull((async () => {
+      // Only in the token's main pool. A side pool can fail for reasons of its
+      // own: stETH cannot be sold on Uniswap v3 and trades freely on Curve.
+      if ((facts.largestUnreadPoolUsd ?? 0) > pool.usd) return;
       const trade = (await simulateTrade(client, token, pool)) ?? (wethPool && (await simulateTrade(client, token, wethPool)));
       if (trade) Object.assign(facts, trade);
     })()),

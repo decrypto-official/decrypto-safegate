@@ -65,6 +65,17 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
     add('unknown', text);
   };
 
+  // The money behind it: our own reading, or DexScreener's figure for a pool we
+  // cannot read. Saying "empty" about a token whose money is in the other one
+  // would be a false statement, so the larger of the two is the one judged.
+  const ours = m.poolFound === false ? 0 : m.poolFound ? m.liquidityUsd : null;
+  const theirs = m.largestUnreadPoolUsd ?? 0;
+  const mainPoolUnread = ours !== null && theirs > ours;
+  const money = ours === null ? null : Math.max(ours, theirs);
+  const by = mainPoolUnread ? ' by DexScreener\u2019s figure' : '';
+  const isNew = m.poolAgeDays !== null && m.poolAgeDays < LIMITS.newPoolDays;
+  const young = m.poolAgeDays !== null && m.poolAgeDays < LIMITS.youngPoolDays;
+
   // Can you get out?
   if (m.sellWorks === false) {
     add('high', 'A test sale failed after a test purchase worked. You may not be able to sell.');
@@ -74,31 +85,39 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
     add('caution', `Buying and selling straight back loses ${Math.round(m.roundTripLossPct)}% of your money.`);
   } else if (m.sellWorks) {
     add('ok', 'A test purchase and sale both went through at normal cost.');
-  } else if (chain === 'ethereum' && m.poolFound !== false) {
+  } else if (chain === 'ethereum' && m.poolFound && !mainPoolUnread) {
     missing(m.buyWorks === false ? 'A test purchase failed, so we could not test a sale.' : 'We could not test whether you can sell.');
   }
 
-  // Is there anything to sell into, and for how long has there been?
-  const small = m.liquidityUsd !== null && m.liquidityUsd < LIMITS.smallPoolUsd;
-  const young = m.poolAgeDays !== null && m.poolAgeDays < LIMITS.youngPoolDays;
-  if (m.poolFound === false) {
-    missing(chain === 'ethereum' ? 'We found no Uniswap v2 or v3 pool, so we could not check trading.' : 'We found no trading pool, so we could not check trading.');
-  } else if (m.liquidityUsd === null) {
+  // Is there anything to sell into?
+  const othersUnchecked = chain === 'ethereum' && m.block === null && m.largestUnreadPoolUsd == null;
+  let judgedNew = false;
+  if (money === null) {
     missing('We could not read how much money backs this token.');
-  } else if (m.liquidityUsd < LIMITS.deadPoolUsd) {
-    add('high', `${m.liquidityUsd < 1 ? 'Nothing' : `Only ${usd(m.liquidityUsd)}`} is left in its main pool, so there is almost nothing to sell into.`);
-  } else if (m.poolAgeDays !== null && m.poolAgeDays < LIMITS.newPoolDays && small) {
-    add('high', `It has traded for ${days(m.poolAgeDays)} with ${usd(m.liquidityUsd)} in its main pool. Most new, small pools turn out to be scams.`);
-  } else if (m.liquidityUsd < LIMITS.thinPoolUsd) {
-    add('caution', `Its main pool holds only ${usd(m.liquidityUsd)}. A modest sale would move the price.`);
+  } else if (money === 0 && m.poolFound === false) {
+    missing('We found no pool where it trades, so we could not check trading.');
+  } else if (money < LIMITS.deadPoolUsd && othersUnchecked) {
+    missing(`The pools we can read hold only ${usd(money)}, and we could not check whether there are others.`);
+  } else if (money < LIMITS.deadPoolUsd) {
+    add('high', money < 1 ? 'Its main pool is empty, so there is nothing to sell into.' : `Its main pool holds only ${usd(money)}${by}, so there is almost nothing to sell into.`);
+  } else if (isNew && money < LIMITS.smallPoolUsd) {
+    judgedNew = true;
+    add('high', `It has traded for ${days(m.poolAgeDays!)} with ${usd(money)} in its main pool${by}. Most new, small pools turn out to be scams.`);
+  } else if (mainPoolUnread) {
+    missing(`Its main pool holds ${usd(money)}${by}, and we cannot read or test that pool.`);
+  } else if (money < LIMITS.thinPoolUsd) {
+    add('caution', `Its main pool holds only ${usd(money)}. A modest sale would move the price.`);
   } else {
-    add('ok', `Its main pool holds ${usd(m.liquidityUsd)}.`);
+    add('ok', `Its main pool holds ${usd(money)}.`);
   }
 
-  if (m.poolFound !== false) {
-    if (m.poolAgeDays === null) missing('We could not read how long it has traded.');
-    else if (!young) add('ok', `It has traded for ${days(m.poolAgeDays)}.`);
-    else if (!(m.poolAgeDays < LIMITS.newPoolDays && small)) add('caution', `It has traded for only ${days(m.poolAgeDays)}. That is too short for a track record.`);
+  // How long has it traded?
+  if (m.poolAgeDays === null) {
+    if (money !== 0) missing('We could not read how long it has traded.');
+  } else if (!young) {
+    add('ok', `It has traded for ${days(m.poolAgeDays)}.`);
+  } else if (!judgedNew) {
+    add('caution', `It has traded for only ${days(m.poolAgeDays)}. That is too short for a track record.`);
   }
 
   if (m.supplyInPoolPct !== null && m.supplyInPoolPct > 101) {

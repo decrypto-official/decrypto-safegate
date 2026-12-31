@@ -1,68 +1,84 @@
 /**
  * Whether a Solana token can be traded, and who holds it.
  *
- * Unlike Ethereum this is not our own reading. Solana has many pool programs,
- * and the public RPC refuses the holder query, so liquidity and age come from
- * DexScreener and holders from RugCheck. Both are free and need no key. Either
- * can be down: what it would have supplied is then null, which the verdict
- * reports as unknown.
+ * Unlike Ethereum this is mostly not our own reading. Solana has many pool
+ * programs, and the public RPC refuses the holder query, so liquidity and age
+ * come from DexScreener and holders from RugCheck. Both are free and need no
+ * key. Either can be down: what it would have supplied is then null, which the
+ * verdict reports as unknown.
+ *
+ * One pool program is read directly: pump.fun's launch curve, where most new
+ * tokens start and for which DexScreener gives no figure.
  */
 
+import { base58 } from '@scure/base';
 import { NO_MARKET_FACTS, type MarketFacts } from '../types.js';
-
-async function getJson<T>(url: string): Promise<T | null> {
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(12_000) });
-    return response.ok ? ((await response.json()) as T) : null;
-  } catch {
-    return null;
-  }
-}
-
-interface DexPairs {
-  pairs: Array<{
-    pairAddress: string;
-    baseToken: { address: string };
-    priceUsd?: string;
-    priceNative?: string;
-    liquidity?: { quote?: number } | null;
-    pairCreatedAt?: number;
-  }> | null;
-}
+import { ageOf, listedPools } from './dexscreener.js';
+import { findPda } from './metaplex.js';
+import type { RpcClient } from './rpc.js';
 
 interface RugReport {
   topHolders: Array<{ owner: string; pct: number }> | null;
   knownAccounts: Record<string, { type: string }> | null;
 }
 
-export async function readSolanaMarket(mint: string, now: number = Date.now()): Promise<MarketFacts> {
-  const [dex, report] = await Promise.all([
-    getJson<DexPairs>(`https://api.dexscreener.com/latest/dex/tokens/${mint}`),
-    getJson<RugReport>(`https://api.rugcheck.xyz/v1/tokens/${mint}/report`),
-  ]);
+async function rugCheckReport(mint: string): Promise<RugReport | null> {
+  try {
+    const response = await fetch(`https://api.rugcheck.xyz/v1/tokens/${mint}/report`, { signal: AbortSignal.timeout(12_000) });
+    return response.ok ? ((await response.json()) as RugReport) : null;
+  } catch {
+    return null;
+  }
+}
+
+const PUMP_FUN = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
+
+/** What launch curves are paid in, and its decimals. */
+const CURVE_COINS: Record<string, number> = {
+  So11111111111111111111111111111111111111112: 9,
+  EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: 6,
+};
+
+/**
+ * What a pump.fun launch curve has taken in, which is all anyone can sell into,
+ * in the smallest unit of the coin it is paid in.
+ *
+ * The account is an 8-byte tag, then u64 fields: virtual tokens, virtual coin,
+ * real tokens, real coin, supply. Null when there is no curve, or it could not
+ * be read.
+ */
+export async function launchCurveMoney(client: RpcClient, mint: string): Promise<number | null> {
+  const { address } = findPda([new TextEncoder().encode('bonding-curve'), base58.decode(mint)], PUMP_FUN);
+  const account = await client
+    .call<{ value: { owner: string; data: [string, string] } | null }>('getAccountInfo', [address, { encoding: 'base64' }])
+    .catch(() => null);
+  if (account?.value?.owner !== PUMP_FUN) return null;
+  const data = Buffer.from(account.value.data[0], 'base64');
+  return data.length < 49 ? null : Number(data.readBigUInt64LE(32));
+}
+
+export async function readSolanaMarket(client: RpcClient, mint: string, now: number = Date.now()): Promise<MarketFacts> {
+  const [listed, report] = await Promise.all([listedPools('solana', mint), rugCheckReport(mint)]);
   const facts: MarketFacts = { ...NO_MARKET_FACTS, sources: [] };
 
-  if (dex) {
+  if (listed) {
     facts.sources.push('dexscreener');
-    const pools = (dex.pairs ?? [])
-      .filter((p) => p.baseToken.address === mint)
-      .map((p) => {
-        // Only the other side counts. The token's own side is priced by the
-        // token, so a dead coin can show millions of dollars of itself.
-        const quoteUsd = Number(p.priceUsd) / Number(p.priceNative);
-        const usd = 2 * (p.liquidity?.quote ?? NaN) * quoteUsd;
-        // No figure is not zero: a token still on a launch curve has none.
-        return { address: p.pairAddress, usd: Number.isFinite(usd) ? usd : null, created: p.pairCreatedAt };
-      })
-      .sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1));
-    const deepest = pools[0];
+    const deepest = listed[0];
     facts.poolFound = deepest !== undefined;
     if (deepest) {
-      facts.pool = deepest.address;
+      facts.pool = deepest.id;
       facts.liquidityUsd = deepest.usd === null ? null : Math.round(deepest.usd);
-      // The oldest pool with real money in it. Anyone can open an empty one early.
-      const created = pools.filter((p) => (p.usd ?? 0) >= 1000 && p.created).map((p) => p.created as number);
-      if (created.length > 0) facts.poolAgeDays = Math.round((now - Math.min(...created)) / 8_640_000) / 10;
+      facts.poolAgeDays = ageOf(listed, now);
+    }
+
+    // No figure anywhere usually means the token is still on its launch curve.
+    const curve = facts.liquidityUsd === null ? listed.find((p) => p.exchange === 'pumpfun' && p.quoteUsd && p.quote in CURVE_COINS) : undefined;
+    const money = curve ? await launchCurveMoney(client, mint) : null;
+    if (curve && money !== null) {
+      facts.sources.push('onchain');
+      facts.pool = curve.id;
+      facts.liquidityUsd = Math.round((2 * money * (curve.quoteUsd as number)) / 10 ** CURVE_COINS[curve.quote]!);
+      facts.poolAgeDays = curve.createdAt === null ? null : Math.round((now - curve.createdAt) / 8_640_000) / 10;
     }
   }
 
