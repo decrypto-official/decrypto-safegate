@@ -11,7 +11,7 @@ pragma solidity 0.8.28;
 // trade-probe.sol still answers for older blocks.
 //
 // The bytecode in unlock-probe.ts is this file: solc 0.8.28, optimizer 200 runs,
-// evmVersion cancun, no metadata hash.
+// evmVersion cancun, metadata bytecodeHash none and appendCBOR false.
 
 interface IERC20 {
     function balanceOf(address) external view returns (uint256);
@@ -30,6 +30,11 @@ interface IPoolManager {
     function take(address currency, address to, uint256 amount) external;
     function sync(address currency) external;
     function settle() external payable returns (uint256);
+    function exttload(bytes32 slot) external view returns (bytes32);
+}
+interface IPermit2 {
+    function approve(address token, address spender, uint160 amount, uint48 expiration) external;
+    function transferFrom(address from, address to, uint160 amount, address token) external;
 }
 interface IV2Tokens {
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint256, uint256, address[] calldata, address, uint256) external;
@@ -37,6 +42,11 @@ interface IV2Tokens {
 
 contract UnlockProbe {
     IPoolManager constant MANAGER = IPoolManager(0x000000000004444c5dc75cB358380D2e3dE08A90);
+    // Real v4 sales pay through this, so the test sale does too. A token can let
+    // transfer() pass and still block it.
+    IPermit2 constant PERMIT2 = IPermit2(0x000000000022D473030F116dDEE9F6B43aC78BA3);
+    // Where the manager counts open debts: keccak256("NonzeroDeltaCount") - 1.
+    bytes32 constant OPEN_DEBTS = 0x7d4b3164c6e45b97e7d87b7125a44c5828d005af88f9d751cfd78729c5d99a0b;
     uint160 constant MIN_PRICE = 4295128740;
     uint160 constant MAX_PRICE = 1461446703485210103287273052203988822378723970341;
 
@@ -73,11 +83,16 @@ contract UnlockProbe {
 
     function unlockCallback(bytes calldata data) external returns (bytes memory) {
         (Pool memory pool, uint256 amount, uint160 limit) = abi.decode(data, (Pool, uint256, uint160));
-        if (limit != 0) revert Done(abi.encode(_swap(pool, pool.token < pool.quote, int256(type(int128).max), limit)));
+        // Nothing below may call the token or a hook outside a try: whatever they
+        // revert with would be passed up, and could pose as our own result.
+        if (limit != 0) {
+            try this.measure(pool, limit) returns (uint256 paid) { revert Done(abi.encode(paid)); }
+            catch { revert("not measured"); }
+        }
 
         if (pool.version != 4) MANAGER.take(pool.quote, address(this), amount);
-        try this.enter(pool, amount) {} catch (bytes memory r) { revert Done(abi.encode(0, 0, 0, r)); }
-        uint256 bought = IERC20(pool.token).balanceOf(address(this));
+        uint256 bought;
+        try this.enter(pool, amount) returns (uint256 got) { bought = got; } catch (bytes memory r) { revert Done(abi.encode(0, 0, 0, r)); }
         if (bought == 0) revert Done(abi.encode(0, 0, 0, bytes("")));
         try this.leave(pool, bought) returns (uint256 back) {
             revert Done(abi.encode(back == 0 ? 1 : 2, bought, back, bytes("")));
@@ -92,7 +107,23 @@ contract UnlockProbe {
         return out > 0 ? uint256(uint128(out)) : 0;
     }
 
-    function enter(Pool calldata pool, uint256 amount) external {
+    // A real trade fails if anyone still owes the manager at the end. We revert before
+    // that point, so ask: only our own two balances may be open, never a hook's.
+    function _noForeignDebt(Pool calldata pool) private view {
+        uint256 ours = (_open(pool.token) ? 1 : 0) + (_open(pool.quote) ? 1 : 0);
+        require(uint256(MANAGER.exttload(OPEN_DEBTS)) == ours, "The pool leaves a debt unpaid");
+    }
+
+    function _open(address currency) private view returns (bool) {
+        return MANAGER.exttload(keccak256(abi.encode(address(this), currency))) != 0;
+    }
+
+    function measure(Pool calldata pool, uint160 limit) external returns (uint256 paid) {
+        paid = _swap(pool, pool.token < pool.quote, int256(type(int128).max), limit);
+        _noForeignDebt(pool);
+    }
+
+    function enter(Pool calldata pool, uint256 amount) external returns (uint256) {
         if (pool.version == 4) {
             bool up = pool.quote < pool.token;
             uint256 out = _swap(pool, up, int256(amount), up ? MIN_PRICE : MAX_PRICE);
@@ -100,18 +131,24 @@ contract UnlockProbe {
         } else {
             _route(pool, pool.quote, pool.token, amount);
         }
+        _noForeignDebt(pool);
+        return IERC20(pool.token).balanceOf(address(this));
     }
 
-    function leave(Pool calldata pool, uint256 amount) external returns (uint256) {
+    function leave(Pool calldata pool, uint256 amount) external returns (uint256 back) {
         if (pool.version == 4) {
+            _call(pool.token, abi.encodeWithSignature("approve(address,uint256)", PERMIT2, type(uint256).max));
+            PERMIT2.approve(pool.token, address(this), type(uint160).max, type(uint48).max);
             MANAGER.sync(pool.token);
-            _call(pool.token, abi.encodeWithSignature("transfer(address,uint256)", address(MANAGER), amount));
+            PERMIT2.transferFrom(address(this), address(MANAGER), uint160(amount), pool.token);
             bool up = pool.token < pool.quote;
-            return _swap(pool, up, int256(MANAGER.settle()), up ? MIN_PRICE : MAX_PRICE);
+            back = _swap(pool, up, int256(MANAGER.settle()), up ? MIN_PRICE : MAX_PRICE);
+        } else {
+            uint256 before = IERC20(pool.quote).balanceOf(address(this));
+            _route(pool, pool.token, pool.quote, amount);
+            back = IERC20(pool.quote).balanceOf(address(this)) - before;
         }
-        uint256 before = IERC20(pool.quote).balanceOf(address(this));
-        _route(pool, pool.token, pool.quote, amount);
-        return IERC20(pool.quote).balanceOf(address(this)) - before;
+        _noForeignDebt(pool);
     }
 
     function _route(Pool calldata pool, address from, address to, uint256 amount) private {
