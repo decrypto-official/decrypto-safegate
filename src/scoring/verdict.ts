@@ -73,16 +73,22 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   // would be a false statement, so the larger of the two is the one judged.
   const ours = m.poolFound === false ? 0 : m.poolFound ? m.liquidityUsd : null;
   const theirs = m.largestUnreadPoolUsd ?? 0;
+  const isNew = m.poolAgeDays !== null && m.poolAgeDays < LIMITS.newPoolDays;
+  const young = m.poolAgeDays !== null && m.poolAgeDays < LIMITS.youngPoolDays;
   const mainPoolUnread = ours !== null && theirs > ours;
   const money = ours === null ? null : Math.max(ours, theirs);
   const by = mainPoolUnread ? ' by a price site\u2019s figure' : '';
   /** The list of pools did not answer, so the one we read may be a side pool. */
   const othersUnchecked = chain === 'ethereum' && m.block === null && m.largestUnreadPoolUsd == null;
-  const isNew = m.poolAgeDays !== null && m.poolAgeDays < LIMITS.newPoolDays;
-  const young = m.poolAgeDays !== null && m.poolAgeDays < LIMITS.youngPoolDays;
+  // Is there a larger pool that we could not value? Not asked of a new token, for
+  // which anyone could list a pool full of nothing. New ones are simply empty.
+  const provenNew = (m.poolAgeDays ?? m.firstListedDays ?? Infinity) < LIMITS.newPoolDays;
+  const biggerExists = m.unvaluedPool === true && !provenNew;
+  const biggerPossible = m.unvaluedPool === null && m.poolAgeDays !== null && !young;
+  const mayBeSidePool = othersUnchecked || biggerExists || biggerPossible;
 
   // Can you get out?
-  if (othersUnchecked && (m.sellWorks === false || (m.roundTripLossPct ?? 0) >= LIMITS.highLossPct)) {
+  if (mayBeSidePool && (m.sellWorks === false || (m.roundTripLossPct ?? 0) >= LIMITS.notableLossPct)) {
     // A side pool can fail for reasons of its own, and stETH's does.
     missing('A test sale went badly, but we could not check whether that was its main pool.');
   } else if (m.sellWorks === false) {
@@ -106,10 +112,9 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
     missing('We found no pool we can read, so we could not check trading.');
   } else if (money < LIMITS.deadPoolUsd && othersUnchecked) {
     missing(`The pools we can read hold only ${usd(money)}, and we could not check whether there are others.`);
-  } else if (money < LIMITS.deadPoolUsd && m.unvaluedPool && !isNew) {
+  } else if (money < LIMITS.deadPoolUsd && biggerExists) {
     missing(`The pools we could value hold only ${usd(money)}, but a price site lists a larger one that we could not value.`);
-  } else if (money < LIMITS.deadPoolUsd && m.unvaluedPool === null && m.poolAgeDays !== null && !young) {
-    // Long-lived tokens do move to exchanges we cannot read. New ones are just empty.
+  } else if (money < LIMITS.deadPoolUsd && biggerPossible) {
     missing(`The pools we could value hold only ${usd(money)}, and we could not check whether there is a larger one.`);
   } else if (money < LIMITS.deadPoolUsd) {
     add('high', money < 1 ? 'We found no money in any pool we could value, so there may be nothing to sell into.' : `The largest pool we could value holds only ${usd(money)}${by}, so there may be almost nothing to sell into.`);

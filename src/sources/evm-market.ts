@@ -21,7 +21,7 @@ import { NO_MARKET_FACTS, type MarketFacts } from '../types.js';
 import { LIMITS } from '../scoring/verdict.js';
 import { TRADE_PROBE_CODE, TRADE_PROBE_RUN } from './trade-probe.js';
 import { UNLOCK_PROBE_CODE, UNLOCK_PROBE_DEPTH, UNLOCK_PROBE_TRADE } from './unlock-probe.js';
-import { ageOf, listedPools, listsLargerPool } from './dexscreener.js';
+import { ageOf, firstListed, listedPools, listsLargerPool } from './dexscreener.js';
 import { keccak256OfHex } from './keccak.js';
 
 const WETH = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2';
@@ -246,18 +246,14 @@ function revertText(data: string): string | null {
 const UNIVERSAL_ROUTER = '0x66a9893cc07d91d95644aedd05d03f95e1dba8af';
 
 /**
- * Three strangers for a pretend trade: our contract, who calls it, and who holds the
- * tokens in between. New ones every time, or a token could let exactly these sell.
- * Fixed for a past block, whose readings are recorded and must come out the same.
+ * The pretend trader: it asks for the trade and holds the tokens in between, as a
+ * real seller does. A new address every time, or a token could let exactly this one
+ * sell. Fixed for a past block, whose readings are recorded and must come out the same.
  */
-const strangers = (client: RpcClient): { at: string; from: string; holder: string } => {
-  if (client.blockTag !== 'latest') {
-    const fixed = (end: string): string => '0x5afe6a7e' + end.padStart(32, '0');
-    return { at: fixed('b0b'), from: fixed('a11'), holder: fixed('c0c') };
-  }
-  const random = (): string => '0x' + Buffer.from(crypto.getRandomValues(new Uint8Array(20))).toString('hex');
-  return { at: random(), from: random(), holder: random() };
-};
+const stranger = (client: RpcClient): string =>
+  client.blockTag === 'latest'
+    ? '0x' + Buffer.from(crypto.getRandomValues(new Uint8Array(20))).toString('hex')
+    : '0x5afe6a7e00000000000000000000000000000b0b';
 const PROBE_WEI = 10n ** 16n;
 
 type Trade = Pick<MarketFacts, 'buyWorks' | 'sellWorks' | 'roundTripLossPct' | 'sellFailure'>;
@@ -268,14 +264,14 @@ const poolArgs = (token: string, pool: Pool): string =>
   pad(pool.fee) + pad(pool.tickSpacing) + pad(pool.hooks);
 
 /** Ask the node to run unlock-probe.sol. Null when it reverts, as it does before Uniswap v4 existed. */
-async function probe(client: RpcClient, pool: Pool, data: (holder: string) => string): Promise<string | null> {
-  const { at: stranger, from, holder } = strangers(client);
-  const at = pool.version === 4 ? UNIVERSAL_ROUTER : stranger;
+async function probe(client: RpcClient, pool: Pool, data: (trader: string) => string): Promise<string | null> {
+  const trader = stranger(client);
+  const at = pool.version === 4 ? UNIVERSAL_ROUTER : trader;
   try {
     const out = await client.call<string>('eth_call', [
-      { from, to: at, data: data(holder), gas: '0x1c9c380' },
+      { from: trader, to: at, data: data(trader), gas: '0x1c9c380' },
       client.blockTag,
-      { [at]: { code: UNLOCK_PROBE_CODE }, [holder]: { code: UNLOCK_PROBE_CODE } },
+      { [at]: { code: UNLOCK_PROBE_CODE }, [trader]: { code: UNLOCK_PROBE_CODE } },
     ]);
     return out.length >= 66 ? out : null;
   } catch (err) {
@@ -294,14 +290,14 @@ async function simulateTrade(client: RpcClient, token: string, pool: Pool): Prom
   if (pool.quote.address === WETH && pool.version !== 4) {
     const router = pool.version === 2 ? V2_ROUTER : V3_ROUTER;
     const data = TRADE_PROBE_RUN + pad(token) + pad(WETH) + pad(router) + pad(pool.fee) + pad('0x' + spend.toString(16));
-    const { at, from } = strangers(client);
+    const trader = stranger(client);
     out = await client.call<string>('eth_call', [
-      { from, to: at, data, gas: '0x989680' },
+      { from: trader, to: trader, data, gas: '0x989680' },
       client.blockTag,
-      { [at]: { code: TRADE_PROBE_CODE, balance: '0x' + (10n ** 18n).toString(16) } },
+      { [trader]: { code: TRADE_PROBE_CODE, balance: '0x' + (10n ** 18n).toString(16) } },
     ]);
   } else {
-    out = await probe(client, pool, (holder) => UNLOCK_PROBE_TRADE + poolArgs(token, pool) + pad('0x' + spend.toString(16)) + pad(holder));
+    out = await probe(client, pool, (trader) => UNLOCK_PROBE_TRADE + poolArgs(token, pool) + pad('0x' + spend.toString(16)) + pad(trader));
   }
   if (!out) return null;
 
@@ -369,6 +365,7 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
         facts.unvaluedPool = await listsLargerPool(token, known, LIMITS.deadPoolUsd);
         if (facts.unvaluedPool !== null) facts.sources.push('geckoterminal');
       }
+      facts.firstListedDays = firstListed(listed);
     }
   }
 

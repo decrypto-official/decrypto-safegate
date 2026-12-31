@@ -25,8 +25,8 @@ Of 140 Ethereum tokens, two read differently. stETH's control score went from 0 
 We called some tokens empty whose money was in a Uniswap v4 pool, which we did not read.
 
 - **Uniswap v4 is read**, pools with hooks included. On 16 real pools our size is 0.90 to 1.00 of DexScreener's, counted the same way.
-- **The test sale runs in the main pool, whatever it trades against.** It used to need WETH. It no longer runs in a side pool, where a failure says little: stETH failed there and read "High risk".
-- **The test sale is harder to cheat.** On v4 it copies a real sale step by step, and it comes from a new address each time. Eight ways to cheat it are kept as live tests.
+- **The test sale runs in the main pool, whatever it trades against.** It used to need WETH. A failure in what may be a side pool no longer counts against the token: stETH failed there and read "High risk".
+- **The test sale is harder to cheat.** On v4 it copies a real sale step by step, and it comes from a new address each time. Ten ways to cheat are kept as live tests.
 - **A token whose largest pool we cannot read** is judged on DexScreener's size for it, and is never better than "Not enough data". When DexScreener does not answer, neither is any other token on Ethereum. Before an established token is called empty, we ask whether a price site lists a larger pool that we could not value.
 - **A pool that runs extra code** able to change fees or stop trades is "Be careful".
 - **pump.fun launch curves are read** on Solana, so a token minutes old gets an answer.

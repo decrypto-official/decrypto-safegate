@@ -14,7 +14,7 @@
 import { base58 } from '@scure/base';
 import { NO_MARKET_FACTS, type MarketFacts } from '../types.js';
 import { LIMITS } from '../scoring/verdict.js';
-import { ageOf, listedPools } from './dexscreener.js';
+import { ageOf, firstListed, listedPools } from './dexscreener.js';
 import { findPda } from './metaplex.js';
 import type { RpcClient } from './rpc.js';
 
@@ -97,6 +97,7 @@ export async function readSolanaMarket(client: RpcClient, mint: string, now: num
     }
     if (facts.liquidityUsd !== null && nearlyEmpty) {
       facts.unvaluedPool = listed.some((p) => p.usd === null && (p.claimedUsd ?? 0) >= LIMITS.deadPoolUsd);
+      facts.firstListedDays = firstListed(listed, now);
     }
   }
 

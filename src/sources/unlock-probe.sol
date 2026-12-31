@@ -55,16 +55,21 @@ contract UnlockProbe {
     struct Pool { address token; address quote; uint8 version; address router; uint24 fee; int24 tickSpacing; address hooks; }
     error Done(bytes result);
 
+    // Who is trading. Uniswap's router answers this, and hooks ask it.
+    address public transient msgSender;
+
     // Buys and sells back. stage: 0 buy failed, 1 sale failed, 2 both went through.
     // bought: tokens received. back: quote returned by the sale. amount: quote spent.
     // holder: who owns the tokens in between, on v4. This same code must be there.
     function trade(Pool calldata pool, uint256 amount, address holder) external returns (uint256 stage, uint256 bought, uint256 back, bytes memory reason) {
+        msgSender = holder;
         return abi.decode(_unlock(abi.encode(pool, amount, uint160(0), holder)), (uint256, uint256, uint256, bytes));
     }
 
     // What a v4 pool pays out for selling into it until the price reaches limit. A v4
     // pool shares one contract with every other, so its balance cannot be looked up.
     function depth(Pool calldata pool, uint160 limit) external returns (uint256) {
+        msgSender = msg.sender;
         return abi.decode(_unlock(abi.encode(pool, uint256(0), limit, address(0))), (uint256));
     }
 

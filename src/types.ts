@@ -201,6 +201,8 @@ export interface MarketFacts {
    * lists a larger one that we could not value. Null: we could not find out.
    */
   unvaluedPool?: boolean | null;
+  /** Looked up with `unvaluedPool`: days since any pool was first listed, whatever it holds. */
+  firstListedDays?: number | null;
   /** Code attached to the main pool can change or stop a trade. Uniswap v4 only. */
   poolHasHook?: boolean;
   /** Share of a Uniswap v2 pool's shares that are burned or in a known locker. Null elsewhere. */
