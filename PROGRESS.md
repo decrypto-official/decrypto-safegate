@@ -15,9 +15,10 @@ Cleanup (PR 18), verdict and benchmark (PR 19), redesign (PR 20). Cost on 38 coi
 
 ## Run 2, 2026-12-31, started 07:21 UTC, stop starting new work about 09:05 UTC
 - [x] PR 21, merged: working rules in CONTRIBUTING.md, documents cut from 139 KB to 47, checked by a subagent.
-- [ ] Branch `20261231-uniswap-v4`: read Uniswap v4 pools and pump.fun launch curves, judge the largest pool, test sales only in the main
-      pool. Fixes "Nothing is left in its main pool" said about tokens with $170,000 to $820,000 in v4 pools.
-- [ ] Next: forwarders we do not follow (stETH reads "nobody can..." although its code can be replaced). Minimal clones too.
+- [ ] Branch `20261231-uniswap-v4` (0.10.0): reads v4 pools and launch curves, judges the largest pool. Code, tests and docs done and pushed.
+      /code-review done, findings fixed. Waiting for the independent subagent's check. Then re-measure the table in UPDATE.md, PR, merge.
+- [ ] Branch `20261231-forwarders` (0.11.0), built on the one above: follows clones, beacons and implementation(). Code and tests pushed.
+      To do: before-and-after on real tokens, UPDATE.md entry, version, review, PR. Merge after v4.
 
 ## Data sources reachable from the container on 2026-12-28 (all keyless)
 - Ethereum with history (archive): eth.drpc.org, cloudflare-eth.com, eth-mainnet.public.blastapi.io, rpc.mevblocker.io, eth-pokt.nodies.app
