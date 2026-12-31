@@ -23,24 +23,27 @@ One level, and every reason for it. `src/scoring/verdict.ts` is the whole rule s
 | Check | High risk | Caution |
 |---|---|---|
 | Test purchase and sale (Ethereum) | the sale fails, or 30% or more is lost | 5% or more is lost |
-| Money in the main pool, ours or DexScreener's figure, whichever is larger | under $10,000 | under $100,000 |
+| Money in the main pool, ours or a price site's figure, whichever is larger | under $10,000 | under $100,000 |
 | New and small pool | under 30 days old and under $500,000 | |
 | Age | | under 180 days |
 | Hidden supply (Ethereum) | the pool holds more than 101% of the reported total supply | |
 | Pool shares burned or in a known locker (Uniswap v2) | | under 80%, while under 180 days old |
 | Ten largest holders, pools left out (Solana) | 80% or more | 50% or more |
 | Price over 7 days (Ethereum) | | doubled, or halved |
+| Code attached to the main pool (Uniswap v4 hooks) | | it can change fees or stop trades |
 | Powers on the control and exit axes | | any that is `PRESENT`, or a `dictionaryGaps` entry |
 
-**Checks that decide.** If one of these is missing and nothing is high risk, the level is `unknown`: finding a pool, its size, its age, every control and exit capability, and a finished code scan. On Ethereum also the test sale, the hidden-supply check, and being able to read the main pool ourselves. Unread holder concentration is listed but does not decide. It is never read on Ethereum. Two checks are left out without a word when there is nothing to read: pool shares on Uniswap v3, and the 7-day price of a younger pool.
+**Checks that decide.** If one of these is missing and nothing is high risk, the level is `unknown`: finding a pool, its size, its age, every control and exit capability, and a finished code scan. On Ethereum also the test sale, the hidden-supply check, DexScreener's list of pools, and being able to read the main pool ourselves. Unread holder concentration is listed but does not decide. It is never read on Ethereum. Nor does an unread 7-day price. Two checks are left out without a word when there is nothing to read: pool shares on Uniswap v3 and v4, and the 7-day price of a younger pool.
 
-**The main pool** is the one with the most money. On Ethereum we read Uniswap v2, v3 and v4 pools against ETH, WETH, USDC, USDT and DAI. DexScreener lists the rest, with a size, so that a token whose money is elsewhere is not called empty. A size counts only when the other coin is ETH, SOL, or one of the large stablecoins and wrapped coins named in `src/sources/dexscreener.ts`: anyone can pair a token with millions of a coin they made up. When the largest pool is one we cannot read, its size can still make the level `high`, but never better than `unknown`.
+**The main pool** is the one with the most money. On Ethereum we read Uniswap v2, v3 and v4 pools against ETH, WETH, USDC, USDT and DAI. DexScreener lists the rest, with a size, so that a token whose money is elsewhere is not called empty. A size counts only when the other coin is ETH, SOL, or one of the large stablecoins and wrapped coins named in `src/sources/dexscreener.ts`: anyone can pair a token with millions of a coin they made up. DexScreener misses some pools, so before calling a token empty we also ask GeckoTerminal, which often refuses. When the largest pool is one we cannot read, its size can still make the level `high`, but never better than `unknown`.
 
 **The pool figure counts only the other side**, doubled. A token's own side is priced by the token, so a dead coin can show millions of dollars of itself. On Uniswap v4 every pool shares one contract, so there is no balance to look up. There we ask what the pool would pay out for selling into it until the price has fallen a hundredfold.
 
-**Age** is that of the oldest pool that holds at least $1,000 now, ours or DexScreener's.
+**Age** is that of the oldest pool that holds at least $1,000 now, among our four largest and those DexScreener lists. The main pool counts whatever it holds.
 
-**The test trade** runs inside one read-only `eth_call`. The node is asked to imagine our code at an empty address, buy 0.01 ETH or $30 of the token in its main pool, and sell it again. Nothing is sent. The code is `src/sources/trade-probe.sol` for pools against WETH, and `src/sources/unlock-probe.sol` for the rest. A sale that works for us today can still be blocked for you tomorrow.
+If DexScreener does not answer, a bad test sale makes the level `unknown` and not `high`, because it may have run in a side pool.
+
+**The test trade** runs inside one read-only `eth_call`. The node is asked to imagine our code at an empty address, buy 0.01 ETH or $30 of the token in its main pool, and sell it again. Nothing is sent. The code is `src/sources/trade-probe.sol` for pools against WETH, and `src/sources/unlock-probe.sol` for the rest. On v4 it pays through Permit2, as real sales do, and fails if anyone but us is left owing the exchange. A sale that works for us today can still be blocked for you tomorrow.
 
 `metadata-mutability` is left out of the verdict, because every Solana token in the registry has it.
 
@@ -120,7 +123,7 @@ Guessing a token's type would be gamed at once: name a token "USD Yield Vault" a
 
 The three axes rest only on our own readings from public nodes, on both chains.
 
-So do the verdict's trading facts on Ethereum: pools, burned or locked shares, age and the test trade. DexScreener adds three things there: which Uniswap v4 pools exist, the size of pools we cannot read (`largestUnreadPoolUsd`), and the age of a token that is older elsewhere. On Solana, liquidity and age come from DexScreener and holders from RugCheck. The exception is pump.fun's launch curve, where most new tokens start, which we read ourselves. `market.sources` says which on every score. When one is down, its figures are null.
+So do the verdict's trading facts on Ethereum: pools, burned or locked shares, age and the test trade. DexScreener adds three things there: which Uniswap v4 pools exist, the size of pools we cannot read (`largestUnreadPoolUsd`), and the age of a token that is older elsewhere. GeckoTerminal adds a size when a token would otherwise be called empty. On Solana, liquidity and age come from DexScreener and holders from RugCheck. The exception is pump.fun's launch curve, where most new tokens start, which we read ourselves. `market.sources` says which on every score. When one is down, its figures are null.
 
 `disagreements` is reserved for cross-checking a reading against a third party. Nothing fills it yet. `incident` is the literal `insufficient-data`: we do not read transaction history, and a 0 there would look like a clean record.
 

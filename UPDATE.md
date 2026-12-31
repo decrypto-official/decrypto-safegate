@@ -12,7 +12,9 @@ We called some tokens empty whose money was in a Uniswap v4 pool, which we did n
 
 - **Uniswap v4 is read**, pools with hooks included. On 16 real pools our size is 0.90 to 1.00 of DexScreener's, counted the same way.
 - **The test sale runs in the main pool, whatever it trades against.** It used to need WETH. It no longer runs in a side pool, where a failure says little: stETH failed there and read "High risk".
-- **A token whose largest pool we cannot read** is judged on DexScreener's size for it, and is never better than "Not enough data".
+- **The test sale is harder to cheat.** It pays the way real v4 sales do, fails if anyone is left owing, and comes from a new address each time. Four attacks are kept as live tests.
+- **A token whose largest pool we cannot read** is judged on DexScreener's size for it, and is never better than "Not enough data". When DexScreener does not answer, neither is any other token on Ethereum. GeckoTerminal is asked before a token is called empty.
+- **A pool that runs extra code** able to change fees or stop trades is "Be careful".
 - **pump.fun launch curves are read** on Solana, so a token minutes old gets an answer.
 
 | 218 tokens traded on 2026-12-31 | 0.9.1 | 0.10.0 |
@@ -22,7 +24,7 @@ We called some tokens empty whose money was in a Uniswap v4 pool, which we did n
 | Be careful | 37 | 49 |
 | No major red flags | 14 | 13 |
 
-Of the tokens that were "High risk", 6 are now "Be careful" and 1 is "Not enough data". 67 brand-new or empty tokens went from "Not enough data" to "High risk". One address was refused both times. The benchmark is unchanged at 20 on 38 coins: none of its blocks is recent enough for v4.
+From "Not enough data", 67 brand-new or empty tokens became "High risk" and 9 "Be careful". From "High risk", 6 became "Be careful" and 1 "Not enough data". Three "Be careful" and one "No major red flags" became "Not enough data", because their largest pool is one we cannot read. One address was refused both times. Every token is in `docs/samples/verdict-218-2026-12.json`. The benchmark is unchanged at 20 on 38 coins: none of its blocks is recent enough for v4.
 
 **Not done:** Curve, Balancer and pools against other coins are not read. No benchmark covers v4 or Solana.
 
