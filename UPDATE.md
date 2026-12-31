@@ -6,6 +6,20 @@ Entries before 0.8.0 were condensed on 2026-12-31. The [full original text](http
 
 ---
 
+## 0.11.0, 2026-12-31
+
+Some tokens keep their code in another contract. When we did not follow them there, we scanned the forwarder and said "We found nobody who can create, freeze, block or tax it".
+
+- **We follow three more kinds**: minimal clones, beacons, and contracts that answer `implementation()`, such as stETH.
+- **When we cannot find the token's own code**, the scan now counts as failed and the verdict is "Not enough data" at best.
+- A clone cannot be changed, so its metadata can now be read as fixed.
+
+Of 140 Ethereum tokens, two read differently. stETH's control score went from 0 to 22, because it can be upgraded. dmt-nat, a clone, went from 6 to 7 of 7 capabilities read, and shows one control function we had missed. No verdict level changed.
+
+**Not done:** a contract that has a token's functions itself, and quietly hands some calls to another contract, is not caught.
+
+---
+
 ## 0.10.0, 2026-12-31. Methodology 0.5.0
 
 We called some tokens empty whose money was in a Uniswap v4 pool, which we did not read.
