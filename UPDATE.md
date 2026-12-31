@@ -69,7 +69,7 @@ Solana has no benchmark, because no free service answers for its past state. Hol
 - `npm audit` reports nothing, down from 9 and 7 findings. Node 22.12 is the minimum.
 - Tests cover the lookup endpoint and the result page.
 
-No score moves.
+No score rule changed.
 
 ## 0.7.1, 2026-09-17
 
@@ -107,7 +107,7 @@ Outside that set, AMPL and stETH now read transparency 100. No control or exit v
 Measured on 40 launch-week tokens, `docs/samples/launch-week-2026-09.json`.
 
 - Every reading says how it resolved: answered, missing or unavailable. A renounced owner is told apart from a contract with no owner function.
-- 13 of the 14 reported gaps were noise and are gone. The launchpad template's fee, limit and trading switches are recognised. `freeze-blacklisted` reads the one live blacklist that had been missed.
+- 13 of the 17 reported gaps were noise and are gone. The launchpad template's fee, limit and trading switches are recognised. `freeze-blacklisted` reads the one live blacklist that had been missed.
 
 | Tokens | 0.4.0, control and exit | 0.5.0 |
 |---|---|---|
@@ -148,7 +148,7 @@ Measured on 40 launch-week tokens, `docs/samples/launch-week-2026-09.json`.
 
 ## 0.1.0 to 0.1.8, 2026-07-26 to 2026-09-02
 
-- **0.1.8** Token-2022 is read one extension at a time. PYUSD's permanent delegate, which can move any holder's balance, had been invisible. PYUSD joins the registry.
+- **0.1.8** Token-2022 is read one extension at a time. PYUSD's permanent delegate, which can move any holder's balance, had been invisible. PYUSD joins the registry. The other 8 Solana tokens go from exit 0 to n/a, and from 3/4 to 2/3 coverage: that 0 had never been checked.
 - **0.1.7** The guide page.
 - **0.1.6** Accessibility and contrast fixes in the dashboard.
 - **0.1.5** `admin-dsauth`, `mint-oz-mintable` and `mint-capped-schedule`, for the gaps the census found.

@@ -9,12 +9,13 @@
 - [ ] The full check passes: typecheck, validate, disclosure, tests, web build
 - [ ] `npm run test:live` passes, or nothing that reads a chain or a price service changed
 - [ ] Someone who did not write it checked it: <!-- who, what they tried, what they found -->
+- [ ] Claude session: `/code-review` and `/patch-review` were run on the diff
 - [ ] No test was deleted, skipped or loosened. Tests that had to change, and why:
 
 ## Versions
 
-- [ ] Both `package.json` files bumped, with an entry in `UPDATE.md`, or no behaviour changed
-- [ ] Methodology version bumped if a weight, formula, verdict rule or verdict sentence changed
+- [ ] Version bumped, with an entry in `UPDATE.md`
+- [ ] Methodology version bumped, if CONTRIBUTING.md §2 asks for it
 
 ## Only if it applies
 

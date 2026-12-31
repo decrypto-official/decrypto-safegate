@@ -20,7 +20,7 @@ npm run safegate -- score solana EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
 (cd apps/web && npm install && npm run dev)   # the dashboard, on port 3100
 ```
 
-The start of what it prints for USDC on Solana, on 2026-12-31:
+What it prints for USDC on Solana, on 2026-12-31, after the token's name:
 
 ```
 VERDICT       No major red flags

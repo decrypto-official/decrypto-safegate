@@ -21,7 +21,7 @@
       "verifiedAt": "2026-07-22"
     }
   ],
-  "rationale": "Pausing is both insider power and an exit blocker. It is assigned to the Control axis, with the mapping documented in METHODOLOGY.md.",
+  "rationale": "Pausing is both insider power and an exit blocker. It is assigned to the exit axis, where it does the most damage.",
   "references": [
     "https://docs.openzeppelin.com/contracts/5.x/api/utils#Pausable"
   ],
