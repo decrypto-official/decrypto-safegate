@@ -301,11 +301,60 @@ export function extractSelectors(bytecode: string): Set<string> {
 export interface ImplementationCode {
   address: string;
   bytecode: string;
+  /** True for a clone's target, which is written into code nobody can change. */
+  permanent?: boolean;
+}
+
+const ERC20_SURFACE = [
+  '0x95d89b41', // symbol()
+  '0x313ce567', // decimals()
+  '0x18160ddd', // totalSupply()
+  '0x70a08231', // balanceOf(address)
+  '0x06fdde03', // name()
+  '0xa9059cbb', // transfer(address,uint256)
+];
+
+/**
+ * Is any of this the token's own code, rather than a forwarder's?
+ *
+ * We only scan addresses that hold a contract, and score ones that answer as a
+ * token, so these functions exist somewhere. If none is in the code we scanned,
+ * that code is somewhere we did not look, and what we did not find in it means
+ * nothing. A low bar on purpose: recognising every proxy shape is a losing game.
+ */
+export function dispatchesErc20Surface(selectors: ReadonlySet<string>): boolean {
+  return ERC20_SURFACE.some((selector) => selectors.has(selector));
+}
+
+/**
+ * The contract a minimal clone forwards to, or null.
+ *
+ * A clone (EIP-1167 and its variants) is a few dozen bytes that delegate every
+ * call to one address written into the code itself. It cannot be changed, and it
+ * holds none of the token's functions. Walks opcodes, like extractSelectors.
+ */
+export function cloneTarget(bytecode: string): string | null {
+  const hex = bytecode.replace(/^0x/, '').toLowerCase();
+  const targets = new Set<string>();
+  let delegates = false;
+  // Beyond this it is a contract with logic of its own, or data after the clone.
+  const end = Math.min(hex.length / 2, 100);
+  for (let i = 0; i < end; i += 1) {
+    const op = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    if (op === 0xf4) delegates = true;
+    if (op >= 0x60 && op <= 0x7f) {
+      const size = op - 0x5f;
+      const operand = hex.slice((i + 1) * 2, (i + 1 + size) * 2);
+      if (size === 20 && operand.length === 40 && !/^(0+|f+)$/.test(operand)) targets.add('0x' + operand);
+      i += size;
+    }
+  }
+  return delegates && targets.size === 1 ? [...targets][0]! : null;
 }
 
 /**
  * Addresses whose code runs behind this token, from the patterns that declare
- * their slot holds one (`method.pointsTo: implementation`).
+ * they read one (`method.pointsTo: implementation`).
  *
  * A proxy's own bytecode dispatches upgradeTo and little else; every
  * privileged function lives in the implementation. A beacon slot holds the

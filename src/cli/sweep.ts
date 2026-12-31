@@ -67,7 +67,7 @@ const WATCHLIST: readonly string[] = [
  * This command audits a reading the pipeline makes, so a local copy of the
  * slots would drift into a false all-clear. It is still narrower than the
  * pipeline in two ways: `proxy-uups` is a call pattern and is not read here,
- * and a contract that forwards to code we did not scan is not refused.
+ * and clones, beacons and other forwarders are not followed or refused.
  *
  * `pointsTo: 'implementation'` marks the slots that hold the code itself; a
  * beacon slot holds the beacon and an admin slot an admin, so those prove the

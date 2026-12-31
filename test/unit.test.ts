@@ -400,10 +400,10 @@ describe('the gap scan follows a proxy to its implementation', () => {
     expect(found).toEqual([implementation.toLowerCase()]);
   });
 
-  it('declares the slot on both implementation patterns and on nothing else', async () => {
+  it('declares it on the patterns that read the code itself, and on nothing else', async () => {
     const patterns = await loadPatterns();
     const pointing = patterns.filter((p) => p.method.pointsTo === 'implementation').map((p) => p.id).sort();
-    expect(pointing).toEqual(['proxy-eip1967', 'proxy-zeppelinos']);
+    expect(pointing).toEqual(['proxy-eip1967', 'proxy-implementation-getter', 'proxy-zeppelinos']);
   });
 });
 
@@ -894,6 +894,47 @@ describe('an absence needs a surface that was actually read', () => {
     });
     expect(metadataOf(result).state).toBe('UNKNOWN');
     expect(result.axes.transparency.assessed).toBe(false);
+  });
+
+  describe('code that is somewhere else', () => {
+    const TARGET = '0x' + 'ab'.repeat(20);
+    const CLONE = '0x363d3d373d3d3d363d73' + 'ab'.repeat(20) + '5af43d82803e903d91602b57fd5bf3';
+    const MINT = '0x40c10f19';
+
+    it('follows a minimal clone, and reports what its code can do', async () => {
+      const result = await scoreWith((method, params) => {
+        if (method === 'eth_getCode') return params[0].toLowerCase() === TARGET ? codeDispatching([SYMBOL, MINT]) : CLONE;
+        if (method === 'eth_getStorageAt') return ZERO_WORD;
+        return '0x';
+      });
+      expect(result.gapScan).toBe('ran');
+      expect(result.dictionaryGaps.map((g: any) => g.signature)).toEqual(['mint(address,uint256)']);
+      // A clone's target is written into its code, so nothing can be added later.
+      expect(metadataOf(result).state).toBe('ABSENT');
+    });
+
+    it('follows a beacon to the code it names', async () => {
+      const BEACON = '0x' + 'be'.repeat(20);
+      const result = await scoreWith((method, params) => {
+        if (method === 'eth_getCode') return params[0].toLowerCase() === TARGET ? codeDispatching([SYMBOL, MINT]) : '0x6000f4';
+        if (method === 'eth_getStorageAt') return params[1].startsWith('0xa3f0ad74') ? '0x' + BEACON.slice(2).padStart(64, '0') : ZERO_WORD;
+        if (params[0].to?.toLowerCase() === BEACON) return '0x' + TARGET.slice(2).padStart(64, '0');
+        return '0x';
+      });
+      expect(result.gapScan).toBe('ran');
+      expect(result.dictionaryGaps).toHaveLength(1);
+    });
+
+    it('says the scan failed, and gives no clean verdict, when it cannot find the code', async () => {
+      const result = await scoreWith((method) => {
+        if (method === 'eth_getCode') return '0x6000f4';
+        if (method === 'eth_getStorageAt') return ZERO_WORD;
+        return '0x';
+      });
+      expect(result.gapScan).toBe('failed');
+      expect(result.verdict.level).toBe('unknown');
+      expect(JSON.stringify(result.verdict)).not.toMatch(/found nobody/);
+    });
   });
 
   it('still reads the absence on a contract whose own surface was scanned', async () => {

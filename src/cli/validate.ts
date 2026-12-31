@@ -45,8 +45,8 @@ const patternSchema = z.object({
     (m) => m.kind !== 'account-field' || typeof m.accountField === 'string',
     { message: 'kind=account-field requires accountField', path: ['accountField'] }
   ).refine(
-    (m) => !m.pointsTo || (m.kind === 'storage-slot' && m.returnType === 'address'),
-    { message: 'pointsTo requires kind=storage-slot and returnType=address; only a slot holding an address can name the contract whose code runs', path: ['pointsTo'] }
+    (m) => !m.pointsTo || (['storage-slot', 'call-selector'].includes(m.kind) && m.returnType === 'address'),
+    { message: 'pointsTo requires returnType=address and kind=storage-slot or call-selector; nothing else can name the contract whose code runs', path: ['pointsTo'] }
   ),
   detects: z.string().min(10),
   presenceIndicatedBy: z.enum(['non-empty-value', 'call-success', 'extension-present']).optional(),

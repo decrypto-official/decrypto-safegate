@@ -6,7 +6,7 @@
 
 import { createHash } from 'node:crypto';
 import type { Chain, DictionaryGap, GapScanStatus, MarketFacts, Observation, Score, UnverifiedReference } from './types.js';
-import { RpcClient, ARCHIVE_EVM_ENDPOINTS, DEFAULT_EVM_ENDPOINTS, ethCall, ethGetCode, classifyCode } from './sources/rpc.js';
+import { RpcClient, ARCHIVE_EVM_ENDPOINTS, DEFAULT_EVM_ENDPOINTS, ethCall, ethGetCode, classifyCode, wordToAddress } from './sources/rpc.js';
 import { readEvmMarket } from './sources/evm-market.js';
 import { readSolanaMarket } from './sources/solana-market.js';
 import { solanaClient, fetchMint, fetchTokenMetadata, type TokenMetaRecord } from './sources/solana.js';
@@ -17,11 +17,14 @@ import {
   fillMissingCapabilities,
   settleEvmMetadataMutability,
   type EvmSurface,
+  type Pattern,
 } from './patterns/resolve.js';
 import {
   findDictionaryGaps,
   implementationAddresses,
   extractSelectors,
+  cloneTarget,
+  dispatchesErc20Surface,
   dispatchesUpgradeFunction,
   type ImplementationCode,
 } from './patterns/selectors.js';
@@ -91,20 +94,13 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
     name = entry?.name;
 
     // A proxy's bytecode dispatches its upgrade functions and nothing else;
-    // the privileged surface is in the implementation its slot points at.
-    // Read that too, or a proxied token's gap scan is empty by construction.
-    // A failed read of either is a failed scan; what was read is still
-    // reported.
+    // the privileged surface is in the contract it delegates to. Read that too,
+    // or a proxied token's gap scan is empty by construction.
     //
     // This runs before the capabilities are settled, because the dispatch
     // surface it produces is what decides metadata mutability.
-    const implementations: ImplementationCode[] = [];
-    let implementationUnread = false;
-    for (const implementation of implementationAddresses(patterns, patternReads)) {
-      const code = await ethGetCode(client, implementation).catch(() => null);
-      if (code === null) implementationUnread = true;
-      else implementations.push({ address: implementation, bytecode: code });
-    }
+    const { implementations, unread: implementationUnread } =
+      bytecode === null ? { implementations: [], unread: true } : await readImplementations(client, bytecode, patterns, patternReads);
 
     const surface = evmSurface(bytecode, implementations, implementationUnread, patternReads);
     observations = fillMissingCapabilities(
@@ -215,20 +211,10 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
 /**
  * The contract's complete dispatch surface, or undefined if it is not complete.
  *
- * Three ways the surface can have a hole:
- *
- *  1. The bytecode itself, or an implementation we know about, could not be
- *     fetched.
- *  2. An upgradeability probe could not be made. A throttled `eth_getStorageAt`
- *     records `value: undefined`, which is not the same as a slot that read
- *     zero, and treating the two alike lets a rate limit publish "its bytecode
- *     cannot be replaced" about a proxy.
- *  3. The bytecode dispatches nothing we recognise as this token. A minimal
- *     EIP-1167 clone has fixed bytecode and no dispatch table at all; an Aragon
- *     proxy, which `meta-share-balance` notes neither slot pattern follows,
- *     dispatches its own functions and not the token's. Either way the code
- *     answering `symbol()` is code we never scanned, and an absence read off
- *     that surface is an absence of nothing.
+ * It has a hole when `readImplementations` says so, and when an upgradeability
+ * probe could not be made. A throttled `eth_getStorageAt` records
+ * `value: undefined`, which is not a slot that read zero, and treating the two
+ * alike lets a rate limit publish "its bytecode cannot be replaced" about a proxy.
  *
  * `bytecodeFixed` is deliberately pessimistic: being wrong in that direction
  * only costs coverage, while being wrong in the other publishes a clean reading
@@ -254,10 +240,8 @@ function evmSurface(
     for (const selector of extractSelectors(impl.bytecode)) selectors.add(selector);
   }
 
-  if (!dispatchesItsOwnErc20Surface(selectors)) return undefined;
-
   const upgradeable =
-    implementations.length > 0 ||
+    implementations.some((impl) => !impl.permanent) ||
     patternReads.some((o) => o.capability === 'upgradeability' && isPositive(o.value)) ||
     dispatchesUpgradeFunction(selectors);
 
@@ -265,27 +249,44 @@ function evmSurface(
 }
 
 /**
- * Does this surface look like the token's own code, rather than a forwarder's?
+ * The code that runs behind a token, wherever the token says it is.
  *
- * We only reach here for an address that answered `symbol()` well enough to be
- * scored, so the ERC-20 surface exists somewhere. If none of it is dispatched
- * by the bytecode we scanned, that code is somewhere we did not look, and the
- * selectors we did enumerate say nothing about what the token can do.
- *
- * Deliberately a low bar. It is not trying to recognise proxy shapes, which is
- * a losing game; it asks the one question that matters for licensing an
- * absence — did we scan the code that answers for this token.
+ * `unread` when some of it could not be read, or when none of what was read is
+ * a token's code: the contract forwards to somewhere we could not find, and a
+ * scan of the forwarder must not pass for a scan of the token.
  */
-function dispatchesItsOwnErc20Surface(selectors: ReadonlySet<string>): boolean {
-  const ERC20_SURFACE = [
-    '0x95d89b41', // symbol()
-    '0x313ce567', // decimals()
-    '0x18160ddd', // totalSupply()
-    '0x70a08231', // balanceOf(address)
-    '0x06fdde03', // name()
-    '0xa9059cbb', // transfer(address,uint256)
-  ];
-  return ERC20_SURFACE.some((selector) => selectors.has(selector));
+async function readImplementations(
+  client: RpcClient,
+  bytecode: string,
+  patterns: Pattern[],
+  patternReads: Observation[]
+): Promise<{ implementations: ImplementationCode[]; unread: boolean }> {
+  const implementations: ImplementationCode[] = [];
+  let unread = false;
+  const follow = async (address: string, permanent = false): Promise<void> => {
+    const code = await ethGetCode(client, address).catch(() => null);
+    if (code === null) unread = true;
+    else implementations.push({ address, bytecode: code, permanent });
+  };
+  const found = (): boolean =>
+    [bytecode, ...implementations.map((i) => i.bytecode)].some((code) => dispatchesErc20Surface(extractSelectors(code)));
+
+  for (const address of implementationAddresses(patterns, patternReads)) await follow(address);
+
+  if (!found()) {
+    const clone = cloneTarget(bytecode);
+    if (clone) await follow(clone, true);
+  }
+
+  if (!found()) {
+    // A beacon holds the address of the code, for many proxies at once.
+    const beacon = patternReads.find((o) => o.patternId === 'proxy-beacon' && isPositive(o.value))?.value;
+    const answer = typeof beacon === 'string' ? await ethCall(client, beacon, '0x5c60da1b').catch(() => null) : null;
+    const address = answer?.ok ? wordToAddress(answer.data) : null;
+    if (address) await follow(address);
+  }
+
+  return { implementations, unread: unread || !found() };
 }
 
 /**

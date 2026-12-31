@@ -43,7 +43,7 @@
     },
     "method": {
       "type": "object",
-      "description": "The deterministic read. Exactly one of storageSlot, callSelector, accountField, or extension. pointsTo marks a slot whose address is the implementation contract.",
+      "description": "The deterministic read. Exactly one of storageSlot, callSelector, accountField, or extension. pointsTo marks a read whose address is the implementation contract.",
       "properties": {
         "kind": {
           "enum": [
@@ -87,7 +87,7 @@
           "enum": [
             "implementation"
           ],
-          "description": "For kind=storage-slot with returnType=address: the address in this slot is the contract whose code runs behind the token. The gap scan reads its bytecode as well as the proxy's own. A beacon slot holds the beacon, not the code, and must not declare this."
+          "description": "For returnType=address, read from a storage slot or a call: the address is the contract whose code runs behind the token. The gap scan reads its bytecode as well as the proxy's own. A beacon slot holds the beacon, not the code, and must not declare this."
         },
         "returnType": {
           "enum": [
