@@ -845,8 +845,8 @@ describe('the sweep that keeps the metadata list honest', () => {
 
 describe('an absence needs a surface that was actually read', () => {
   const addr = '0x' + '1'.repeat(40);
-  /** What every real token has: transfer, balanceOf, totalSupply. */
-  const TOKEN = ['0xa9059cbb', '0x70a08231', '0x18160ddd'];
+  /** What every real token has: transfer and balanceOf. */
+  const TOKEN = ['0xa9059cbb', '0x70a08231'];
 
   /** A minimal contract dispatching only the selectors given. */
   function codeDispatching(selectors: string[]): string {

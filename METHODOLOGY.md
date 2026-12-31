@@ -107,7 +107,7 @@ All seven capabilities are applicable to every token on every chain. Below 60% c
 
 ## 7. Functions no pattern reads: `dictionaryGaps` and `gapScan`
 
-A contract can have a privileged function we do not know how to read. On Ethereum we list every function in its bytecode and compare them with a table of privileged ones. When the code is somewhere else we follow it: through the EIP-1967 and zeppelinos slots, a beacon, an `implementation()` or `erc20Impl()` function, or the address written into a minimal clone. A contract counts as a clone only when its code can do nothing but forward to that one address. If none of the code we end up with has `transfer`, `balanceOf` and `totalSupply`, the scan counts as failed, because we scanned a forwarder and not the token. On Solana we compare the mint's extension list. What no pattern accounts for is published as `dictionaryGaps`.
+A contract can have a privileged function we do not know how to read. On Ethereum we list every function in its bytecode and compare them with a table of privileged ones. When the code is somewhere else we follow it: through the EIP-1967 and zeppelinos slots, a beacon, an `implementation()` or `erc20Impl()` function, or the address written into a minimal clone. A contract counts as a clone only when its code can do nothing but forward to that one address. If none of the code we end up with has both `transfer` and `balanceOf`, the scan counts as failed, because we scanned a forwarder and not the token. On Solana we compare the mint's extension list. What no pattern accounts for is published as `dictionaryGaps`.
 
 **This is reported and never scored** on the axes: knowing a function exists is not knowing who may use it. It does ask for caution in the verdict.
 

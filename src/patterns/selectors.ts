@@ -307,19 +307,18 @@ export interface ImplementationCode {
   permanent?: boolean;
 }
 
-/** The functions no token can do without. */
+/** The functions no token can do without. Some real ones have no totalSupply(). */
 const TOKEN_CORE = [
   '0xa9059cbb', // transfer(address,uint256)
   '0x70a08231', // balanceOf(address)
-  '0x18160ddd', // totalSupply()
 ];
 
 /**
  * Is this the token's own code, rather than a forwarder's?
  *
  * If a token's core functions are not in the code we scanned, that code is
- * somewhere we did not look, and what we did not find in it means nothing. All of
- * them, because one can appear in a forwarder by chance or be planted there.
+ * somewhere we did not look, and what we did not find in it means nothing. Both,
+ * because one can appear in a forwarder by chance or be planted there.
  */
 export function isTokenCode(bytecode: string): boolean {
   const selectors = extractSelectors(bytecode);
