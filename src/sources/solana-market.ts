@@ -44,8 +44,8 @@ const CURVE_COINS: Record<string, number> = {
  * in the smallest unit of the coin it is paid in.
  *
  * The account is an 8-byte tag, then u64 fields: virtual tokens, virtual coin,
- * real tokens, real coin, supply. Null when there is no curve, or it could not
- * be read.
+ * real tokens, real coin, supply. Null when there is no curve, when it could not
+ * be read, or when it is finished.
  */
 export async function launchCurveMoney(client: RpcClient, mint: string): Promise<number | null> {
   const { address } = findPda([new TextEncoder().encode('bonding-curve'), base58.decode(mint)], PUMP_FUN);
@@ -54,7 +54,8 @@ export async function launchCurveMoney(client: RpcClient, mint: string): Promise
     .catch(() => null);
   if (account?.value?.owner !== PUMP_FUN) return null;
   const data = Buffer.from(account.value.data[0], 'base64');
-  return data.length < 49 ? null : Number(data.readBigUInt64LE(32));
+  // Byte 48 says the sale is over: the money has moved to a real pool.
+  return data.length < 49 || data[48] !== 0 ? null : Number(data.readBigUInt64LE(32));
 }
 
 export async function readSolanaMarket(client: RpcClient, mint: string, now: number = Date.now()): Promise<MarketFacts> {
