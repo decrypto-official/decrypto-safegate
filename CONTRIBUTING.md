@@ -11,7 +11,7 @@ The rules for every change, whoever makes it: a person, or a Claude session. `CL
 **Before merging, all of these:**
 
 1. The full check passes (commands in `CLAUDE.md`). Run `npm run test:live` too when anything that reads a chain or a price service changed.
-2. Someone other than the author checks it. In a Claude session that means a separate subagent that did not write the change. It re-derives the numbers and tries to break the claims, not only reads the diff. The author also runs `/code-review` and `/patch-review` on the diff.
+2. Someone other than the author checks it. In a Claude session that means a separate subagent that did not write the change. It re-derives the numbers and tries to break the claims, not only reads the diff. A Claude session also runs `/code-review` and `/patch-review` on its own diff.
 3. Findings are fixed, or answered in the pull request with the reason.
 4. No test was deleted, skipped or loosened to get there. A test that had to change is named in the pull request, with why.
 

@@ -9,7 +9,7 @@
 - [ ] The full check passes: typecheck, validate, disclosure, tests, web build
 - [ ] `npm run test:live` passes, or nothing that reads a chain or a price service changed
 - [ ] Someone who did not write it checked it: <!-- who, what they tried, what they found -->
-- [ ] `/code-review` and `/patch-review` were run on the diff
+- [ ] Claude session: `/code-review` and `/patch-review` were run on the diff
 - [ ] No test was deleted, skipped or loosened. Tests that had to change, and why:
 
 ## Versions
