@@ -78,7 +78,7 @@ describe('the verdict', () => {
     it('does not call the token empty', () => {
       const v = verdict(input({}, { liquidityUsd: 12, largestUnreadPoolUsd: 800_000, buyWorks: null, sellWorks: null, roundTripLossPct: null }));
       expect(v.level).toBe('unknown');
-      expect(v.reasons[0]!.text).toBe('Its main pool holds $800,000 by DexScreener\u2019s figure, and we cannot read or test that pool.');
+      expect(v.reasons[0]!.text).toBe('Its main pool holds $800,000 by a price site\u2019s figure, and we cannot read or test that pool.');
       expect(JSON.stringify(v)).not.toMatch(/nothing to sell into/);
     });
 
@@ -86,6 +86,13 @@ describe('the verdict', () => {
       const v = verdict(input({}, { liquidityUsd: 12, largestUnreadPoolUsd: null }));
       expect(v.level).toBe('unknown');
       expect(v.reasons[0]!.text).toMatch(/could not check whether there are others/);
+    });
+
+    it('is never low, and never blames the token, when the list of pools did not answer', () => {
+      const unlisted = { largestUnreadPoolUsd: null };
+      expect(verdict(input({}, unlisted)).level).toBe('unknown');
+      expect(verdict(input({}, { ...unlisted, sellWorks: false })).level).toBe('unknown');
+      expect(verdict(input({}, { ...unlisted, roundTripLossPct: 68 })).level).toBe('unknown');
     });
 
     it('is still high risk when even that pool is nearly empty, or new and small', () => {
@@ -96,6 +103,18 @@ describe('the verdict', () => {
     it('is never low on the strength of a side pool', () => {
       expect(verdict(input({}, { liquidityUsd: 200_000, largestUnreadPoolUsd: 5_000_000 })).level).toBe('unknown');
     });
+  });
+
+  it('asks for caution when the pool runs code we do not read, and does not say nobody can interfere', () => {
+    const v = verdict(input({}, { poolHasHook: true }));
+    expect(v.level).toBe('caution');
+    expect(JSON.stringify(v)).not.toMatch(/found nobody/);
+  });
+
+  it('says out loud when the price a week ago could not be read', () => {
+    const v = verdict(input({}, { priceChange7dPct: null }));
+    expect(v.level).toBe('low');
+    expect(JSON.stringify(v)).toMatch(/jumped in the last week/);
   });
 
   it('still says high risk when a danger was found and something else is unread', () => {
@@ -193,13 +212,19 @@ describe('the Solana market reader', () => {
   });
 
   it('reads what a pump.fun launch curve has taken in', async () => {
+    const PUMP_PAIR = {
+      chainId: 'solana', dexId: 'pumpfun', pairAddress: 'C', baseToken: { address: PUMP_MINT },
+      quoteToken: { address: 'So11111111111111111111111111111111111111112' },
+      priceUsd: '0.0001', priceNative: '0.000001', liquidity: null, pairCreatedAt: 0,
+    };
+    let dust: object[] = [];
     const curve = Buffer.alloc(49);
     curve.writeBigUInt64LE(3_000_000_000n, 32); // 3 SOL
     const read = () => readSolanaMarket(noChain, PUMP_MINT, 86_400_000);
     vi.stubGlobal('fetch', async (url: string) =>
       new Response(JSON.stringify(
         url.includes('dexscreener')
-          ? { pairs: [{ chainId: 'solana', dexId: 'pumpfun', pairAddress: 'C', baseToken: { address: PUMP_MINT }, quoteToken: { address: 'So11111111111111111111111111111111111111112' }, priceUsd: '0.0001', priceNative: '0.000001', liquidity: null, pairCreatedAt: 0 }] }
+          ? { pairs: [PUMP_PAIR, ...dust] }
           : url === 'http://node'
             ? { result: { value: { owner: '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P', data: [curve.toString('base64'), 'base64'] } } }
             : {}
@@ -208,6 +233,10 @@ describe('the Solana market reader', () => {
     expect(await read()).toMatchObject({
       poolFound: true, pool: 'C', liquidityUsd: 600, poolAgeDays: 1, sources: ['dexscreener', 'onchain'],
     });
+
+    // Anyone can open a pool with cents in it beside the curve.
+    dust = [{ ...PUMP_PAIR, dexId: 'meteora', pairAddress: 'D', liquidity: { quote: 0.001 } }];
+    expect(await read()).toMatchObject({ pool: 'C', liquidityUsd: 600 });
 
     // Finished: the money moved on, and an empty curve is not an empty token.
     curve[48] = 1;

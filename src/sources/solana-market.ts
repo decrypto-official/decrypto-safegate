@@ -13,6 +13,7 @@
 
 import { base58 } from '@scure/base';
 import { NO_MARKET_FACTS, type MarketFacts } from '../types.js';
+import { LIMITS } from '../scoring/verdict.js';
 import { ageOf, listedPools } from './dexscreener.js';
 import { findPda } from './metaplex.js';
 import type { RpcClient } from './rpc.js';
@@ -44,18 +45,18 @@ const CURVE_COINS: Record<string, number> = {
  * in the smallest unit of the coin it is paid in.
  *
  * The account is an 8-byte tag, then u64 fields: virtual tokens, virtual coin,
- * real tokens, real coin, supply. Null when there is no curve, when it could not
- * be read, or when it is finished.
+ * real tokens, real coin, supply. `finished` when the sale is over and the money
+ * has moved to a real pool. Null when there is no curve or it could not be read.
  */
-export async function launchCurveMoney(client: RpcClient, mint: string): Promise<number | null> {
+export async function launchCurveMoney(client: RpcClient, mint: string): Promise<number | 'finished' | null> {
   const { address } = findPda([new TextEncoder().encode('bonding-curve'), base58.decode(mint)], PUMP_FUN);
   const account = await client
     .call<{ value: { owner: string; data: [string, string] } | null }>('getAccountInfo', [address, { encoding: 'base64' }])
     .catch(() => null);
   if (account?.value?.owner !== PUMP_FUN) return null;
   const data = Buffer.from(account.value.data[0], 'base64');
-  // Byte 48 says the sale is over: the money has moved to a real pool.
-  return data.length < 49 || data[48] !== 0 ? null : Number(data.readBigUInt64LE(32));
+  if (data.length < 49) return null;
+  return data[48] === 0 ? Number(data.readBigUInt64LE(32)) : 'finished';
 }
 
 export async function readSolanaMarket(client: RpcClient, mint: string, now: number = Date.now()): Promise<MarketFacts> {
@@ -72,14 +73,21 @@ export async function readSolanaMarket(client: RpcClient, mint: string, now: num
       facts.poolAgeDays = ageOf(listed, now);
     }
 
-    // No figure anywhere usually means the token is still on its launch curve.
-    const curve = facts.liquidityUsd === null ? listed.find((p) => p.exchange === 'pumpfun' && p.quoteUsd && p.quote in CURVE_COINS) : undefined;
+    // Anyone can open a pool with cents in it beside a launch curve, so the curve
+    // is read whenever one is listed, and the larger of the two is the main pool.
+    const curve = listed.find((p) => p.exchange === 'pumpfun' && p.quoteUsd && p.quote in CURVE_COINS);
     const money = curve ? await launchCurveMoney(client, mint) : null;
-    if (curve && money !== null) {
+    if (curve && typeof money === 'number') {
       facts.sources.push('onchain');
-      facts.pool = curve.id;
-      facts.liquidityUsd = Math.round((2 * money * (curve.quoteUsd as number)) / 10 ** CURVE_COINS[curve.quote]!);
-      facts.poolAgeDays = curve.createdAt === null ? null : Math.round((now - curve.createdAt) / 8_640_000) / 10;
+      const usd = Math.round((2 * money * (curve.quoteUsd as number)) / 10 ** CURVE_COINS[curve.quote]!);
+      if (usd >= (facts.liquidityUsd ?? 0)) {
+        facts.pool = curve.id;
+        facts.liquidityUsd = usd;
+        facts.poolAgeDays = curve.createdAt === null ? null : Math.round((now - curve.createdAt) / 8_640_000) / 10;
+      }
+    } else if (curve && (facts.liquidityUsd ?? 0) < LIMITS.deadPoolUsd && !listed.some((p) => p.exchange === 'pumpswap' || p.exchange === 'raydium')) {
+      // Unread, or finished and its new pool not listed yet: the money is somewhere else.
+      facts.liquidityUsd = null;
     }
   }
 

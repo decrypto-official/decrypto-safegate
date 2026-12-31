@@ -16,6 +16,7 @@ import type { Chain } from '../types.js';
 const REAL_MONEY: Record<Chain, ReadonlySet<string>> = {
   ethereum: new Set([
     '0x0000000000000000000000000000000000000000', // ETH
+    '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', // ETH, the way Curve writes it
     '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2', // WETH
     '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', // USDC
     '0xdac17f958d2ee523a2206206994597c13d831ec7', // USDT
@@ -27,6 +28,7 @@ const REAL_MONEY: Record<Chain, ReadonlySet<string>> = {
     '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0', // wstETH
     '0xf939e0a03fb07f59a73314e73794be0e57ac1b4e', // crvUSD
     '0x853d955acef822db058eb8505911ed77f175b99e', // FRAX
+    '0xcacd6fd266af91b8aed52accc382b4e165586e29', // frxUSD
     '0x6c3ea9036406852006290770bedfcaba0e23a0e8', // PYUSD
     '0x4c9edd5852cd905f086c759e8383e09bff1e68b3', // USDe
     '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f', // GHO
@@ -68,7 +70,7 @@ interface Pair {
   quoteToken?: { address: string };
   priceUsd?: string;
   priceNative?: string;
-  liquidity?: { quote?: number } | null;
+  liquidity?: { base?: number; quote?: number } | null;
   pairCreatedAt?: number;
 }
 
@@ -85,13 +87,16 @@ export async function listedPools(chain: Chain, token: string): Promise<ListedPo
 
   const same = (a: string): boolean => (chain === 'ethereum' ? a.toLowerCase() === token.toLowerCase() : a === token);
   return (body.pairs ?? [])
-    .filter((p) => p.chainId === chain && same(p.baseToken.address))
+    .filter((p) => p.chainId === chain && (same(p.baseToken.address) || same(p.quoteToken?.address ?? '')))
     .map((p) => {
       // Only the other side counts. The token's own side is priced by the
       // token, so a dead coin can show millions of dollars of itself.
-      const quote = (chain === 'ethereum' ? p.quoteToken?.address.toLowerCase() : p.quoteToken?.address) ?? '';
-      const quoteUsd = Number(p.priceUsd) / Number(p.priceNative);
-      const usd = 2 * (p.liquidity?.quote ?? NaN) * quoteUsd;
+      // Either coin of a pair can be the one listed first.
+      const first = same(p.baseToken.address);
+      const other = (first ? p.quoteToken?.address : p.baseToken.address) ?? '';
+      const quote = chain === 'ethereum' ? other.toLowerCase() : other;
+      const quoteUsd = first ? Number(p.priceUsd) / Number(p.priceNative) : Number(p.priceUsd);
+      const usd = 2 * ((first ? p.liquidity?.quote : p.liquidity?.base) ?? NaN) * quoteUsd;
       return {
         id: chain === 'ethereum' ? p.pairAddress.toLowerCase() : p.pairAddress,
         usd: Number.isFinite(usd) && REAL_MONEY[chain].has(quote) ? usd : null,
@@ -103,6 +108,33 @@ export async function listedPools(chain: Chain, token: string): Promise<ListedPo
       };
     })
     .sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1));
+}
+
+/**
+ * The largest pool on an exchange we do not read, such as Balancer or Curve, by
+ * GeckoTerminal's figure. DexScreener misses some of these. Null when it did not
+ * answer, which is common: it allows few requests.
+ *
+ * Its figure counts both sides, so it can flatter. Use it to hold back "empty",
+ * never as proof of money.
+ */
+export async function largestElsewhereUsd(token: string): Promise<number | null> {
+  interface Listed {
+    attributes: { reserve_in_usd: string | null };
+    relationships: Record<'base_token' | 'quote_token' | 'dex', { data: { id: string } }>;
+  }
+  try {
+    const response = await fetch(`https://api.geckoterminal.com/api/v2/networks/eth/tokens/${token}/pools`, { signal: AbortSignal.timeout(5_000) });
+    if (!response.ok) return null;
+    const { data } = (await response.json()) as { data: Listed[] };
+    const real = (id: string): boolean => REAL_MONEY.ethereum.has(id.replace('eth_', ''));
+    const sizes = data
+      .filter(({ relationships: r }) => !/^uniswap[-_]v[234]/.test(r.dex.data.id) && (real(r.base_token.data.id) || real(r.quote_token.data.id)))
+      .map((p) => Number(p.attributes.reserve_in_usd));
+    return Math.max(0, ...sizes.filter(Number.isFinite));
+  } catch {
+    return null;
+  }
 }
 
 /** Days since the oldest listed pool with real money in it. Anyone can open an empty one early. */

@@ -18,9 +18,10 @@
 
 import { RpcClient, RpcError, ethCall, wordToAddress } from './rpc.js';
 import { NO_MARKET_FACTS, type MarketFacts } from '../types.js';
+import { LIMITS } from '../scoring/verdict.js';
 import { TRADE_PROBE_CODE, TRADE_PROBE_RUN } from './trade-probe.js';
 import { UNLOCK_PROBE_CODE, UNLOCK_PROBE_DEPTH, UNLOCK_PROBE_TRADE } from './unlock-probe.js';
-import { ageOf, listedPools } from './dexscreener.js';
+import { ageOf, largestElsewhereUsd, listedPools } from './dexscreener.js';
 import { keccak256OfHex } from './keccak.js';
 
 const WETH = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2';
@@ -143,6 +144,14 @@ async function v4KeyOf(client: RpcClient, id: string): Promise<V4Key | null> {
   return v4Id(key) === id ? key : null;
 }
 
+/**
+ * Can code attached to this v4 pool change or stop a trade? Uniswap writes what a
+ * hook may do into the last bits of its address: 0xcc covers before and after a
+ * swap. A fee of 0x800000 means the hook sets the fee.
+ */
+const canInterfere = (pool: Pool): boolean =>
+  pool.hooks !== ETH && ((parseInt(pool.hooks.slice(-2), 16) & 0xcc) !== 0 || pool.fee === 0x800000);
+
 /** The price a v4 pool stands at, as Uniswap stores it. Null when there is no such pool. */
 async function v4SqrtPrice(client: RpcClient, id: string): Promise<bigint | null> {
   const slot0 = await read(client, V4_STATE_VIEW, '0xc815641c' + pad(id));
@@ -233,8 +242,18 @@ function revertText(data: string): string | null {
   return text.slice(0, 80) || null;
 }
 
-const PROBE_ADDRESS = '0x5afe6a7e00000000000000000000000000000b0b';
-const PROBE_CALLER = '0x5afe6a7e00000000000000000000000000000a11';
+/**
+ * Where the pretend contract sits, and who calls it. New ones for every trade, or a
+ * token could let exactly these two sell. Fixed for a past block, whose readings
+ * are recorded and must come out the same again.
+ */
+const probeAddresses = (client: RpcClient): { at: string; from: string } => {
+  if (client.blockTag !== 'latest') {
+    return { at: '0x5afe6a7e00000000000000000000000000000b0b', from: '0x5afe6a7e00000000000000000000000000000a11' };
+  }
+  const random = (): string => '0x' + Buffer.from(crypto.getRandomValues(new Uint8Array(20))).toString('hex');
+  return { at: random(), from: random() };
+};
 const PROBE_WEI = 10n ** 16n;
 
 type Trade = Pick<MarketFacts, 'buyWorks' | 'sellWorks' | 'roundTripLossPct' | 'sellFailure'>;
@@ -246,11 +265,12 @@ const poolArgs = (token: string, pool: Pool): string =>
 
 /** Ask the node to run unlock-probe.sol. Null when it reverts, as it does before Uniswap v4 existed. */
 async function probe(client: RpcClient, data: string): Promise<string | null> {
+  const { at, from } = probeAddresses(client);
   try {
     const out = await client.call<string>('eth_call', [
-      { from: PROBE_CALLER, to: PROBE_ADDRESS, data, gas: '0x1c9c380' },
+      { from, to: at, data, gas: '0x1c9c380' },
       client.blockTag,
-      { [PROBE_ADDRESS]: { code: UNLOCK_PROBE_CODE } },
+      { [at]: { code: UNLOCK_PROBE_CODE } },
     ]);
     return out.length >= 66 ? out : null;
   } catch (err) {
@@ -269,10 +289,11 @@ async function simulateTrade(client: RpcClient, token: string, pool: Pool): Prom
   if (pool.quote.address === WETH && pool.version !== 4) {
     const router = pool.version === 2 ? V2_ROUTER : V3_ROUTER;
     const data = TRADE_PROBE_RUN + pad(token) + pad(WETH) + pad(router) + pad(pool.fee) + pad('0x' + spend.toString(16));
+    const { at, from } = probeAddresses(client);
     out = await client.call<string>('eth_call', [
-      { from: PROBE_CALLER, to: PROBE_ADDRESS, data, gas: '0x989680' },
+      { from, to: at, data, gas: '0x989680' },
       client.blockTag,
-      { [PROBE_ADDRESS]: { code: TRADE_PROBE_CODE, balance: '0x' + (10n ** 18n).toString(16) } },
+      { [at]: { code: TRADE_PROBE_CODE, balance: '0x' + (10n ** 18n).toString(16) } },
     ]);
   } else {
     out = await probe(client, UNLOCK_PROBE_TRADE + poolArgs(token, pool) + pad('0x' + spend.toString(16)));
@@ -325,7 +346,7 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
   if (eth === null) return;
   const listed = await listing;
   if (listed) facts.sources.push('dexscreener');
-  const v4Ids = (listed ?? []).filter((p) => p.isUniswapV4).slice(0, 8).map((p) => p.id);
+  const v4Ids = (listed ?? []).filter((p) => p.isUniswapV4).slice(0, 12).map((p) => p.id);
 
   const [classic, v4] = await Promise.all([orNull(findPools(client, token, eth)), orNull(findV4Pools(client, token, eth, v4Ids))]);
   if (classic === null || v4 === null) return;
@@ -333,7 +354,16 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
 
   const ours = new Set(pools.map((p) => p.address));
   const elsewhere = (listed ?? []).filter((p) => !ours.has(p.id));
-  if (listed) facts.largestUnreadPoolUsd = Math.round(Math.max(0, ...elsewhere.map((p) => p.usd ?? 0)));
+  if (listed) {
+    let unread = Math.max(0, ...elsewhere.map((p) => p.usd ?? 0));
+    // About to call it empty: ask a second list first.
+    if (Math.max(unread, pools[0]?.usd ?? 0) < LIMITS.deadPoolUsd) {
+      const second = await largestElsewhereUsd(token);
+      if (second !== null) facts.sources.push('geckoterminal');
+      unread = Math.max(unread, second ?? 0);
+    }
+    facts.largestUnreadPoolUsd = Math.round(unread);
+  }
 
   const pool = pools[0];
   if (!pool) {
@@ -345,6 +375,7 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
   facts.poolFound = true;
   facts.pool = pool.address;
   facts.liquidityUsd = Math.round(pool.usd);
+  facts.poolHasHook = canInterfere(pool);
 
   // Only for past blocks, see below, and only one with real money in it: in a
   // dust pool even 0.01 ETH moves the price, and the token would be blamed.
