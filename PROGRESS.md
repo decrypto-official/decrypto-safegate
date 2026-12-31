@@ -15,9 +15,9 @@ Cleanup (PR 18), verdict and benchmark (PR 19), redesign (PR 20). Cost on 38 coi
 
 ## Run 2, 2026-12-31, started 07:21 UTC, stop starting new work about 09:05 UTC
 - [x] PR 21, merged: working rules in CONTRIBUTING.md, documents cut from 139 KB to 47, checked by a subagent.
-- [ ] PR #22, branch `20261231-uniswap-v4` (0.10.0). CI green, live tests pass, first independent check done and fixed.
-      Waiting for the checker's second look. Then merge and check the live site.
-- [ ] Branch `20261231-forwarders` (0.11.0), built on #22. Finished, all tests pass, no PR yet. Needs an independent check, then PR and merge after #22.
+- [x] PR #22 merged (0.10.0, methodology 0.5.0): reads Uniswap v4 pools and launch curves. Live site checked after the merge.
+- [ ] Branch `20261231-forwarders` (0.11.0, methodology 0.5.1): follows clones, beacons, implementation(), erc20Impl(). First independent check done, findings fixed.
+      To do: before-and-after on about 150 tokens for UPDATE.md, second look by the checker, PR, merge, live check.
 
 ## Data sources reachable from the container on 2026-12-28 (all keyless)
 - Ethereum with history (archive): eth.drpc.org, cloudflare-eth.com, eth-mainnet.public.blastapi.io, rpc.mevblocker.io, eth-pokt.nodies.app
