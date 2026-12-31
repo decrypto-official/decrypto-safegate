@@ -40,6 +40,9 @@ const CURVE_COINS: Record<string, number> = {
   EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: 6,
 };
 
+/** Where a finished launch curve puts its money. */
+const MOVES_TO = new Set(['pumpswap', 'raydium']);
+
 /**
  * What a pump.fun launch curve has taken in, which is all anyone can sell into,
  * in the smallest unit of the coin it is paid in.
@@ -75,19 +78,25 @@ export async function readSolanaMarket(client: RpcClient, mint: string, now: num
 
     // Anyone can open a pool with cents in it beside a launch curve, so the curve
     // is read whenever one is listed, and the larger of the two is the main pool.
-    const curve = listed.find((p) => p.exchange === 'pumpfun' && p.quoteUsd && p.quote in CURVE_COINS);
+    const curve = listed.find((p) => p.exchange === 'pumpfun');
+    const decimals = curve && CURVE_COINS[curve.quote];
     const money = curve ? await launchCurveMoney(client, mint) : null;
-    if (curve && typeof money === 'number') {
+    const nearlyEmpty = (facts.liquidityUsd ?? 0) < LIMITS.deadPoolUsd;
+    if (curve && typeof money === 'number' && decimals && curve.quoteUsd) {
       facts.sources.push('onchain');
-      const usd = Math.round((2 * money * (curve.quoteUsd as number)) / 10 ** CURVE_COINS[curve.quote]!);
+      const usd = Math.round((2 * money * curve.quoteUsd) / 10 ** decimals);
       if (usd >= (facts.liquidityUsd ?? 0)) {
         facts.pool = curve.id;
         facts.liquidityUsd = usd;
         facts.poolAgeDays = curve.createdAt === null ? null : Math.round((now - curve.createdAt) / 8_640_000) / 10;
       }
-    } else if (curve && (facts.liquidityUsd ?? 0) < LIMITS.deadPoolUsd && !listed.some((p) => p.exchange === 'pumpswap' || p.exchange === 'raydium')) {
-      // Unread, or finished and its new pool not listed yet: the money is somewhere else.
+    } else if (curve && nearlyEmpty && !(money === 'finished' && listed.some((p) => p.usd !== null && MOVES_TO.has(p.exchange)))) {
+      // The curve is unread, or paid in a coin we cannot value, or finished with its
+      // new pool not listed yet. The money is somewhere we did not see.
       facts.liquidityUsd = null;
+    }
+    if (facts.liquidityUsd !== null && nearlyEmpty) {
+      facts.unvaluedPool = listed.some((p) => p.usd === null && (p.claimedUsd ?? 0) >= LIMITS.deadPoolUsd);
     }
   }
 

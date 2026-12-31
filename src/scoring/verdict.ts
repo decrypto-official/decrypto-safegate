@@ -55,6 +55,9 @@ const usd = (n: number): string =>
 const days = (n: number): string =>
   n < 1 ? 'less than a day' : n < 60 ? `${Math.round(n)} day${Math.round(n) === 1 ? '' : 's'}` : n < 730 ? `${Math.round(n / 30.4)} months` : `${Math.floor(n / 365)} years`;
 
+/** The age is that of the oldest pool we could value, so it can be too short. The wording says so. */
+const since = (n: number): string => (n < 1 ? days(n) : `only ${days(n)}`);
+
 export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: VerdictInput): Verdict {
   const reasons: VerdictReason[] = [];
   /** A check that could have found the danger was not made. */
@@ -95,24 +98,30 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   }
 
   // Is there anything to sell into?
+  const mainPool = othersUnchecked ? 'The largest pool we can read' : 'Its main pool';
   let judgedNew = false;
   if (money === null) {
-    missing('We could not read how much money backs this token.');
+    missing('We could not tell how much money backs this token.');
   } else if (money === 0 && m.poolFound === false) {
     missing('We found no pool we can read, so we could not check trading.');
   } else if (money < LIMITS.deadPoolUsd && othersUnchecked) {
     missing(`The pools we can read hold only ${usd(money)}, and we could not check whether there are others.`);
+  } else if (money < LIMITS.deadPoolUsd && m.unvaluedPool && !isNew) {
+    missing(`The pools we could value hold only ${usd(money)}, but a price site lists a larger one that we could not value.`);
+  } else if (money < LIMITS.deadPoolUsd && m.unvaluedPool === null && m.poolAgeDays !== null && !young) {
+    // Long-lived tokens do move to exchanges we cannot read. New ones are just empty.
+    missing(`The pools we could value hold only ${usd(money)}, and we could not check whether there is a larger one.`);
   } else if (money < LIMITS.deadPoolUsd) {
-    add('high', money < 1 ? 'There is no money in any pool we can see, so there is nothing to sell into.' : `The largest pool we can see holds only ${usd(money)}${by}, so there is almost nothing to sell into.`);
+    add('high', money < 1 ? 'We found no money in any pool we could value, so there may be nothing to sell into.' : `The largest pool we could value holds only ${usd(money)}${by}, so there may be almost nothing to sell into.`);
   } else if (isNew && money < LIMITS.smallPoolUsd) {
     judgedNew = true;
-    add('high', `It has traded for ${days(m.poolAgeDays!)} with ${usd(money)} in its main pool${by}. Most new, small pools turn out to be scams.`);
+    add('high', `We can trace its trading back ${since(m.poolAgeDays!)}, and its main pool holds ${usd(money)}${by}. Most new, small pools turn out to be scams.`);
   } else if (mainPoolUnread) {
     missing(`Its main pool holds ${usd(money)}${by}, and we cannot read or test that pool.`);
   } else if (money < LIMITS.thinPoolUsd) {
-    add('caution', `Its main pool holds only ${usd(money)}. A modest sale would move the price.`);
+    add('caution', `${mainPool} holds only ${usd(money)}. A modest sale would move the price.`);
   } else {
-    add('ok', `Its main pool holds ${usd(money)}.`);
+    add('ok', `${mainPool} holds ${usd(money)}.`);
   }
   if (othersUnchecked && money !== null && money >= LIMITS.deadPoolUsd) {
     missing('We could not check whether it has a larger pool somewhere else.');
@@ -123,9 +132,9 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   if (m.poolAgeDays === null) {
     if (money !== 0) missing('We could not read how long it has traded.');
   } else if (!young) {
-    add('ok', `It has traded for ${days(m.poolAgeDays)}.`);
+    add('ok', `It has traded for at least ${days(m.poolAgeDays)}.`);
   } else if (!judgedNew) {
-    add('caution', `It has traded for ${m.poolAgeDays < 1 ? '' : 'only '}${days(m.poolAgeDays)}. That is too short for a track record.`);
+    add('caution', `We can trace its trading back ${since(m.poolAgeDays)}. That is too short for a track record.`);
   }
 
   if (m.supplyInPoolPct !== null && m.supplyInPoolPct > 101) {

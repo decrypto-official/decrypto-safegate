@@ -22,6 +22,7 @@ const REAL_MONEY: Record<Chain, ReadonlySet<string>> = {
     '0xdac17f958d2ee523a2206206994597c13d831ec7', // USDT
     '0x6b175474e89094c44da98b954eedeac495271d0f', // DAI
     '0xdc035d45d973e3ec169d2276ddab16f1e407384f', // USDS
+    '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d', // USD1
     '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599', // WBTC
     '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf', // cbBTC
     '0xae7ab96520de3a18e5e111b5eaab095312d7fe84', // stETH
@@ -37,6 +38,7 @@ const REAL_MONEY: Record<Chain, ReadonlySet<string>> = {
     'So11111111111111111111111111111111111111112', // SOL
     'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
     'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
+    'USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB', // USD1
     '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo', // PYUSD
     'J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn', // JitoSOL
     'mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So', // mSOL
@@ -51,6 +53,8 @@ export interface ListedPool {
    * given, or when the other coin is not one we take for real money. Not zero.
    */
   usd: number | null;
+  /** The same figure whatever the other coin is. Good for "there may be more", never for an amount. */
+  claimedUsd: number | null;
   createdAt: number | null;
   isUniswapV4: boolean;
   /** Which exchange, as DexScreener names it. */
@@ -85,53 +89,61 @@ export async function listedPools(chain: Chain, token: string): Promise<ListedPo
     return null;
   }
 
-  const same = (a: string): boolean => (chain === 'ethereum' ? a.toLowerCase() === token.toLowerCase() : a === token);
-  return (body.pairs ?? [])
-    .filter((p) => p.chainId === chain && (same(p.baseToken.address) || same(p.quoteToken?.address ?? '')))
+  const plain = (a: string): string => (chain === 'ethereum' ? a.toLowerCase() : a);
+  const self = plain(token);
+  const pairs = (body.pairs ?? [])
+    .filter((p) => p.chainId === chain)
+    .map((p) => ({ ...p, base: plain(p.baseToken.address), other: plain(p.quoteToken?.address ?? '') }))
+    .filter((p) => p.base === self || p.other === self);
+
+  // What a coin is worth, from pairs that list our token first. Listed the other way
+  // round, the coin's price can come from that very pool, which its owner sets.
+  const prices = new Map<string, number>();
+  for (const p of pairs) {
+    const price = Number(p.priceUsd) / Number(p.priceNative);
+    if (p.base === self && Number.isFinite(price) && price > 0 && !prices.has(p.other)) prices.set(p.other, price);
+  }
+
+  return pairs
     .map((p) => {
+      const first = p.base === self;
+      const quote = first ? p.other : p.base;
+      const quoteUsd = prices.get(quote) ?? null;
       // Only the other side counts. The token's own side is priced by the
       // token, so a dead coin can show millions of dollars of itself.
-      // Either coin of a pair can be the one listed first.
-      const first = same(p.baseToken.address);
-      const other = (first ? p.quoteToken?.address : p.baseToken.address) ?? '';
-      const quote = chain === 'ethereum' ? other.toLowerCase() : other;
-      const quoteUsd = first ? Number(p.priceUsd) / Number(p.priceNative) : Number(p.priceUsd);
-      const usd = 2 * ((first ? p.liquidity?.quote : p.liquidity?.base) ?? NaN) * quoteUsd;
+      const held = first ? p.liquidity?.quote : p.liquidity?.base;
+      const claimedUsd = held === undefined ? null : 2 * held * (quoteUsd ?? (Number(p.priceUsd) || 0));
       return {
         id: chain === 'ethereum' ? p.pairAddress.toLowerCase() : p.pairAddress,
-        usd: Number.isFinite(usd) && REAL_MONEY[chain].has(quote) ? usd : null,
+        usd: quoteUsd !== null && REAL_MONEY[chain].has(quote) ? claimedUsd : null,
+        claimedUsd,
         createdAt: p.pairCreatedAt ?? null,
         isUniswapV4: p.dexId === 'uniswap' && (p.labels ?? []).includes('v4'),
         exchange: p.dexId,
         quote,
-        quoteUsd: Number.isFinite(quoteUsd) && quoteUsd > 0 ? quoteUsd : null,
+        quoteUsd,
       };
     })
     .sort((a, b) => (b.usd ?? -1) - (a.usd ?? -1));
 }
 
 /**
- * The largest pool on an exchange we do not read, such as Balancer or Curve, by
- * GeckoTerminal's figure. DexScreener misses some of these. Null when it did not
- * answer, which is common: it allows few requests.
+ * Does GeckoTerminal know a pool of at least this size that is not among `known`?
+ * DexScreener misses some, on Balancer for example. Null when it did not answer,
+ * which is common: it allows few requests.
  *
- * Its figure counts both sides, so it can flatter. Use it to hold back "empty",
- * never as proof of money.
+ * It counts both sides of a pool, so a pool full of nothing but the token can look
+ * like millions. That is why this answers yes or no and gives no figure.
  */
-export async function largestElsewhereUsd(token: string): Promise<number | null> {
+export async function listsLargerPool(token: string, known: ReadonlySet<string>, atLeastUsd: number): Promise<boolean | null> {
   interface Listed {
-    attributes: { reserve_in_usd: string | null };
-    relationships: Record<'base_token' | 'quote_token' | 'dex', { data: { id: string } }>;
+    attributes: { address: string; reserve_in_usd: string | null };
   }
   try {
     const response = await fetch(`https://api.geckoterminal.com/api/v2/networks/eth/tokens/${token}/pools`, { signal: AbortSignal.timeout(5_000) });
     if (!response.ok) return null;
     const { data } = (await response.json()) as { data: Listed[] };
-    const real = (id: string): boolean => REAL_MONEY.ethereum.has(id.replace('eth_', ''));
-    const sizes = data
-      .filter(({ relationships: r }) => !/^uniswap[-_]v[234]/.test(r.dex.data.id) && (real(r.base_token.data.id) || real(r.quote_token.data.id)))
-      .map((p) => Number(p.attributes.reserve_in_usd));
-    return Math.max(0, ...sizes.filter(Number.isFinite));
+    return data.some(({ attributes: a }) => !known.has(a.address.toLowerCase()) && Number(a.reserve_in_usd) >= atLeastUsd);
   } catch {
     return null;
   }

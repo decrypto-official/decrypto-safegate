@@ -8,6 +8,7 @@ import { verdict, type VerdictInput } from '../src/scoring/verdict.js';
 import { score } from '../src/scoring/model2.js';
 import { verifyScore } from '../src/cli/verify.js';
 import { colourOfWorstAxis, loadBenchmark, newVerdict, tally } from '../src/cli/benchmark.js';
+import { listedPools, listsLargerPool } from '../src/sources/dexscreener.js';
 import { readSolanaMarket } from '../src/sources/solana-market.js';
 import { readEvmMarket } from '../src/sources/evm-market.js';
 import { RpcClient } from '../src/sources/rpc.js';
@@ -93,6 +94,19 @@ describe('the verdict', () => {
       expect(verdict(input({}, unlisted)).level).toBe('unknown');
       expect(verdict(input({}, { ...unlisted, sellWorks: false })).level).toBe('unknown');
       expect(verdict(input({}, { ...unlisted, roundTripLossPct: 68 })).level).toBe('unknown');
+    });
+
+    it('does not call an established token empty while a larger pool may exist', () => {
+      const drained = { liquidityUsd: 12, largestUnreadPoolUsd: 0 };
+      expect(verdict(input({}, { ...drained, unvaluedPool: true })).level).toBe('unknown');
+      expect(verdict(input({}, { ...drained, unvaluedPool: null })).level).toBe('unknown');
+      expect(verdict(input({}, { ...drained, unvaluedPool: false })).level).toBe('high');
+    });
+
+    it('lets nobody rescue a new, empty token by listing a pool full of nothing', () => {
+      const fresh = { liquidityUsd: 12, largestUnreadPoolUsd: 0, poolAgeDays: 3 };
+      expect(verdict(input({}, { ...fresh, unvaluedPool: true })).level).toBe('high');
+      expect(verdict(input({}, { ...fresh, unvaluedPool: null })).level).toBe('high');
     });
 
     it('is still high risk when even that pool is nearly empty, or new and small', () => {
@@ -262,5 +276,38 @@ describe('the Ethereum market reader', () => {
     const facts = await readEvmMarket(client, client, '0x' + 'ab'.repeat(20));
     expect(facts.poolFound).toBeNull();
     expect(facts.sellWorks).toBeNull();
+  });
+});
+
+describe('pools listed by price sites', () => {
+  const TOKEN = '0x' + 'ab'.repeat(20);
+  const WETH = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2';
+  const pair = (over: object) => ({
+    chainId: 'ethereum', dexId: 'sushiswap', pairAddress: '0xP', baseToken: { address: TOKEN }, quoteToken: { address: WETH },
+    priceUsd: '3', priceNative: '0.001', liquidity: { base: 1000, quote: 2 }, ...over,
+  });
+  const list = async (...pairs: object[]) => {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ pairs })));
+    return (await listedPools('ethereum', TOKEN))!;
+  };
+
+  it('counts the real coin, twice, and never the token', async () => {
+    expect((await list(pair({})))[0]).toMatchObject({ usd: 12_000, quoteUsd: 3000 });
+  });
+
+  it('does not take the price of a coin from a pair listed the other way round', async () => {
+    // Whoever owns that pool sets the price: here 2 ETH would be two million dollars.
+    const reversed = pair({ baseToken: { address: WETH }, quoteToken: { address: TOKEN }, priceUsd: '1000000', liquidity: { base: 2, quote: 1 } });
+    expect((await list(reversed))[0]).toMatchObject({ usd: null });
+    expect((await list(reversed, pair({ pairAddress: '0xQ', liquidity: { quote: 0 } })))[0]).toMatchObject({ usd: 12_000 });
+  });
+
+  it('asks the second list only about pools the first did not size', async () => {
+    const pools = { data: [{ attributes: { address: '0xBIG', reserve_in_usd: '421900000' } }, { attributes: { address: '0xtiny', reserve_in_usd: '12' } }] };
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(pools)));
+    expect(await listsLargerPool(TOKEN, new Set(), 10_000)).toBe(true);
+    expect(await listsLargerPool(TOKEN, new Set(['0xbig']), 10_000)).toBe(false);
+    vi.stubGlobal('fetch', async () => new Response('', { status: 429 }));
+    expect(await listsLargerPool(TOKEN, new Set(), 10_000)).toBeNull();
   });
 });

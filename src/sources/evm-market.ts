@@ -21,7 +21,7 @@ import { NO_MARKET_FACTS, type MarketFacts } from '../types.js';
 import { LIMITS } from '../scoring/verdict.js';
 import { TRADE_PROBE_CODE, TRADE_PROBE_RUN } from './trade-probe.js';
 import { UNLOCK_PROBE_CODE, UNLOCK_PROBE_DEPTH, UNLOCK_PROBE_TRADE } from './unlock-probe.js';
-import { ageOf, largestElsewhereUsd, listedPools } from './dexscreener.js';
+import { ageOf, listedPools, listsLargerPool } from './dexscreener.js';
 import { keccak256OfHex } from './keccak.js';
 
 const WETH = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2';
@@ -182,7 +182,7 @@ async function findV4Pools(client: RpcClient, token: string, eth: number, ids: s
       const pool: Pool = { address: id, version: 4, fee: key.fee, tickSpacing: key.tickSpacing, hooks: key.hooks, quote, usd: 0 };
       // What it pays for selling until the price has fallen a hundredfold.
       const limit = key.currency0 === self ? max(price / 10n, V4_MIN_PRICE) : min(price * 10n, V4_MAX_PRICE);
-      const out = await probe(client, UNLOCK_PROBE_DEPTH + poolArgs(token, pool) + pad('0x' + limit.toString(16)));
+      const out = await probe(client, pool, () => UNLOCK_PROBE_DEPTH + poolArgs(token, pool) + pad('0x' + limit.toString(16)));
       const amount = out ? Number(wordAt(out, 0)) / 10 ** quote.decimals : 0;
       return { ...pool, usd: 2 * amount * (quote.usd ? 1 : eth) };
     })
@@ -242,17 +242,21 @@ function revertText(data: string): string | null {
   return text.slice(0, 80) || null;
 }
 
+/** Uniswap's own router for v4 pools. Real v4 trades come from here, so ours do too. */
+const UNIVERSAL_ROUTER = '0x66a9893cc07d91d95644aedd05d03f95e1dba8af';
+
 /**
- * Where the pretend contract sits, and who calls it. New ones for every trade, or a
- * token could let exactly these two sell. Fixed for a past block, whose readings
- * are recorded and must come out the same again.
+ * Three strangers for a pretend trade: our contract, who calls it, and who holds the
+ * tokens in between. New ones every time, or a token could let exactly these sell.
+ * Fixed for a past block, whose readings are recorded and must come out the same.
  */
-const probeAddresses = (client: RpcClient): { at: string; from: string } => {
+const strangers = (client: RpcClient): { at: string; from: string; holder: string } => {
   if (client.blockTag !== 'latest') {
-    return { at: '0x5afe6a7e00000000000000000000000000000b0b', from: '0x5afe6a7e00000000000000000000000000000a11' };
+    const fixed = (end: string): string => '0x5afe6a7e' + end.padStart(32, '0');
+    return { at: fixed('b0b'), from: fixed('a11'), holder: fixed('c0c') };
   }
   const random = (): string => '0x' + Buffer.from(crypto.getRandomValues(new Uint8Array(20))).toString('hex');
-  return { at: random(), from: random() };
+  return { at: random(), from: random(), holder: random() };
 };
 const PROBE_WEI = 10n ** 16n;
 
@@ -264,13 +268,14 @@ const poolArgs = (token: string, pool: Pool): string =>
   pad(pool.fee) + pad(pool.tickSpacing) + pad(pool.hooks);
 
 /** Ask the node to run unlock-probe.sol. Null when it reverts, as it does before Uniswap v4 existed. */
-async function probe(client: RpcClient, data: string): Promise<string | null> {
-  const { at, from } = probeAddresses(client);
+async function probe(client: RpcClient, pool: Pool, data: (holder: string) => string): Promise<string | null> {
+  const { at: stranger, from, holder } = strangers(client);
+  const at = pool.version === 4 ? UNIVERSAL_ROUTER : stranger;
   try {
     const out = await client.call<string>('eth_call', [
-      { from, to: at, data, gas: '0x1c9c380' },
+      { from, to: at, data: data(holder), gas: '0x1c9c380' },
       client.blockTag,
-      { [at]: { code: UNLOCK_PROBE_CODE } },
+      { [at]: { code: UNLOCK_PROBE_CODE }, [holder]: { code: UNLOCK_PROBE_CODE } },
     ]);
     return out.length >= 66 ? out : null;
   } catch (err) {
@@ -289,14 +294,14 @@ async function simulateTrade(client: RpcClient, token: string, pool: Pool): Prom
   if (pool.quote.address === WETH && pool.version !== 4) {
     const router = pool.version === 2 ? V2_ROUTER : V3_ROUTER;
     const data = TRADE_PROBE_RUN + pad(token) + pad(WETH) + pad(router) + pad(pool.fee) + pad('0x' + spend.toString(16));
-    const { at, from } = probeAddresses(client);
+    const { at, from } = strangers(client);
     out = await client.call<string>('eth_call', [
       { from, to: at, data, gas: '0x989680' },
       client.blockTag,
       { [at]: { code: TRADE_PROBE_CODE, balance: '0x' + (10n ** 18n).toString(16) } },
     ]);
   } else {
-    out = await probe(client, UNLOCK_PROBE_TRADE + poolArgs(token, pool) + pad('0x' + spend.toString(16)));
+    out = await probe(client, pool, (holder) => UNLOCK_PROBE_TRADE + poolArgs(token, pool) + pad('0x' + spend.toString(16)) + pad(holder));
   }
   if (!out) return null;
 
@@ -355,14 +360,16 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
   const ours = new Set(pools.map((p) => p.address));
   const elsewhere = (listed ?? []).filter((p) => !ours.has(p.id));
   if (listed) {
-    let unread = Math.max(0, ...elsewhere.map((p) => p.usd ?? 0));
-    // About to call it empty: ask a second list first.
-    if (Math.max(unread, pools[0]?.usd ?? 0) < LIMITS.deadPoolUsd) {
-      const second = await largestElsewhereUsd(token);
-      if (second !== null) facts.sources.push('geckoterminal');
-      unread = Math.max(unread, second ?? 0);
+    facts.largestUnreadPoolUsd = Math.round(Math.max(0, ...elsewhere.map((p) => p.usd ?? 0)));
+    // About to call it empty. Is there a pool that we could not put a figure on?
+    if (Math.max(facts.largestUnreadPoolUsd, pools[0]?.usd ?? 0) < LIMITS.deadPoolUsd) {
+      facts.unvaluedPool = elsewhere.some((p) => p.usd === null && (p.claimedUsd ?? 0) >= LIMITS.deadPoolUsd);
+      if (!facts.unvaluedPool) {
+        const known = new Set([...ours, ...elsewhere.filter((p) => p.claimedUsd !== null).map((p) => p.id)]);
+        facts.unvaluedPool = await listsLargerPool(token, known, LIMITS.deadPoolUsd);
+        if (facts.unvaluedPool !== null) facts.sources.push('geckoterminal');
+      }
     }
-    facts.largestUnreadPoolUsd = Math.round(unread);
   }
 
   const pool = pools[0];
