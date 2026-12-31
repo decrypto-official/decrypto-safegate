@@ -363,15 +363,17 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
     orNull((async () => {
       const latest = facts.block ?? parseInt(await client.call<string>('eth_blockNumber', []), 16);
       // The oldest pool with real money in it, not the deepest: an established
-      // token that moved its liquidity last week is not a new token.
+      // token that moved its liquidity last week is not a new token. Listed
+      // pools count too, wherever they are.
       const funded = [pool, ...pools.slice(1, 4).filter((p) => p.usd >= 1000)];
       const [births, now] = await Promise.all([
         Promise.all(funded.map((p) => createdAtBlock(archive, p, latest))),
         blockTime(client, client.blockTag),
       ]);
       const created = Math.min(...births);
-      facts.poolAgeDays = round((now - (await blockTime(archive, '0x' + created.toString(16)))) / 86400);
-      if (facts.poolAgeDays < 7) return;
+      const ownAge = round((now - (await blockTime(archive, '0x' + created.toString(16)))) / 86400);
+      facts.poolAgeDays = Math.max(ownAge, ageOf(listed ?? []) ?? 0);
+      if (ownAge < 7) return;
       const weekAgo = archive.at(latest - 50_400);
       const [then, today] = await Promise.all([priceRatio(weekAgo, token, pool), priceRatio(client, token, pool)]);
       if (then && today) facts.priceChange7dPct = Math.round(100 * (today / then - 1));
