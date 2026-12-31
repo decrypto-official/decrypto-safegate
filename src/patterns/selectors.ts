@@ -59,6 +59,11 @@ const PRIVILEGED_FUNCTIONS: PrivilegedFunction[] = [
   // Supply.
   { signature: 'mint(address,uint256)', capability: 'mint-authority', implies: 'new supply can be created' },
   { signature: 'confirmPrint(bytes32)', capability: 'mint-authority', implies: 'new supply can be created' },
+  // MiniMe, which many tokens of 2017 and 2018 are built on, SNT and LDO among them.
+  { signature: 'generateTokens(address,uint256)', capability: 'mint-authority', implies: 'new supply can be created' },
+  { signature: 'destroyTokens(address,uint256)', capability: 'freeze-authority', implies: 'the tokens of any holder can be destroyed' },
+  { signature: 'enableTransfers(bool)', capability: 'transfer-restriction', implies: 'all transfers can be halted' },
+  { signature: 'changeController(address)', capability: 'admin-authority', implies: 'control can be handed to another address' },
   { signature: 'setMinter(address)', capability: 'mint-authority', implies: 'the minting authority can be reassigned' },
   { signature: 'addMinter(address)', capability: 'mint-authority', implies: 'additional minters can be appointed' },
   { signature: 'mint(uint256)', capability: 'mint-authority', implies: 'new supply can be created' },

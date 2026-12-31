@@ -60,11 +60,19 @@ export class RpcError extends Error {
  * Whether a JSON-RPC error object is an EVM execution revert.
  *
  * Geth-family nodes use code 3 with "execution reverted". Some others use
- * -32000 with a message containing "revert". Everything else is transport.
+ * -32000 with a message containing "revert".
+ *
+ * Contracts from before 2017 have no revert. They refuse a call by jumping nowhere or
+ * running the opcode reserved for being invalid, and nodes report just that. It is
+ * the contract's answer, the same from every node, so asking the next one only
+ * wastes the reader's time. No other "invalid opcode" counts: a node that has missed
+ * an upgrade says that about an opcode it does not know.
+ *
+ * Everything else is transport.
  */
 export function isRevertError(code?: number, message?: string): boolean {
   if (code === 3) return true;
-  return typeof message === 'string' && /revert/i.test(message);
+  return typeof message === 'string' && /revert|invalid ?jump|invalid opcode: (INVALID|opcode 0xfe)|InvalidFEOpcode/i.test(message);
 }
 
 export class RpcClient {
