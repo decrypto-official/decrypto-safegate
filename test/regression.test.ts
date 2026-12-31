@@ -12,7 +12,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { mkdtemp, mkdir, cp, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, cp, readFile, writeFile } from 'node:fs/promises';
 import { realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -23,6 +23,7 @@ import { loadRegistry, findEntry, RegistryLoadError } from '../src/registry/look
 import { findDataDir, clearDataDirCache } from '../src/data-root.js';
 import { RpcClient, ARCHIVE_EVM_ENDPOINTS, DEFAULT_EVM_ENDPOINTS, DEFAULT_SOLANA_ENDPOINTS } from '../src/sources/rpc.js';
 import { fetchMint } from '../src/sources/solana.js';
+import { UNLOCK_PROBE_CODE } from '../src/sources/unlock-probe.js';
 
 const TIMEOUT = 60_000;
 const LIVE = process.env.SAFEGATE_LIVE === '1';
@@ -92,6 +93,34 @@ describeLive('the verdict on tokens whose story is known', () => {
   it('calls LIBRA high risk on Solana', { timeout: TIMEOUT, retry: 1 }, async () => {
     const { verdict } = await analyse('solana', 'Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU');
     expect(verdict!.level).toBe('high');
+  });
+});
+
+describeLive('the test sale on Uniswap v4 cannot be cheated in the ways we know', async () => {
+  const attacks = JSON.parse(await readFile(join(dirname(fileURLToPath(import.meta.url)), 'fixtures/v4-attacks.json'), 'utf8'));
+  const token = '0x7000000000000000000000000000000000000abc';
+  // The last bits of a hook's address say what it may do: 0x40 is "after a swap".
+  const hook = '0x1000000000000000000000000000000000000040';
+  const probeAt = '0x5afe6a7e00000000000000000000000000000b0b';
+
+  it.each([
+    [0, 'an honest token', 2],
+    [1, 'a hook that leaves a debt on every sale', 1],
+    [2, 'a token that blocks transferFrom', 1],
+    [3, 'a token that forges our result', 0],
+  ])('mode %i, %s', async (mode, _name, stage) => {
+    const client = new RpcClient({ endpoints: DEFAULT_EVM_ENDPOINTS });
+    const data = attacks.run + mode.toString(16).padStart(64, '0') + hook.slice(2).padStart(64, '0');
+    const out = await client.call<string>('eth_call', [
+      { from: '0x5afe6a7e00000000000000000000000000000a11', to: token, data, gas: '0x1c9c380' },
+      'latest',
+      {
+        [token]: { code: attacks.token, balance: '0x56bc75e2d63100000' },
+        [hook]: { code: attacks.hook },
+        [probeAt]: { code: UNLOCK_PROBE_CODE },
+      },
+    ]);
+    expect(Number(BigInt(out.slice(0, 66)))).toBe(stage);
   });
 });
 

@@ -72,12 +72,17 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   const theirs = m.largestUnreadPoolUsd ?? 0;
   const mainPoolUnread = ours !== null && theirs > ours;
   const money = ours === null ? null : Math.max(ours, theirs);
-  const by = mainPoolUnread ? ' by DexScreener\u2019s figure' : '';
+  const by = mainPoolUnread ? ' by a price site\u2019s figure' : '';
+  /** The list of pools did not answer, so the one we read may be a side pool. */
+  const othersUnchecked = chain === 'ethereum' && m.block === null && m.largestUnreadPoolUsd == null;
   const isNew = m.poolAgeDays !== null && m.poolAgeDays < LIMITS.newPoolDays;
   const young = m.poolAgeDays !== null && m.poolAgeDays < LIMITS.youngPoolDays;
 
   // Can you get out?
-  if (m.sellWorks === false) {
+  if (othersUnchecked && (m.sellWorks === false || (m.roundTripLossPct ?? 0) >= LIMITS.highLossPct)) {
+    // A side pool can fail for reasons of its own, and stETH's does.
+    missing('A test sale went badly, but we could not check whether that was its main pool.');
+  } else if (m.sellWorks === false) {
     add('high', 'A test sale failed after a test purchase worked. You may not be able to sell.');
   } else if (m.roundTripLossPct !== null && m.roundTripLossPct >= LIMITS.highLossPct) {
     add('high', `Buying and selling straight back loses ${Math.round(m.roundTripLossPct)}% of your money.`);
@@ -90,16 +95,15 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   }
 
   // Is there anything to sell into?
-  const othersUnchecked = chain === 'ethereum' && m.block === null && m.largestUnreadPoolUsd == null;
   let judgedNew = false;
   if (money === null) {
     missing('We could not read how much money backs this token.');
   } else if (money === 0 && m.poolFound === false) {
-    missing('We found no pool where it trades, so we could not check trading.');
+    missing('We found no pool we can read, so we could not check trading.');
   } else if (money < LIMITS.deadPoolUsd && othersUnchecked) {
     missing(`The pools we can read hold only ${usd(money)}, and we could not check whether there are others.`);
   } else if (money < LIMITS.deadPoolUsd) {
-    add('high', money < 1 ? 'There is no money in its main pool, so there is nothing to sell into.' : `Its main pool holds only ${usd(money)}${by}, so there is almost nothing to sell into.`);
+    add('high', money < 1 ? 'There is no money in any pool we can see, so there is nothing to sell into.' : `The largest pool we can see holds only ${usd(money)}${by}, so there is almost nothing to sell into.`);
   } else if (isNew && money < LIMITS.smallPoolUsd) {
     judgedNew = true;
     add('high', `It has traded for ${days(m.poolAgeDays!)} with ${usd(money)} in its main pool${by}. Most new, small pools turn out to be scams.`);
@@ -110,6 +114,10 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   } else {
     add('ok', `Its main pool holds ${usd(money)}.`);
   }
+  if (othersUnchecked && money !== null && money >= LIMITS.deadPoolUsd) {
+    missing('We could not check whether it has a larger pool somewhere else.');
+  }
+  if (m.poolHasHook) add('caution', 'Its main pool runs extra code that can change fees or stop trades. We do not read that code.');
 
   // How long has it traded?
   if (m.poolAgeDays === null) {
@@ -117,7 +125,7 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   } else if (!young) {
     add('ok', `It has traded for ${days(m.poolAgeDays)}.`);
   } else if (!judgedNew) {
-    add('caution', `It has traded for only ${days(m.poolAgeDays)}. That is too short for a track record.`);
+    add('caution', `It has traded for ${m.poolAgeDays < 1 ? '' : 'only '}${days(m.poolAgeDays)}. That is too short for a track record.`);
   }
 
   if (m.supplyInPoolPct !== null && m.supplyInPoolPct > 101) {
@@ -148,6 +156,10 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
     add('caution', `Its price fell ${-m.priceChange7dPct}% in a week.`);
   }
 
+  if (chain === 'ethereum' && m.priceChange7dPct === null && (m.poolAgeDays ?? 0) >= 8) {
+    add('unknown', 'Not checked: whether its price jumped in the last week.');
+  }
+
   // What does the code allow?
   for (const signal of signals) {
     const text = POWER[signal.capability];
@@ -160,7 +172,7 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
     add('caution', `It has control functions we cannot fully read: ${names}${dictionaryGaps.length > 3 ? ` and ${dictionaryGaps.length - 3} more` : ''}.`);
   }
   if (gapScan !== 'ran') missing('We could not scan all of the contract code.');
-  if (unread === 0 && dictionaryGaps.length === 0 && gapScan === 'ran' && !signals.some((s) => s.state === 'PRESENT' && POWER[s.capability])) {
+  if (unread === 0 && dictionaryGaps.length === 0 && gapScan === 'ran' && !m.poolHasHook && !signals.some((s) => s.state === 'PRESENT' && POWER[s.capability])) {
     add('ok', 'We found nobody who can create, freeze, block or tax it, beyond what is expected for this token.');
   }
 

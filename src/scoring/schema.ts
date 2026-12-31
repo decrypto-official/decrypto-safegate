@@ -127,13 +127,14 @@ const percent = z.number().nullable();
 
 export const marketSchema = z
   .object({
-    sources: z.array(z.enum(['onchain', 'dexscreener', 'rugcheck'])),
+    sources: z.array(z.enum(['onchain', 'dexscreener', 'geckoterminal', 'rugcheck'])),
     block: z.number().nullable(),
     poolFound: z.boolean().nullable(),
     pool: z.string().nullable(),
     liquidityUsd: z.number().nonnegative().nullable(),
-    // Optional: added after methodology 0.4.1.
+    // Optional: both added after methodology 0.4.1.
     largestUnreadPoolUsd: z.number().nonnegative().nullable().optional(),
+    poolHasHook: z.boolean().optional(),
     liquiditySecuredPct: percent,
     supplyInPoolPct: percent,
     poolAgeDays: z.number().nullable(),
