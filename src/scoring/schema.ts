@@ -132,6 +132,8 @@ export const marketSchema = z
     poolFound: z.boolean().nullable(),
     pool: z.string().nullable(),
     liquidityUsd: z.number().nonnegative().nullable(),
+    // Optional: added after methodology 0.4.1.
+    largestUnreadPoolUsd: z.number().nonnegative().nullable().optional(),
     liquiditySecuredPct: percent,
     supplyInPoolPct: percent,
     poolAgeDays: z.number().nullable(),

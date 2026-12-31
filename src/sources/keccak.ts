@@ -8,7 +8,12 @@
  */
 
 import { keccak_256 } from '@noble/hashes/sha3.js';
-import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
+import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
+
+/** keccak256 of bytes given as hex, for ids built from ABI-encoded data. */
+export function keccak256OfHex(hex: string): string {
+  return '0x' + bytesToHex(keccak_256(hexToBytes(hex.replace(/^0x/, ''))));
+}
 
 /** keccak256 of a UTF-8 string, as lowercase hex with an 0x prefix. */
 export function keccak256Hex(text: string): string {

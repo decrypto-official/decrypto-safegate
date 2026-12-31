@@ -4,16 +4,24 @@
  * What a contract allows is half the question. Most rug pulls need no unusual
  * function: the creator takes the liquidity back, or the sale quietly fails.
  * This reads the trading side the same way the rest of the project reads
- * structure: from public state, at one block, with no price service. The same
- * code answers for a past block, which is what lets benchmark/ score a token
- * as it looked before it failed.
+ * structure: from public state, at one block. The same code answers for a past
+ * block, which is what lets benchmark/ score a token as it looked before it
+ * failed.
+ *
+ * One thing is not on the chain: a list of a token's Uniswap v4 pools. For the
+ * latest block DexScreener supplies their ids, and every figure is then read
+ * from the pool itself. It also tells us how large the pools are that we cannot
+ * read, so that we never call a token empty when its money is elsewhere.
  *
  * Every field is `null` when it could not be read. Null is never good news.
  */
 
-import { RpcClient, ethCall, wordToAddress } from './rpc.js';
+import { RpcClient, RpcError, ethCall, wordToAddress } from './rpc.js';
 import { NO_MARKET_FACTS, type MarketFacts } from '../types.js';
 import { TRADE_PROBE_CODE, TRADE_PROBE_RUN } from './trade-probe.js';
+import { UNLOCK_PROBE_CODE, UNLOCK_PROBE_DEPTH, UNLOCK_PROBE_TRADE } from './unlock-probe.js';
+import { ageOf, listedPools } from './dexscreener.js';
+import { keccak256OfHex } from './keccak.js';
 
 const WETH = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2';
 const USDC = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
@@ -25,9 +33,17 @@ const V2_ROUTER = '0x7a250d5630b4cf539739df2c5dacb4c659f2488d';
 const V3_FACTORY = '0x1f98431c8ad98523631ae4a59f267346ea31f984';
 const V3_ROUTER = '0xe592427a0aece92de3edee1f18e0157c05861564';
 const V3_FEES = [100, 500, 3000, 10000];
+/** Native ETH has no contract. Uniswap v4 writes it as the zero address. */
+const ETH = '0x0000000000000000000000000000000000000000';
+const V4_MANAGER = '0x000000000004444c5dc75cb358380d2e3de08a90';
+const V4_STATE_VIEW = '0x7ffe42c4a5deea5b0fec41c94c136cf115597227';
+const V4_POSITIONS = '0xbd216513d74c8cf14cf4747e6aaa6420ff64ee9e';
+/** The fee and tick spacing pairs the Uniswap app offers. */
+const V4_STANDARD: Array<[fee: number, tickSpacing: number]> = [[100, 1], [500, 10], [3000, 60], [10000, 200]];
 const USDC_WETH_V2 = '0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc';
 
 const QUOTES = [
+  { address: ETH, decimals: 18, usd: false },
   { address: WETH, decimals: 18, usd: false },
   { address: USDC, decimals: 6, usd: true },
   { address: USDT, decimals: 6, usd: true },
@@ -64,11 +80,13 @@ const balanceOf = async (client: RpcClient, token: string, holder: string): Prom
 };
 
 interface Pool {
+  /** The pool's contract, or on v4 its 32-byte id: v4 keeps every pool in one contract. */
   address: string;
-  version: 2 | 3;
+  version: 2 | 3 | 4;
   fee: number;
+  tickSpacing: number;
+  hooks: string;
   quote: (typeof QUOTES)[number];
-  quoteBalance: bigint;
   usd: number;
 }
 
@@ -79,7 +97,7 @@ async function ethPrice(client: RpcClient): Promise<number> {
 }
 
 async function findPools(client: RpcClient, token: string, eth: number): Promise<Pool[]> {
-  const lookups = QUOTES.filter((q) => q.address !== token.toLowerCase()).flatMap((quote) => [
+  const lookups = QUOTES.filter((q) => q.address !== token.toLowerCase() && q.address !== ETH).flatMap((quote) => [
     { quote, version: 2 as const, fee: 0, to: V2_FACTORY, data: '0xe6a43905' + pad(token) + pad(quote.address) },
     ...V3_FEES.map((fee) => ({
       quote, version: 3 as const, fee, to: V3_FACTORY, data: '0x1698ee82' + pad(token) + pad(quote.address) + pad(fee),
@@ -92,36 +110,105 @@ async function findPools(client: RpcClient, token: string, eth: number): Promise
       if (!address) return null;
       const quoteBalance = await balanceOf(client, quote.address, address);
       const amount = Number(quoteBalance) / 10 ** quote.decimals;
-      return { address, version, fee, quote, quoteBalance, usd: 2 * amount * (quote.usd ? 1 : eth) };
+      return { address, version, fee, tickSpacing: 0, hooks: ETH, quote, usd: 2 * amount * (quote.usd ? 1 : eth) };
     })
   );
   return pools.filter((p): p is Pool => p !== null && p.usd > 0).sort((a, b) => b.usd - a.usd);
 }
 
-/** Token units per quote unit, as a ratio only ever compared with itself. */
+interface V4Key {
+  currency0: string;
+  currency1: string;
+  fee: number;
+  tickSpacing: number;
+  hooks: string;
+}
+
+const v4Id = (key: V4Key): string =>
+  keccak256OfHex(pad(key.currency0) + pad(key.currency1) + pad(key.fee) + pad(key.tickSpacing) + pad(key.hooks));
+
+/** The settings behind a v4 pool id. Known only to the position contract, and only if a position was opened through it. */
+async function v4KeyOf(client: RpcClient, id: string): Promise<V4Key | null> {
+  const data = await read(client, V4_POSITIONS, '0x86b6be7d' + id.slice(2, 52).padEnd(64, '0'));
+  if (!data) return null;
+  const address = (index: number): string => '0x' + data.slice(2 + index * 64 + 24, 66 + index * 64).toLowerCase();
+  const key = {
+    currency0: address(0), currency1: address(1),
+    fee: Number(wordAt(data, 2)), tickSpacing: Number(wordAt(data, 3)), hooks: address(4),
+  };
+  // An unknown id answers with zeros. Hashing the answer catches that and anything else.
+  return v4Id(key) === id ? key : null;
+}
+
+/** The price a v4 pool stands at, as Uniswap stores it. Null when there is no such pool. */
+async function v4SqrtPrice(client: RpcClient, id: string): Promise<bigint | null> {
+  const slot0 = await read(client, V4_STATE_VIEW, '0xc815641c' + pad(id));
+  const price = slot0 ? wordAt(slot0, 0) : 0n;
+  return price === 0n ? null : price;
+}
+
+/** Uniswap v4 pools with money in them: the standard ones by computing their ids, others from the ids given. */
+async function findV4Pools(client: RpcClient, token: string, eth: number, ids: string[]): Promise<Pool[]> {
+  const self = token.toLowerCase();
+  const standard = QUOTES.filter((q) => q.address !== self).flatMap((quote) =>
+    V4_STANDARD.map(([fee, tickSpacing]): V4Key => {
+      const [currency0, currency1] = [self, quote.address].sort() as [string, string];
+      return { currency0, currency1, fee, tickSpacing, hooks: ETH };
+    })
+  );
+  const known = new Set(standard.map(v4Id));
+  const others = await Promise.all(ids.filter((id) => !known.has(id)).map((id) => v4KeyOf(client, id)));
+  const keys = [...standard, ...others.filter((k): k is V4Key => k !== null)];
+
+  const pools = await Promise.all(
+    keys.map(async (key): Promise<Pool | null> => {
+      const quote = QUOTES.find((q) => q.address === (key.currency0 === self ? key.currency1 : key.currency0));
+      if (!quote) return null;
+      const id = v4Id(key);
+      const price = await v4SqrtPrice(client, id);
+      if (price === null) return null;
+      const pool: Pool = { address: id, version: 4, fee: key.fee, tickSpacing: key.tickSpacing, hooks: key.hooks, quote, usd: 0 };
+      // What it pays for selling until the price has fallen a hundredfold.
+      const limit = key.currency0 === self ? price / 10n : price * 10n;
+      const out = await probe(client, UNLOCK_PROBE_DEPTH + poolArgs(token, pool) + pad('0x' + limit.toString(16)));
+      const amount = out ? Number(wordAt(out, 0)) / 10 ** quote.decimals : 0;
+      return { ...pool, usd: 2 * amount * (quote.usd ? 1 : eth) };
+    })
+  );
+  return pools.filter((p): p is Pool => p !== null && p.usd > 0);
+}
+
+/** What one token is worth in the other coin. A ratio, only ever compared with itself at another block. */
 async function priceRatio(client: RpcClient, token: string, pool: Pool): Promise<number | null> {
   if (pool.version === 2) {
     const [held, quote] = await Promise.all([balanceOf(client, token, pool.address), balanceOf(client, pool.quote.address, pool.address)]);
     return held === 0n || quote === 0n ? null : Number(quote) / Number(held);
   }
-  const slot0 = await read(client, pool.address, '0x3850c7bd');
-  if (!slot0) return null;
-  const price = (Number(wordAt(slot0, 0)) / 2 ** 96) ** 2;
-  if (price === 0) return null;
+  let root: bigint | null;
+  if (pool.version === 4) {
+    root = await v4SqrtPrice(client, pool.address);
+  } else {
+    const slot0 = await read(client, pool.address, '0x3850c7bd');
+    root = slot0 ? wordAt(slot0, 0) : null;
+  }
+  if (!root) return null;
+  const price = (Number(root) / 2 ** 96) ** 2;
   return token.toLowerCase() < pool.quote.address ? price : 1 / price;
 }
 
-/** The first block with code at an address, by k-ary search. Needs an archive endpoint. */
-async function createdAtBlock(archive: RpcClient, address: string, latest: number): Promise<number> {
+/** The first block a pool exists at, by k-ary search. Needs an archive endpoint. */
+async function createdAtBlock(archive: RpcClient, pool: Pool, latest: number): Promise<number> {
+  const existsAt = async (block: number): Promise<boolean> =>
+    pool.version === 4
+      ? (await v4SqrtPrice(archive.at(block), pool.address)) !== null
+      : (await archive.call<string>('eth_getCode', [pool.address, '0x' + block.toString(16)])).length > 2;
   let low = 0;
   let high = latest;
   const WIDTH = 8;
   while (high - low > 300) {
     const step = (high - low) / WIDTH;
     const points = Array.from({ length: WIDTH - 1 }, (_, i) => Math.floor(low + step * (i + 1)));
-    const exists = await Promise.all(
-      points.map(async (block) => (await archive.call<string>('eth_getCode', [address, '0x' + block.toString(16)])).length > 2)
-    );
+    const exists = await Promise.all(points.map(existsAt));
     const first = exists.indexOf(true);
     const from = first === -1 ? points.length - 1 : first - 1;
     if (first !== -1) high = points[first]!;
@@ -149,16 +236,46 @@ const PROBE_WEI = 10n ** 16n;
 
 type Trade = Pick<MarketFacts, 'buyWorks' | 'sellWorks' | 'roundTripLossPct' | 'sellFailure'>;
 
-/** Buy 0.01 ETH of the token and sell it again, inside one read-only call. */
-async function simulateTrade(client: RpcClient, token: string, pool: Pool): Promise<Trade> {
-  const router = pool.version === 2 ? V2_ROUTER : V3_ROUTER;
-  const data =
-    TRADE_PROBE_RUN + pad(token) + pad(WETH) + pad(router) + pad(pool.fee) + pad('0x' + PROBE_WEI.toString(16));
-  const out = await client.call<string>('eth_call', [
-    { from: PROBE_CALLER, to: PROBE_ADDRESS, data, gas: '0x989680' },
-    client.blockTag,
-    { [PROBE_ADDRESS]: { code: TRADE_PROBE_CODE, balance: '0x' + (10n ** 18n).toString(16) } },
-  ]);
+/** The Pool argument of unlock-probe.sol. */
+const poolArgs = (token: string, pool: Pool): string =>
+  pad(token) + pad(pool.quote.address) + pad(pool.version) + pad(pool.version === 2 ? V2_ROUTER : V3_ROUTER) +
+  pad(pool.fee) + pad(pool.tickSpacing) + pad(pool.hooks);
+
+/** Ask the node to run unlock-probe.sol. Null when it reverts, as it does before Uniswap v4 existed. */
+async function probe(client: RpcClient, data: string): Promise<string | null> {
+  try {
+    const out = await client.call<string>('eth_call', [
+      { from: PROBE_CALLER, to: PROBE_ADDRESS, data, gas: '0x1c9c380' },
+      client.blockTag,
+      { [PROBE_ADDRESS]: { code: UNLOCK_PROBE_CODE } },
+    ]);
+    return out.length >= 66 ? out : null;
+  } catch (err) {
+    if (err instanceof RpcError && err.kind === 'revert') return null;
+    throw err;
+  }
+}
+
+/**
+ * Buy a little of the token and sell it again, inside one read-only call.
+ * About $30 worth: enough to be a real trade, too little to move a real pool.
+ */
+async function simulateTrade(client: RpcClient, token: string, pool: Pool): Promise<Trade | null> {
+  let out: string | null;
+  const spend = pool.quote.usd ? 30n * 10n ** BigInt(pool.quote.decimals) : PROBE_WEI;
+  if (pool.quote.address === WETH && pool.version !== 4) {
+    const router = pool.version === 2 ? V2_ROUTER : V3_ROUTER;
+    const data = TRADE_PROBE_RUN + pad(token) + pad(WETH) + pad(router) + pad(pool.fee) + pad('0x' + spend.toString(16));
+    out = await client.call<string>('eth_call', [
+      { from: PROBE_CALLER, to: PROBE_ADDRESS, data, gas: '0x989680' },
+      client.blockTag,
+      { [PROBE_ADDRESS]: { code: TRADE_PROBE_CODE, balance: '0x' + (10n ** 18n).toString(16) } },
+    ]);
+  } else {
+    out = await probe(client, UNLOCK_PROBE_TRADE + poolArgs(token, pool) + pad('0x' + spend.toString(16)));
+  }
+  if (!out) return null;
+
   const stage = Number(wordAt(out, 0));
   const back = wordAt(out, 2);
   const reasonLength = Number(wordAt(out, 4)) * 2;
@@ -166,7 +283,7 @@ async function simulateTrade(client: RpcClient, token: string, pool: Pool): Prom
   // A failed purchase says nothing about a sale: trading may simply not be open.
   if (stage === 0) return { buyWorks: false, sellWorks: null, roundTripLossPct: null, sellFailure: null };
   if (stage === 1) return { buyWorks: true, sellWorks: false, roundTripLossPct: 100, sellFailure: reason };
-  const loss = 100 * (1 - Number(back) / Number(PROBE_WEI));
+  const loss = 100 * (1 - Number(back) / Number(spend));
   return { buyWorks: true, sellWorks: true, roundTripLossPct: Math.max(0, round(loss)), sellFailure: null };
 }
 
@@ -196,13 +313,27 @@ export async function readEvmMarket(
 
 async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, token: string): Promise<void> {
 
+  // Never for a past block: today's list would tell the benchmark the future.
+  const listing = facts.block === null ? listedPools('ethereum', token) : Promise.resolve(null);
+
   const eth = await orNull(ethPrice(client));
   if (eth === null) return;
-  const pools = await orNull(findPools(client, token, eth));
-  if (pools === null) return;
+  const listed = await listing;
+  if (listed) facts.sources.push('dexscreener');
+  const v4Ids = (listed ?? []).filter((p) => p.isUniswapV4).slice(0, 8).map((p) => p.id);
+
+  const [classic, v4] = await Promise.all([orNull(findPools(client, token, eth)), orNull(findV4Pools(client, token, eth, v4Ids))]);
+  if (classic === null || v4 === null) return;
+  const pools = [...classic, ...v4].sort((a, b) => b.usd - a.usd);
+
+  const ours = new Set(pools.map((p) => p.address));
+  const elsewhere = (listed ?? []).filter((p) => !ours.has(p.id));
+  if (listed) facts.largestUnreadPoolUsd = Math.round(Math.max(0, ...elsewhere.map((p) => p.usd ?? 0)));
+
   const pool = pools[0];
   if (!pool) {
     facts.poolFound = false;
+    facts.poolAgeDays = ageOf(listed ?? []);
     return;
   }
 
@@ -210,15 +341,16 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
   facts.pool = pool.address;
   facts.liquidityUsd = Math.round(pool.usd);
 
-  // Through a pool with real money in it. In a dust pool even 0.01 ETH moves the
-  // price, and the loss would be blamed on the token.
-  const wethPool = pools.find((p) => p.quote.address === WETH && (p === pool || p.usd >= 10_000));
+  // The main pool when it can be used. Before Uniswap v4 existed, only a WETH
+  // pool can, and only one with real money in it: in a dust pool even 0.01 ETH
+  // moves the price, and the loss would be blamed on the token.
+  const wethPool = pools.find((p) => p.quote.address === WETH && p.version !== 4 && (p === pool || p.usd >= 10_000));
 
   await Promise.all([
     orNull((async () => {
       const supply = await read(client, token, '0x18160ddd');
       if (!supply || wordAt(supply, 0) === 0n) return;
-      const held = await balanceOf(client, token, pool.address);
+      const held = await balanceOf(client, token, pool.version === 4 ? V4_MANAGER : pool.address);
       facts.supplyInPoolPct = round((100 * Number(held)) / Number(wordAt(supply, 0)));
     })()),
     orNull((async () => {
@@ -234,7 +366,7 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
       // token that moved its liquidity last week is not a new token.
       const funded = [pool, ...pools.slice(1, 4).filter((p) => p.usd >= 1000)];
       const [births, now] = await Promise.all([
-        Promise.all(funded.map((p) => createdAtBlock(archive, p.address, latest))),
+        Promise.all(funded.map((p) => createdAtBlock(archive, p, latest))),
         blockTime(client, client.blockTag),
       ]);
       const created = Math.min(...births);
@@ -245,7 +377,8 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
       if (then && today) facts.priceChange7dPct = Math.round(100 * (today / then - 1));
     })()),
     orNull((async () => {
-      if (wethPool) Object.assign(facts, await simulateTrade(client, token, wethPool));
+      const trade = (await simulateTrade(client, token, pool)) ?? (wethPool && (await simulateTrade(client, token, wethPool)));
+      if (trade) Object.assign(facts, trade);
     })()),
   ]);
 }

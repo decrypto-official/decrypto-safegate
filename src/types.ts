@@ -191,6 +191,11 @@ export interface MarketFacts {
   pool: string | null;
   /** Twice the quote side of the deepest pool, in US dollars. The token's own side is worth what the token is. */
   liquidityUsd: number | null;
+  /**
+   * Size of the largest pool DexScreener lists that we could not read. Zero when
+   * there is none. Null when it was not asked or did not answer. Theirs, not ours.
+   */
+  largestUnreadPoolUsd?: number | null;
   /** Share of a Uniswap v2 pool's shares that are burned or in a known locker. Null elsewhere. */
   liquiditySecuredPct: number | null;
   /** Share of total supply sitting in that pool. Above 100 means supply exists that the token does not admit to. */
