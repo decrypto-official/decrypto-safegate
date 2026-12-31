@@ -16,8 +16,18 @@ Cleanup (PR 18), verdict and benchmark (PR 19), redesign (PR 20). Cost on 38 coi
 ## Run 2, 2026-12-31, started 07:21 UTC, stop starting new work about 09:05 UTC
 - [x] PR 21, merged: working rules in CONTRIBUTING.md, documents cut from 139 KB to 47, checked by a subagent.
 - [x] PR #22 merged (0.10.0, methodology 0.5.0): reads Uniswap v4 pools and launch curves. Live site checked after the merge.
-- [ ] Branch `20261231-forwarders` (0.11.0, methodology 0.5.1): follows clones, beacons, implementation(), erc20Impl(). First independent check done, findings fixed.
-      To do: before-and-after on about 150 tokens for UPDATE.md, second look by the checker, PR, merge, live check.
+- [x] PR #23 merged (0.11.0, methodology 0.5.1): follows tokens whose code is in another contract. Live site checked after the merge.
+- [ ] PR #24 open, branch `20261231-old-contracts` (0.11.1), commit 39e9df7. **Not merged: the merge was refused by the session's permission check.**
+      Everything on that commit passes: 285 of 285 tests with live ones, build, benchmark unchanged, CI. A subagent checked it, and its findings are fixed.
+      `/code-review` ran afterwards and found nothing. `/patch-review` did not run. The PR text still has two placeholders (LIVECOUNT, CHECKER): the facts are the three lines above.
+      Next: the owner merges it, then check the live site with BAT, LDO and BNT.
+
+## Ideas for the next run, most useful first
+
+- Read `controller()` on MiniMe tokens, so the holder of the power is named and a given-up controller is not a warning.
+- Read Curve and Balancer pools. Many established tokens are "Not enough data" only for that reason.
+- mevblocker's storage reads hung for some minutes on 2026-12-31. If the nightly Live run fails on it, `eth-mainnet.public.blastapi.io` passed the same reads.
+- A benchmark for Solana and for Uniswap v4. Neither has one.
 
 ## Data sources reachable from the container on 2026-12-28 (all keyless)
 - Ethereum with history (archive): eth.drpc.org, cloudflare-eth.com, eth-mainnet.public.blastapi.io, rpc.mevblocker.io, eth-pokt.nodies.app
