@@ -21,7 +21,7 @@ import { NO_MARKET_FACTS, type MarketFacts } from '../types.js';
 import { LIMITS } from '../scoring/verdict.js';
 import { TRADE_PROBE_CODE, TRADE_PROBE_RUN } from './trade-probe.js';
 import { UNLOCK_PROBE_CODE, UNLOCK_PROBE_DEPTH, UNLOCK_PROBE_TRADE } from './unlock-probe.js';
-import { ageOf, largestElsewhereUsd, listedPools } from './dexscreener.js';
+import { ageOf, listedPools, listsLargerPool } from './dexscreener.js';
 import { keccak256OfHex } from './keccak.js';
 
 const WETH = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2';
@@ -360,14 +360,16 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
   const ours = new Set(pools.map((p) => p.address));
   const elsewhere = (listed ?? []).filter((p) => !ours.has(p.id));
   if (listed) {
-    let unread = Math.max(0, ...elsewhere.map((p) => p.usd ?? 0));
-    // About to call it empty: ask a second list first.
-    if (Math.max(unread, pools[0]?.usd ?? 0) < LIMITS.deadPoolUsd) {
-      const second = await largestElsewhereUsd(token);
-      if (second !== null) facts.sources.push('geckoterminal');
-      unread = Math.max(unread, second ?? 0);
+    facts.largestUnreadPoolUsd = Math.round(Math.max(0, ...elsewhere.map((p) => p.usd ?? 0)));
+    // About to call it empty. Is there a pool that we could not put a figure on?
+    if (Math.max(facts.largestUnreadPoolUsd, pools[0]?.usd ?? 0) < LIMITS.deadPoolUsd) {
+      facts.unvaluedPool = elsewhere.some((p) => p.usd === null && (p.claimedUsd ?? 0) >= LIMITS.deadPoolUsd);
+      if (!facts.unvaluedPool) {
+        const known = new Set([...ours, ...elsewhere.filter((p) => p.claimedUsd !== null).map((p) => p.id)]);
+        facts.unvaluedPool = await listsLargerPool(token, known, LIMITS.deadPoolUsd);
+        if (facts.unvaluedPool !== null) facts.sources.push('geckoterminal');
+      }
     }
-    facts.largestUnreadPoolUsd = Math.round(unread);
   }
 
   const pool = pools[0];

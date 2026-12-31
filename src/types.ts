@@ -192,11 +192,15 @@ export interface MarketFacts {
   /** Twice the quote side of the deepest pool, in US dollars. The token's own side is worth what the token is. */
   liquidityUsd: number | null;
   /**
-   * Size of the largest pool DexScreener or GeckoTerminal lists that we could not
-   * read. Zero when there is none. Null when DexScreener was not asked or did not
-   * answer. Theirs, not ours.
+   * Size of the largest pool DexScreener lists that we could not read. Zero when
+   * there is none. Null when it was not asked or did not answer. Theirs, not ours.
    */
   largestUnreadPoolUsd?: number | null;
+  /**
+   * Only looked up when the pools we can value are nearly empty. True: a price site
+   * lists a larger one that we could not value. Null: we could not find out.
+   */
+  unvaluedPool?: boolean | null;
   /** Code attached to the main pool can change or stop a trade. Uniswap v4 only. */
   poolHasHook?: boolean;
   /** Share of a Uniswap v2 pool's shares that are burned or in a known locker. Null elsewhere. */
