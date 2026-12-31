@@ -37,6 +37,9 @@ const V3_FEES = [100, 500, 3000, 10000];
 const ETH = '0x0000000000000000000000000000000000000000';
 const V4_MANAGER = '0x000000000004444c5dc75cb358380d2e3de08a90';
 const V4_STATE_VIEW = '0x7ffe42c4a5deea5b0fec41c94c136cf115597227';
+/** Just inside the range of prices Uniswap allows. */
+const V4_MIN_PRICE = 4295128740n;
+const V4_MAX_PRICE = 1461446703485210103287273052203988822378723970341n;
 const V4_POSITIONS = '0xbd216513d74c8cf14cf4747e6aaa6420ff64ee9e';
 /** The fee and tick spacing pairs the Uniswap app offers. */
 const V4_STANDARD: Array<[fee: number, tickSpacing: number]> = [[100, 1], [500, 10], [3000, 60], [10000, 200]];
@@ -169,7 +172,7 @@ async function findV4Pools(client: RpcClient, token: string, eth: number, ids: s
       if (price === null) return null;
       const pool: Pool = { address: id, version: 4, fee: key.fee, tickSpacing: key.tickSpacing, hooks: key.hooks, quote, usd: 0 };
       // What it pays for selling until the price has fallen a hundredfold.
-      const limit = key.currency0 === self ? price / 10n : price * 10n;
+      const limit = key.currency0 === self ? max(price / 10n, V4_MIN_PRICE) : min(price * 10n, V4_MAX_PRICE);
       const out = await probe(client, UNLOCK_PROBE_DEPTH + poolArgs(token, pool) + pad('0x' + limit.toString(16)));
       const amount = out ? Number(wordAt(out, 0)) / 10 ** quote.decimals : 0;
       return { ...pool, usd: 2 * amount * (quote.usd ? 1 : eth) };
@@ -287,6 +290,8 @@ async function simulateTrade(client: RpcClient, token: string, pool: Pool): Prom
   return { buyWorks: true, sellWorks: true, roundTripLossPct: Math.max(0, round(loss)), sellFailure: null };
 }
 
+const min = (a: bigint, b: bigint): bigint => (a < b ? a : b);
+const max = (a: bigint, b: bigint): bigint => (a > b ? a : b);
 const round = (n: number): number => Math.round(n * 10) / 10;
 const orNull = async <T>(work: Promise<T>): Promise<T | null> => work.catch(() => null);
 
@@ -381,7 +386,7 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
       // Only in the token's main pool. A side pool can fail for reasons of its
       // own: stETH cannot be sold on Uniswap v3 and trades freely on Curve.
       if ((facts.largestUnreadPoolUsd ?? 0) > pool.usd) return;
-let trade = await orNull(simulateTrade(client, token, pool));
+      let trade = await orNull(simulateTrade(client, token, pool));
       // unlock-probe.sol cannot run at a block before Uniswap v4 existed.
       if (!trade && facts.block !== null && wethPool) trade = await simulateTrade(client, token, wethPool);
       if (trade) Object.assign(facts, trade);

@@ -168,12 +168,18 @@ describe('the Solana market reader', () => {
 
   it('counts only the money on the other side of the pool, and leaves pools out of the holders', async () => {
     respond(
-      { pairs: [{ chainId: 'solana', dexId: 'raydium', pairAddress: 'P', baseToken: { address: 'M' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 1000, usd: 9_000_000 }, pairCreatedAt: 0 },
-                { chainId: 'solana', dexId: 'raydium', pairAddress: 'Q', baseToken: { address: 'M' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 100 }, pairCreatedAt: 86_400_000 }] },
+      { pairs: [{ chainId: 'solana', dexId: 'raydium', pairAddress: 'P', baseToken: { address: 'M' }, quoteToken: { address: 'So11111111111111111111111111111111111111112' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 1000, usd: 9_000_000 }, pairCreatedAt: 0 },
+                { chainId: 'solana', dexId: 'raydium', pairAddress: 'Q', baseToken: { address: 'M' }, quoteToken: { address: 'So11111111111111111111111111111111111111112' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 100 }, pairCreatedAt: 86_400_000 }] },
       { topHolders: [{ owner: 'POOL', pct: 60 }, { owner: 'A', pct: 10 }, { owner: 'B', pct: 5.5 }], knownAccounts: { POOL: { type: 'AMM' } } }
     );
     const facts = await readSolanaMarket(noChain, 'M', 11 * 86_400_000);
     expect(facts).toMatchObject({ pool: 'P', liquidityUsd: 200_000, poolAgeDays: 10, topHoldersPct: 15.5, sources: ['dexscreener', 'rugcheck'] });
+  });
+
+  it('does not count a pool against a coin nobody vouches for', async () => {
+    respond({ pairs: [{ chainId: 'solana', dexId: 'raydium', pairAddress: 'P', baseToken: { address: 'M' }, quoteToken: { address: 'FAKE' }, priceUsd: '1', priceNative: '1', liquidity: { quote: 10_000_000 }, pairCreatedAt: 0 }] }, null);
+    const facts = await readSolanaMarket(noChain, 'M', 400 * 86_400_000);
+    expect(facts).toMatchObject({ poolFound: true, liquidityUsd: null, poolAgeDays: null });
   });
 
   it('leaves everything null when both services are down', async () => {
@@ -189,6 +195,7 @@ describe('the Solana market reader', () => {
   it('reads what a pump.fun launch curve has taken in', async () => {
     const curve = Buffer.alloc(49);
     curve.writeBigUInt64LE(3_000_000_000n, 32); // 3 SOL
+    const read = () => readSolanaMarket(noChain, PUMP_MINT, 86_400_000);
     vi.stubGlobal('fetch', async (url: string) =>
       new Response(JSON.stringify(
         url.includes('dexscreener')
@@ -198,9 +205,13 @@ describe('the Solana market reader', () => {
             : {}
       ))
     );
-    expect(await readSolanaMarket(noChain, PUMP_MINT, 86_400_000)).toMatchObject({
+    expect(await read()).toMatchObject({
       poolFound: true, pool: 'C', liquidityUsd: 600, poolAgeDays: 1, sources: ['dexscreener', 'onchain'],
     });
+
+    // Finished: the money moved on, and an empty curve is not an empty token.
+    curve[48] = 1;
+    expect(await read()).toMatchObject({ liquidityUsd: null });
   });
 
   it('tells no pool apart from no answer', async () => {

@@ -8,10 +8,46 @@
 
 import type { Chain } from '../types.js';
 
+/**
+ * Coins with a market of their own. A pool's size is only worth believing when
+ * the other side is one of these: anyone can mint a second coin, price it at a
+ * dollar with a tiny pool, and pair a token with millions of it.
+ */
+const REAL_MONEY: Record<Chain, ReadonlySet<string>> = {
+  ethereum: new Set([
+    '0x0000000000000000000000000000000000000000', // ETH
+    '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2', // WETH
+    '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', // USDC
+    '0xdac17f958d2ee523a2206206994597c13d831ec7', // USDT
+    '0x6b175474e89094c44da98b954eedeac495271d0f', // DAI
+    '0xdc035d45d973e3ec169d2276ddab16f1e407384f', // USDS
+    '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599', // WBTC
+    '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf', // cbBTC
+    '0xae7ab96520de3a18e5e111b5eaab095312d7fe84', // stETH
+    '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0', // wstETH
+    '0xf939e0a03fb07f59a73314e73794be0e57ac1b4e', // crvUSD
+    '0x853d955acef822db058eb8505911ed77f175b99e', // FRAX
+    '0x6c3ea9036406852006290770bedfcaba0e23a0e8', // PYUSD
+    '0x4c9edd5852cd905f086c759e8383e09bff1e68b3', // USDe
+    '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f', // GHO
+  ]),
+  solana: new Set([
+    'So11111111111111111111111111111111111111112', // SOL
+    'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
+    'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
+    '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo', // PYUSD
+    'J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn', // JitoSOL
+    'mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So', // mSOL
+  ]),
+};
+
 export interface ListedPool {
   /** A contract address, or on Uniswap v4 a 32-byte pool id. */
   id: string;
-  /** Twice the side that is not the token, in US dollars. Null when no figure is given, which is not zero. */
+  /**
+   * Twice the side that is not the token, in US dollars. Null when no figure is
+   * given, or when the other coin is not one we take for real money. Not zero.
+   */
   usd: number | null;
   createdAt: number | null;
   isUniswapV4: boolean;
@@ -53,15 +89,16 @@ export async function listedPools(chain: Chain, token: string): Promise<ListedPo
     .map((p) => {
       // Only the other side counts. The token's own side is priced by the
       // token, so a dead coin can show millions of dollars of itself.
+      const quote = (chain === 'ethereum' ? p.quoteToken?.address.toLowerCase() : p.quoteToken?.address) ?? '';
       const quoteUsd = Number(p.priceUsd) / Number(p.priceNative);
       const usd = 2 * (p.liquidity?.quote ?? NaN) * quoteUsd;
       return {
         id: chain === 'ethereum' ? p.pairAddress.toLowerCase() : p.pairAddress,
-        usd: Number.isFinite(usd) ? usd : null,
+        usd: Number.isFinite(usd) && REAL_MONEY[chain].has(quote) ? usd : null,
         createdAt: p.pairCreatedAt ?? null,
         isUniswapV4: p.dexId === 'uniswap' && (p.labels ?? []).includes('v4'),
         exchange: p.dexId,
-        quote: p.quoteToken?.address ?? '',
+        quote,
         quoteUsd: Number.isFinite(quoteUsd) && quoteUsd > 0 ? quoteUsd : null,
       };
     })
