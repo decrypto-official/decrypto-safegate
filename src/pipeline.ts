@@ -101,7 +101,7 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
     // This runs before the capabilities are settled, because the dispatch
     // surface it produces is what decides metadata mutability.
     const { implementations, unread: implementationUnread } =
-      bytecode === null ? { implementations: [], unread: true } : await readImplementations(client, bytecode, patterns, patternReads);
+      bytecode === null ? { implementations: [], unread: true } : await readImplementations(client, address, bytecode, patterns, patternReads);
 
     const surface = evmSurface(bytecode, implementations, implementationUnread, patternReads);
     observations = fillMissingCapabilities(
@@ -258,39 +258,48 @@ function evmSurface(
  */
 async function readImplementations(
   client: RpcClient,
+  token: string,
   bytecode: string,
   patterns: Pattern[],
   patternReads: Observation[]
 ): Promise<{ implementations: ImplementationCode[]; unread: boolean }> {
+  const implementations: ImplementationCode[] = [];
+  let unread = false;
+  const follow = async (address: string): Promise<string | null> => {
+    const code = await ethGetCode(client, address).catch(() => null);
+    if (code === null) unread = true;
+    else implementations.push({ address, bytecode: code });
+    return code;
+  };
+
   // First, and alone: nothing in a clone but its target ever runs, so what its
   // trailing data looks like must not count.
   const clone = cloneTarget(bytecode);
   if (clone) {
-    const code = await ethGetCode(client, clone).catch(() => null);
-    if (code === null) return { implementations: [], unread: true };
-    return { implementations: [{ address: clone, bytecode: code, permanent: !delegates(code) }], unread: !isTokenCode(code) };
+    const code = await follow(clone);
+    if (code !== null) implementations[0]!.permanent = !delegates(code);
+  } else {
+    for (const address of implementationAddresses(patterns, patternReads)) await follow(address);
   }
 
-  const implementations: ImplementationCode[] = [];
-  let unread = false;
-  const follow = async (address: string): Promise<void> => {
-    const code = await ethGetCode(client, address).catch(() => null);
-    if (code === null) unread = true;
-    else implementations.push({ address, bytecode: code });
-  };
-  const found = (): boolean => [bytecode, ...implementations.map((i) => i.bytecode)].some(isTokenCode);
-
-  for (const address of implementationAddresses(patterns, patternReads)) await follow(address);
-
-  if (!found()) {
+  const codes = (): string[] => [...(clone ? [] : [bytecode]), ...implementations.map((i) => i.bytecode)];
+  if (!clone && !codes().some(isTokenCode)) {
     // A beacon holds the address of the code, for many proxies at once.
     const beacon = patternReads.find((o) => o.patternId === 'proxy-beacon' && isPositive(o.value))?.value;
     const answer = typeof beacon === 'string' ? await ethCall(client, beacon, '0x5c60da1b').catch(() => null) : null;
     const address = answer?.ok ? wordToAddress(answer.data) : null;
     if (address) await follow(address);
   }
+  if (!codes().some(isTokenCode)) unread = true;
 
-  return { implementations, unread: unread || !found() };
+  // Recent Vyper keeps function names in a table that our scan cannot see. The sign:
+  // the token answers a function that is nowhere in the code we scanned.
+  const TOTAL_SUPPLY = '0x18160ddd';
+  if (!unread && !codes().some((code) => extractSelectors(code).has(TOTAL_SUPPLY))) {
+    const answer = await ethCall(client, token, TOTAL_SUPPLY).catch(() => null);
+    unread = answer === null || (answer.ok && answer.data.length >= 66);
+  }
+  return { implementations, unread };
 }
 
 /**

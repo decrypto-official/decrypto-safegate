@@ -927,13 +927,23 @@ describe('an absence needs a surface that was actually read', () => {
       expect(result.dictionaryGaps).toHaveLength(1);
     });
 
-    it("does not vouch for a clone whose target runs someone else's code", async () => {
+    it.each(['f4', 'f2'])("does not vouch for a clone whose target runs someone else's code (0x%s)", async (op) => {
       const result = await scoreWith((method, params) => {
-        if (method === 'eth_getCode') return params[0].toLowerCase() === TARGET ? codeDispatching(TOKEN) + 'f4' : CLONE;
+        if (method === 'eth_getCode') return params[0].toLowerCase() === TARGET ? codeDispatching(TOKEN) + op : CLONE;
         if (method === 'eth_getStorageAt') return ZERO_WORD;
         return '0x';
       });
       expect(metadataOf(result).state).toBe('UNKNOWN');
+    });
+
+    it('says the scan failed when the token answers a function we cannot see in its code', async () => {
+      const answering = (supply: string) => scoreWith((method, params) => {
+        if (method === 'eth_getCode') return codeDispatching(TOKEN);
+        if (method === 'eth_getStorageAt') return ZERO_WORD;
+        return params[0].data === '0x18160ddd' ? supply : '0x';
+      });
+      expect((await answering('0x' + '1'.padStart(64, '0'))).gapScan).toBe('failed');
+      expect((await answering('0x')).gapScan).toBe('ran');
     });
 
     it('is not taken in by one planted token function', async () => {
@@ -1026,10 +1036,18 @@ describe('telling a clone from something that looks like one', () => {
     expect(cloneTarget(`0x363d3d373d3d3d363d6f${short}5af43d82803e903d91602757fd5bf3`)).toBe('0x00000000' + short);
   });
 
+  // JUMPI takes its place from the stack. Byte 255 has a decoy; the real place, 0x103,
+  // is after the RETURN and delegates to whatever storage slot 0 holds.
+  const head = `365f5f375f5f365f73${T}5af46101038057`;
+  const filler = 255 - head.length / 2;
+  const plantedJump =
+    head + ('73' + '00'.repeat(20)).repeat(Math.floor(filler / 21)) + '5f'.repeat(filler % 21) + '5b5f5ff3' + '5b365f5f375f5f365f5f545af43d5f5f3e3d5ff3';
+
   it.each([
     ['an address pushed and dropped, then a target from storage', `73${T}50363d3d373d3d3d363d6000545af43d82803e903d91601957fd5bf3`],
     ['a jump before the call', `600e573d3d3d363d73${T}5af43d82803e903d91602b57fd5bf3`],
     ['a second call after the first', `363d3d373d3d3d363d73${T}5af43d3d3d363d6000545af43d82803e903d91602b57fd5bf3`],
+    ['a jump whose place is not written right before it', plantedJump],
     ['a jump out to the data after it', `363d3d373d3d3d363d73${T}5af43d82803e903d91602e57fd5bf35b6000545af4`],
   ])('refuses %s', (_name, code) => {
     expect(cloneTarget('0x' + code)).toBeNull();

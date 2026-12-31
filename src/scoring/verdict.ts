@@ -85,12 +85,13 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   const provenNew = (m.poolAgeDays ?? m.firstListedDays ?? Infinity) < LIMITS.newPoolDays;
   const biggerExists = m.unvaluedPool === true && !provenNew;
   const biggerPossible = m.unvaluedPool === null && m.poolAgeDays !== null && !young;
-  const mayBeSidePool = othersUnchecked || biggerExists || biggerPossible;
+  const mayBeSidePool = (othersUnchecked && !provenNew) || biggerExists || biggerPossible;
 
   // Can you get out?
-  if (mayBeSidePool && (m.sellWorks === false || (m.roundTripLossPct ?? 0) >= LIMITS.notableLossPct)) {
-    // A side pool can fail for reasons of its own, and stETH's does.
-    missing('A test sale went badly, but we could not check whether that was its main pool.');
+  if (mayBeSidePool && (m.sellWorks === false || (m.roundTripLossPct ?? 0) >= LIMITS.highLossPct)) {
+    // A side pool can fail for reasons of its own, and stETH's does. Still a fact to state.
+    const what = m.sellWorks === false ? 'A test sale failed' : `Buying and selling straight back lost ${Math.round(m.roundTripLossPct!)}% of the money`;
+    missing(`${what} in the largest pool we could test. There may be a larger one that we could not check.`);
   } else if (m.sellWorks === false) {
     add('high', 'A test sale failed after a test purchase worked. You may not be able to sell.');
   } else if (m.roundTripLossPct !== null && m.roundTripLossPct >= LIMITS.highLossPct) {
@@ -104,7 +105,7 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   }
 
   // Is there anything to sell into?
-  const mainPool = othersUnchecked ? 'The largest pool we can read' : 'Its main pool';
+  const mainPool = othersUnchecked ? 'The largest pool we can read' : m.unvaluedPool ? 'The largest pool we could value' : 'Its main pool';
   let judgedNew = false;
   if (money === null) {
     missing('We could not tell how much money backs this token.');
@@ -120,7 +121,7 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
     add('high', money < 1 ? 'We found no money in any pool we could value, so there may be nothing to sell into.' : `The largest pool we could value holds only ${usd(money)}${by}, so there may be almost nothing to sell into.`);
   } else if (isNew && money < LIMITS.smallPoolUsd) {
     judgedNew = true;
-    add('high', `We can trace its trading back ${since(m.poolAgeDays!)}, and its main pool holds ${usd(money)}${by}. Most new, small pools turn out to be scams.`);
+    add('high', `We can trace its trading back ${since(m.poolAgeDays!)}, and ${mainPool[0]!.toLowerCase()}${mainPool.slice(1)} holds ${usd(money)}${by}. Most new, small pools turn out to be scams.`);
   } else if (mainPoolUnread) {
     missing(`Its main pool holds ${usd(money)}${by}, and we cannot read or test that pool.`);
   } else if (money < LIMITS.thinPoolUsd) {
@@ -131,7 +132,7 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   if (othersUnchecked && money !== null && money >= LIMITS.deadPoolUsd) {
     missing('We could not check whether it has a larger pool somewhere else.');
   }
-  if (m.poolHasHook) add('caution', 'Its main pool runs extra code that can change fees or stop trades. We do not read that code.');
+  if (m.poolHasHook && !mainPoolUnread) add('caution', `${mainPool} runs extra code that can change fees or stop trades. We do not read that code.`);
 
   // How long has it traded?
   if (m.poolAgeDays === null) {

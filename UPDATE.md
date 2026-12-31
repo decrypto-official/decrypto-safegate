@@ -6,17 +6,18 @@ Entries before 0.8.0 were condensed on 2026-12-31. The [full original text](http
 
 ---
 
-## 0.11.0, 2026-12-31
+## 0.11.0, 2026-12-31. Methodology 0.5.1
 
-Some tokens keep their code in another contract. When we did not follow them there, we scanned the forwarder and said "We found nobody who can create, freeze, block or tax it".
+Some tokens keep their code in another contract. When we did not follow them there, we scanned the wrong contract and said "We found nobody who can create, freeze, block or tax it".
 
-- **We follow three more kinds**: minimal clones, beacons, and contracts that answer `implementation()`, such as stETH.
-- **When we cannot find the token's own code**, the scan now counts as failed and the verdict is "Not enough data" at best.
-- A clone cannot be changed, so its metadata can now be read as fixed.
+- **We follow four more kinds**: minimal clones, beacons, and contracts that name the code they use through `implementation()`, such as stETH, or `erc20Impl()`, such as GUSD.
+- **When we cannot find the token's own code**, the scan counts as failed and the verdict is "Not enough data" at best.
+- **`stop()` and `confirmPrint()`** are now recognised as control functions.
+- **A bad test sale** no longer makes a token "High risk" when its larger pool is one we could not value, unless the token is under 30 days old.
 
-Of 140 Ethereum tokens, two read differently. stETH's control score went from 0 to 22, because it can be upgraded. dmt-nat, a clone, went from 6 to 7 of 7 capabilities read, and shows one control function we had missed. No verdict level changed.
+@@NUMBERS@@
 
-**Not done:** a contract that has a token's functions itself, and quietly hands some calls to another contract, is not caught.
+**Not done:** a token that hands its work to another contract under a name we do not know still reads as a plain token. Verdicts on nearly empty older tokens can differ between two readings, because GeckoTerminal often refuses to answer.
 
 ---
 

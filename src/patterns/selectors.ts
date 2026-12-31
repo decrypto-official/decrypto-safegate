@@ -307,30 +307,27 @@ export interface ImplementationCode {
   permanent?: boolean;
 }
 
-/** The functions no token can do without. Some real ones have no totalSupply(). */
-const TOKEN_CORE = [
-  '0xa9059cbb', // transfer(address,uint256)
-  '0x70a08231', // balanceOf(address)
-];
-
 /**
- * Is this the token's own code, rather than a forwarder's?
+ * Is this a token's own code, rather than a forwarder's?
  *
- * If a token's core functions are not in the code we scanned, that code is
+ * If transfer() and balanceOf() are not in the code we scanned, that code is
  * somewhere we did not look, and what we did not find in it means nothing. Both,
- * because one can appear in a forwarder by chance or be planted there.
+ * because one can turn up in a forwarder by chance. A forwarder written to deceive
+ * can carry both, and this does not catch it.
  */
 export function isTokenCode(bytecode: string): boolean {
   const selectors = extractSelectors(bytecode);
-  return TOKEN_CORE.every((selector) => selectors.has(selector));
+  return selectors.has('0xa9059cbb') && selectors.has('0x70a08231');
 }
 
 /** Does this code run another contract's code anywhere? Errs towards yes. */
 export function delegates(bytecode: string): boolean {
-  return opcodes(bytecode).some(({ op }) => op === DELEGATECALL);
+  return opcodes(bytecode).some(({ op }) => op === DELEGATECALL || op === CALLCODE);
 }
 
 const DELEGATECALL = 0xf4;
+/** The old way to do the same. */
+const CALLCODE = 0xf2;
 const JUMPDEST = 0x5b;
 const JUMPI = 0x57;
 const RETURN = 0xf3;
@@ -372,8 +369,9 @@ export function cloneTarget(bytecode: string): string | null {
   const tail = ops.slice(call + 1, end);
   const safe = tail.every(({ op }, i) => {
     if (op !== JUMPI) return harmless(op) || op === JUMPDEST;
-    const to = parseInt(tail[i - 1]?.operand || 'ff', 16);
-    return tail.some((t) => t.op === JUMPDEST && t.at === to);
+    // The place it jumps to must be written right before it, or it could be anywhere.
+    const to = tail[i - 1]?.operand;
+    return !!to && tail.some((t) => t.op === JUMPDEST && t.at === parseInt(to, 16));
   });
   return safe ? '0x' + push.operand.padStart(40, '0') : null;
 }

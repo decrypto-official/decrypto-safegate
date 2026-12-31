@@ -34,7 +34,9 @@ As a second line of defence we scan the token's code for privileged functions no
 
 Some gaps cannot be closed. DAI keeps its list of minters in a form with no fixed place to read, so that gap is on every DAI report.
 
-**Code behind a forwarder we cannot follow** is not read. The report then says the scan failed, and the verdict is "Not enough data" at best. A contract that has a token's functions itself, and hands the work to another contract, is caught only when we know the name it uses for that contract. GUSD is one we know.
+**Code behind a forwarder we cannot follow** is not read. The report then says the scan failed, and the verdict is "Not enough data" at best. A contract that has a token's functions itself, and hands the work to another contract, is caught only when we know the name it uses for that contract. GUSD is one we know. A forwarder written to look like a plain token is not caught either.
+
+**Tokens built with recent Vyper**, such as new Curve pool tokens, can keep their function names in a table our scan does not read. The scan then counts as failed.
 
 **The weakest reading in the project** is `ABSENT` for metadata mutability on Ethereum. It rests on our list of functions that can rename a token. One missing from the list makes a token read as unable to change its name when it can. That has happened: a sweep of live tokens in September 2026 found several. `npm run sweep` measures it again.
 
