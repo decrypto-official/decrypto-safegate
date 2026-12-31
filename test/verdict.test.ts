@@ -120,6 +120,8 @@ describe('the verdict', () => {
       expect(v.level).toBe('caution');
       expect(JSON.stringify(v)).toMatch(/loses 6%/);
       expect(JSON.stringify(v)).not.toMatch(/main pool/);
+      const theirs = verdict(input({}, { liquidityUsd: 200_000, largestUnreadPoolUsd: 1_500_000, unvaluedPool: true }));
+      expect(JSON.stringify(theirs)).not.toMatch(/main pool/);
     });
 
     it('lets nobody rescue a new, empty token by listing a pool full of nothing', () => {

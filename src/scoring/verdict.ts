@@ -123,7 +123,7 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
     judgedNew = true;
     add('high', `We can trace its trading back ${since(m.poolAgeDays!)}, and ${mainPool[0]!.toLowerCase()}${mainPool.slice(1)} holds ${usd(money)}${by}. Most new, small pools turn out to be scams.`);
   } else if (mainPoolUnread) {
-    missing(`Its main pool holds ${usd(money)}${by}, and we cannot read or test that pool.`);
+    missing(`${mainPool} holds ${usd(money)}${by}, and we cannot read or test that pool.`);
   } else if (money < LIMITS.thinPoolUsd) {
     add('caution', `${mainPool} holds only ${usd(money)}. A modest sale would move the price.`);
   } else {

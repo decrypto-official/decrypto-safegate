@@ -15,7 +15,18 @@ Some tokens keep their code in another contract. When we did not follow them the
 - **`stop()` and `confirmPrint()`** are now recognised as control functions.
 - **A bad test sale** no longer makes a token "High risk" when its larger pool is one we could not value, unless the token is under 30 days old.
 
-@@NUMBERS@@
+Of 147 Ethereum tokens, 9 read differently (`docs/samples/code-scan-147-2026-12.json`):
+
+| Token | What we had missed |
+|---|---|
+| GUSD, stETH, cDAI | the code can be replaced: control 0 to 22. GUSD can also print tokens, and stETH can stop transfers |
+| TUSD | an owner, minting and a blacklist: control 22 to 44 |
+| dmt-nat, Wormhole SOL | minting |
+| scrvUSD | the name can be changed |
+| MKR | transfers can be stopped |
+| yvUSDC | nothing: its name cannot be changed, which we could not tell before |
+
+GUSD's verdict goes from "High risk" to "Not enough data", because its money is in a Curve pool we cannot test. The benchmark is unchanged at 20 on 38 coins.
 
 **Not done:** a token that hands its work to another contract under a name we do not know still reads as a plain token. Verdicts on nearly empty older tokens can differ between two readings, because GeckoTerminal often refuses to answer.
 
