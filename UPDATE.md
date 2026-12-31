@@ -11,7 +11,7 @@ Entries before 0.8.0 were condensed on 2026-12-31. The [full original text](http
 - **Tokens from before 2017 are read properly, and fast.** Their contracts refuse an unknown function in an old way that we took for a network failure. BAT took 41 seconds and showed 2 of 7 powers; now it takes 2 seconds and shows all 7.
 - **MiniMe tokens show what their controller can do**: create and destroy tokens, and halt transfers. We knew none of those functions, and told readers of LDO that nobody could do that.
 
-@@NUMBERS@@
+Of the 147 Ethereum tokens in `docs/samples/code-scan-147-2026-12.json`, three change. DENT goes from 3 to 6 of 7 powers read and CVC from 2 to 6. LDO shows four control functions, and its verdict goes from "No major red flags" to "Be careful". The benchmark is unchanged at 20 on 38 coins.
 
 ---
 
