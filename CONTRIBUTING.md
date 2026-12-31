@@ -1,63 +1,94 @@
 # Contributing
 
-Two directories carry most of the value, and both are plain JSON.
+The rules for every change, whoever makes it: a person, or a Claude session. `CLAUDE.md` imports this file, so there is one copy.
 
-- `patterns/` teaches Safegate to read a contract shape it does not understand yet. One file can make thousands of tokens readable, because patterns scale with contract shapes, not tokens.
-- `registry/` records that a capability is expected for one specific address, with evidence.
+## 1. How work is done
 
-The bar is high on purpose. The registry is the part people have to trust.
+**Branch.** Never commit to `main`. Name the branch `YYYYMMDD-topic`: the day you start, then two to four plain words. `20261220-cleanup`, `20261231-uniswap-v4`. Use this name even when a tool suggests another one.
 
-## Adding a pattern
+**One piece of work, one pull request.** Each one can be merged or undone alone. The title says what changes for someone using Safegate. The body follows `.github/pull_request_template.md`.
 
-1. Validates against `patterns/schema.json` and `npm run validate`.
-2. `id` matches the filename.
-3. `method.kind` carries its field: `storageSlot`, `callSelector`, `accountField`, or `extension`. A pattern without it is refused at load.
-4. At least one real mainnet address in `coversExamples`, with what you observed and the date. Verify it against the chain before writing it down; a claim you could not verify is written as NA, not guessed.
-5. `rationale` says what breaks without this pattern. "Adds coverage" is not a rationale.
-6. `knownFalseNegative` if relying on this pattern alone can mislead. It is the most useful field in the file.
-7. `presenceIndicatedBy` set correctly. `call-success` means the function existing is the finding; `non-empty-value` means the returned value decides. A `uint256` read under `non-empty-value` counts 0 as absent. `nonEmptyMeans: capability-absent` only goes with `non-empty-value`; with `call-success` there is no value to invert and the file is refused.
-8. Call-selector patterns send the selector alone. A view function that needs a parameter may declare a fixed dummy argument in `method.callArgs`, only with `presenceIndicatedBy: call-success`. Never a write function.
-9. A storage-slot pattern whose address is the contract that runs behind the token declares `method.pointsTo: implementation`, so the gap scan reads that bytecode too. Only a slot returning an address may declare it. A beacon slot must not: it holds the beacon, not the code.
+**Before merging, all of these:**
 
-A pattern contains no judgement. It says where to look and how to read the bytes.
+1. The full check passes (commands in `CLAUDE.md`). Run `npm run test:live` too when anything that reads a chain or a price service changed.
+2. Someone other than the author checks it. In a Claude session that means a separate subagent that did not write the change. It re-derives the numbers and tries to break the claim, not only reads the diff. `/code-review` also runs on every diff.
+3. Findings are fixed, or answered in the pull request with the reason.
+4. No test was deleted, skipped or loosened to get there. A test that had to change is named in the pull request, with why.
 
-## Adding a registry entry
+**Merging.** The owner merges, or a session the owner told to. Use a merge commit, so that one revert undoes it. `main` deploys by itself: check the live site after each merge and revert if it broke.
 
-Higher bar: an entry turns `PRESENT` into `EXPECTED` and lowers a score, which is exactly what a bad actor wants.
+**Leave unmerged and say so:** a secret in the code or its history, anything that costs money or needs an account, anything that deletes data, and scores you do not trust.
 
-1. Validates against `registry/schema.json`.
-2. At least two evidence items of at least two kinds. On-chain alone proves what exists, not why; documentation alone describes intentions, not deployment.
-3. Every expected capability explains why the token cannot function or comply without it. "The team needs it for operations" is rejected.
-4. `constrainedBy` names what limits the power. "Nothing" is an acceptable answer and must be said.
-5. `caveats` says what the entry does not mean.
-6. `reviewDue` set, normally one year out.
-7. `commercialRelationship` declared, or explicitly `null`. Omitting it is the most serious violation in this repository.
+**Long work.** Push every step, so that being cut off loses little. Keep the state of unfinished work on a `YYYYMMDD-progress` branch, never on `main`.
 
-Rejected: evidence all of one kind, a justification that reduces to "they are trustworthy", any link between listing and payment, popularity.
+## 2. Versions and the changelog
 
-## Changing the methodology
+- Both `package.json` files carry the same version. Bump it in every pull request that changes behaviour: minor for something new, patch for a fix.
+- The methodology has its own version, in `METHODOLOGY.md` and `src/scoring/model2.ts`. Bump it when a weight, an axis, a formula, a verdict rule or a verdict sentence changes, because `safegate verify` compares word for word.
+- Every bump gets an entry at the top of `UPDATE.md`: what changed, which scores move, what was not done. Ten lines is plenty. A test fails if the versions disagree.
 
-Weights, axis mapping, formula, and what counts as applicable. Requires a version bump in `METHODOLOGY.md` and `src/scoring/model2.ts`, a statement of what changed and why, and a before/after table of the seed set from `npm run seed-scores` on both versions. Numbers come from live runs, never from memory.
+## 3. Writing documents
 
-## Code
+Each document has one job. Put a fact where it belongs and link to it from elsewhere.
 
-- `src/scoring/model2.ts` stays pure. A PR adding I/O there is rejected regardless of what it does.
-- `npm test` is offline and runs on every PR. It covers the dashboard too, so run `npm ci` in `apps/web` once first. `npm run test:live` reads mainnet and runs nightly; run it by hand before a release and when you change a pattern.
-- `npm run validate` and `npm run disclosure:check` must pass.
-- Comments explain why, not what.
+| File | Its one job |
+|---|---|
+| `README.md` | What this is and how to run it |
+| `METHODOLOGY.md` | How a score and a verdict are computed, as they are today |
+| `LIMITATIONS.md` | What Safegate cannot tell you |
+| `CONTRIBUTING.md` | The rules for changing anything |
+| `CLAUDE.md` | Commands, and traps for a newcomer |
+| `UPDATE.md` | What changed, and when. The only place for history |
+| `GOVERNANCE.md` | Who decides, and the conflict of interest |
+| `DISCLOSURE.md` | Generated by `npm run disclosure`. Never edited by hand |
+| `benchmark/README.md` | How the verdict was measured |
+| `patterns/README.md` | What a pattern is |
 
-## Dashboard
+- **Every number is measured**, and checked against the file or the run it cites. If you could not verify it, leave it out or say so.
+- **Describe the present.** "Since 0.2.0" and "used to" belong in `UPDATE.md`.
+- **Plain words, short sentences.** Say what it means for the reader before how it works.
+- **No plan, notes or progress files on `main`.**
+- Code comments say why, and what breaks without it. Never what the code already says.
 
-A bare score must be impossible to see. Axes, coverage, reasoning and provenance travel together. `UNKNOWN` is as visible as `PRESENT`. Third-party values are always marked.
+## 4. Changing the score or the verdict
 
-## Sign your commits
+- Weights, axes, the formula and what counts as applicable need a before-and-after table of the registry from `npm run seed-scores`, run on both versions.
+- Verdict rules and thresholds need `npm run benchmark` before and after. Tune on `-- --tuning` output only, and run the full set once. Never tune on the held-out coins. `benchmark/README.md` explains why.
+- Calling a rug pull fine is the worst mistake. Missing data is `unknown`, never good news.
+- `src/scoring/` stays pure: no network, files or clock.
 
-```bash
-git commit -s -m "add pattern for X proxy shape"
-```
+## 5. Adding a pattern
 
-The sign-off certifies the [Developer Certificate of Origin](DCO): the contribution is yours to give. It assigns no copyright and grants no relicensing rights. A pattern or entry copied from a commercial scanner's internals would be a legal and reputational problem in a project whose value is being trustworthy.
+A pattern says where to look for one power on one contract shape. It makes no judgement. `npm run validate` enforces most of this.
 
-## Licence
+- `id` matches the filename, and `method.kind` carries the field that kind reads.
+- `coversExamples` has at least one real mainnet address you checked, with the date. A pattern nobody has seen fire is a guess.
+- `rationale` says what goes wrong without it. `knownFalseNegative` says when relying on it alone misleads.
+- `presenceIndicatedBy`: `call-success` when the function existing is the finding, `non-empty-value` when the returned value decides.
+- `callArgs` only for a view function that needs a dummy argument, and only with `call-success`.
+- `pointsTo: implementation` only on a storage slot that holds the address of the code that runs. A beacon slot holds the beacon, so it must not.
 
-Apache-2.0, whole repository, contributions included. You keep your copyright. Apache-2.0 permits closed commercial use of your contribution by anyone, including the maintainer. Know that before you contribute.
+## 6. Adding a registry entry
+
+The bar is higher, because an entry lowers a score, which is exactly what a bad actor wants.
+
+- At least two pieces of evidence, of at least two kinds.
+- Each expected power explains why the token cannot work or comply without it. "The team needs it" is rejected.
+- `constrainedBy` says what limits the power. "Nothing" is an acceptable answer.
+- `caveats` says what the entry does not mean. `reviewDue` is normally one year out.
+- `commercialRelationship` is declared, or explicitly `null`. Leaving it out is the most serious breach in this repository.
+
+Popularity is not evidence, and nothing links a listing to a payment.
+
+## 7. The dashboard
+
+- The verdict comes first, never without its reasons. No bare score anywhere, in the page or the API.
+- Every state is stated in words as well as colour, and "not known" is as visible as a finding.
+- A figure from someone else is marked as theirs.
+- Text a token's author wrote, such as its name or an error message, never appears inside our verdict and cannot push it off the screen.
+
+## 8. Sign-off and licence
+
+Sign your commits with `git commit -s`. It certifies the [Developer Certificate of Origin](DCO): the work is yours to give. A Claude session never adds this line, because it is a person's statement to make. It leaves the box unticked and says so.
+
+Apache-2.0 covers the whole repository, contributions included. You keep your copyright. Anyone may use your contribution commercially, including in closed products.

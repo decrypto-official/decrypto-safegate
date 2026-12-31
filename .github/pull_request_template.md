@@ -1,44 +1,27 @@
+<!-- The rules are in CONTRIBUTING.md. Title: what changes for someone using Safegate. Branch: YYYYMMDD-topic. -->
+
 ## What this changes
 
-<!-- One or two sentences. -->
+<!-- What is different for a user, and why. Two or three sentences. -->
 
-## Type
+## How it was checked
 
-- [ ] New pattern (`patterns/`)
-- [ ] New or updated registry entry (`registry/`)
-- [ ] Methodology change (weights, axis mapping, formula)
-- [ ] Code
-- [ ] Docs
+- [ ] The full check passes: typecheck, validate, disclosure, tests, web build
+- [ ] `npm run test:live` passes, or nothing that reads a chain or a price service changed
+- [ ] Someone who did not write it checked it: <!-- who, what they tried, what they found -->
+- [ ] No test was deleted, skipped or loosened. Tests that had to change, and why:
+
+## Versions
+
+- [ ] Both `package.json` files bumped, with an entry in `UPDATE.md`, or no behaviour changed
+- [ ] Methodology version bumped if a weight, formula, verdict rule or verdict sentence changed
+
+## Only if it applies
+
+- [ ] **Score or verdict change:** before-and-after numbers from `seed-scores` or `benchmark` are below
+- [ ] **New pattern:** CONTRIBUTING.md §5, with a mainnet address where it was seen to fire
+- [ ] **Registry entry:** CONTRIBUTING.md §6, with `commercialRelationship` declared or `null`
 
 ## Sign-off
 
-- [ ] Every commit is signed off (`git commit -s`), certifying the [DCO](../DCO)
-
-## If this is a pattern
-
-- [ ] Validates against `patterns/schema.json` (`npm run validate`)
-- [ ] `id` matches the filename
-- [ ] `coversExamples` has at least one real mainnet address, with what you observed and the date
-- [ ] `rationale` says what breaks without this pattern, not just that it adds coverage
-- [ ] `knownFalseNegative` filled in if relying on this pattern alone can mislead
-- [ ] `presenceIndicatedBy` set correctly (does the returned value decide, or does the function merely existing decide?)
-
-## If this is a registry entry
-
-- [ ] At least two evidence items, of at least two different kinds
-- [ ] Every expected capability explains why the token cannot function or comply without it
-- [ ] `constrainedBy` states what limits the power, or says plainly that nothing does
-- [ ] `caveats` states what the entry does NOT mean
-- [ ] `reviewDue` set
-- [ ] `commercialRelationship` declared, or explicitly `null`
-
-## If this changes the methodology
-
-- [ ] Version bumped in `METHODOLOGY.md` and `src/scoring/model2.ts`
-- [ ] Included a before/after diff of the seed set showing which scores move
-
-## Licence of this contribution
-
-Apache-2.0, same as the rest of the repository. You keep your copyright;
-there is no copyright assignment. Note that Apache-2.0 permits closed
-commercial use of your contribution, by anyone.
+- [ ] Every commit is signed off (`git commit -s`), certifying the [DCO](../DCO). A Claude session leaves this unticked.

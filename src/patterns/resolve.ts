@@ -439,7 +439,7 @@ export interface EvmSurface {
  *
  * The residual: the surface is complete, but our list of setter spellings is
  * not provably so. A setter nobody has catalogued reads as a clean absence.
- * METHODOLOGY §7 and LIMITATIONS §5 say so.
+ * METHODOLOGY §6 and LIMITATIONS §5 say so.
  */
 export function settleEvmMetadataMutability(
   observations: Observation[],
