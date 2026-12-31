@@ -341,9 +341,8 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
   facts.pool = pool.address;
   facts.liquidityUsd = Math.round(pool.usd);
 
-  // The main pool when it can be used. Before Uniswap v4 existed, only a WETH
-  // pool can, and only one with real money in it: in a dust pool even 0.01 ETH
-  // moves the price, and the loss would be blamed on the token.
+  // Only for past blocks, see below, and only one with real money in it: in a
+  // dust pool even 0.01 ETH moves the price, and the token would be blamed.
   const wethPool = pools.find((p) => p.quote.address === WETH && p.version !== 4 && (p === pool || p.usd >= 10_000));
 
   await Promise.all([
@@ -382,7 +381,9 @@ async function fill(facts: MarketFacts, client: RpcClient, archive: RpcClient, t
       // Only in the token's main pool. A side pool can fail for reasons of its
       // own: stETH cannot be sold on Uniswap v3 and trades freely on Curve.
       if ((facts.largestUnreadPoolUsd ?? 0) > pool.usd) return;
-      const trade = (await simulateTrade(client, token, pool)) ?? (wethPool && (await simulateTrade(client, token, wethPool)));
+let trade = await orNull(simulateTrade(client, token, pool));
+      // unlock-probe.sol cannot run at a block before Uniswap v4 existed.
+      if (!trade && facts.block !== null && wethPool) trade = await simulateTrade(client, token, wethPool);
       if (trade) Object.assign(facts, trade);
     })()),
   ]);

@@ -99,7 +99,7 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   } else if (money < LIMITS.deadPoolUsd && othersUnchecked) {
     missing(`The pools we can read hold only ${usd(money)}, and we could not check whether there are others.`);
   } else if (money < LIMITS.deadPoolUsd) {
-    add('high', money < 1 ? 'Its main pool is empty, so there is nothing to sell into.' : `Its main pool holds only ${usd(money)}${by}, so there is almost nothing to sell into.`);
+    add('high', money < 1 ? 'There is no money in its main pool, so there is nothing to sell into.' : `Its main pool holds only ${usd(money)}${by}, so there is almost nothing to sell into.`);
   } else if (isNew && money < LIMITS.smallPoolUsd) {
     judgedNew = true;
     add('high', `It has traded for ${days(m.poolAgeDays!)} with ${usd(money)} in its main pool${by}. Most new, small pools turn out to be scams.`);

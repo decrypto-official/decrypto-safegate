@@ -14,10 +14,10 @@ Who the team are and what they intend, who really holds a key, private agreement
 
 - **A patient or well-funded scam.** On the [benchmark](benchmark/README.md), 11 of 13 rug pulls were called high risk just before they happened. The two called only "Be careful" had the most money in them.
 - **Good coins that are new.** The same rule that catches rugs also flagged 8 of 25 coins that were not rugs, two days after their pool first held $100,000.
-- **Pools we do not look at.** On Ethereum only Uniswap v2 and v3, paired with WETH, USDC, USDT or DAI. A token whose money is elsewhere reads "Not enough data", or wrongly "High risk" when it has a nearly empty pool where we do look. Uniswap v4 and Curve are the common cases.
-- **The test sale happens in the same block as the purchase.** A token that makes buyers wait before selling fails it, although it may be sellable later. So does one that rounds its balances, such as stETH.
+- **Pools we do not look at.** On Ethereum we read Uniswap v2, v3 and v4. A token whose money is mostly elsewhere, on Curve for example, reads "Not enough data". So does one in a v4 pool that was opened in an unusual way, because its settings cannot be looked up.
+- **The test sale happens in the same block as the purchase.** A token that makes buyers wait before selling fails it, although it may be sellable later.
 - **Lockers.** A locked pool counts as secured, without reading when the lock ends.
-- **On Solana, other people's data.** DexScreener and RugCheck supply the trading facts and nothing cross-checks them. No sale is simulated.
+- **On Solana, other people's data.** DexScreener and RugCheck supply the trading facts, except on pump.fun's launch curve, and nothing cross-checks them. No sale is simulated.
 
 ## 4. Holder concentration is not our own reading
 

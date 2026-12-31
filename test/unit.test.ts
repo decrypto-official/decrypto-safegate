@@ -601,8 +601,8 @@ describe('the scorer', () => {
     expect(result.limitations.some((l) => /two thirds/.test(l))).toBe(false);
   });
 
-  it('carries methodology 0.4.1', () => {
-    expect(score({ ...input, signals: [] }).methodologyVersion).toBe('0.4.1');
+  it('carries methodology 0.5.0', () => {
+    expect(score({ ...input, signals: [] }).methodologyVersion).toBe('0.5.0');
   });
 });
 

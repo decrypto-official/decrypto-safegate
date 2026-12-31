@@ -1,6 +1,6 @@
 # Methodology
 
-**Version 0.4.1.** Every score names the version it was computed under. This document exists so that a stranger can recompute any Safegate result by hand, disagree with it precisely, and be right.
+**Version 0.5.0.** Every score names the version it was computed under. This document exists so that a stranger can recompute any Safegate result by hand, disagree with it precisely, and be right.
 
 A report has two layers. The **verdict** (§2) answers "should I worry?" with reasons. The **three axes** (§3 to §7) underneath it measure what the token's code allows. Neither predicts anything, and nothing in either means safe.
 
@@ -23,7 +23,7 @@ One level, and every reason for it. `src/scoring/verdict.ts` is the whole rule s
 | Check | High risk | Caution |
 |---|---|---|
 | Test purchase and sale (Ethereum) | the sale fails, or 30% or more is lost | 5% or more is lost |
-| Money in the main pool | under $10,000 | under $100,000 |
+| Money in the main pool, ours or DexScreener's figure, whichever is larger | under $10,000 | under $100,000 |
 | New and small pool | under 30 days old and under $500,000 | |
 | Age | | under 180 days |
 | Hidden supply (Ethereum) | the pool holds more than 101% of the reported total supply | |
@@ -32,11 +32,15 @@ One level, and every reason for it. `src/scoring/verdict.ts` is the whole rule s
 | Price over 7 days (Ethereum) | | doubled, or halved |
 | Powers on the control and exit axes | | any that is `PRESENT`, or a `dictionaryGaps` entry |
 
-**Checks that decide.** If one of these is missing and nothing is high risk, the level is `unknown`: finding a pool, its size, its age, every control and exit capability, and a finished code scan. On Ethereum also the test sale and the hidden-supply check. Unread holder concentration is listed but does not decide. It is never read on Ethereum. Two checks are left out without a word when there is nothing to read: pool shares on Uniswap v3, and the 7-day price of a younger pool.
+**Checks that decide.** If one of these is missing and nothing is high risk, the level is `unknown`: finding a pool, its size, its age, every control and exit capability, and a finished code scan. On Ethereum also the test sale, the hidden-supply check, and being able to read the main pool ourselves. Unread holder concentration is listed but does not decide. It is never read on Ethereum. Two checks are left out without a word when there is nothing to read: pool shares on Uniswap v3, and the 7-day price of a younger pool.
 
-**The pool figure counts only the other side**, doubled. A token's own side is priced by the token, so a dead coin can show millions of dollars of itself.
+**The main pool** is the one with the most money. On Ethereum we read Uniswap v2, v3 and v4 pools against ETH, WETH, USDC, USDT and DAI. DexScreener lists the rest, with a size, so that a token whose money is elsewhere is not called empty. When the largest pool is one we cannot read, its size can still make the level `high`, but never better than `unknown`.
 
-**The test trade** runs inside one read-only `eth_call`. The node is asked to imagine our code and some ETH at an empty address, buy 0.01 ETH of the token there and sell it again. Nothing is sent. The code is `src/sources/trade-probe.sol`. It needs a pool against WETH, which is the main pool or holds at least $10,000. A sale that works for us today can still be blocked for you tomorrow.
+**The pool figure counts only the other side**, doubled. A token's own side is priced by the token, so a dead coin can show millions of dollars of itself. On Uniswap v4 every pool shares one contract, so there is no balance to look up. There we ask what the pool would pay out for selling into it until the price has fallen a hundredfold.
+
+**Age** is that of the oldest pool that holds at least $1,000 now, ours or DexScreener's.
+
+**The test trade** runs inside one read-only `eth_call`. The node is asked to imagine our code at an empty address, buy 0.01 ETH or $30 of the token in its main pool, and sell it again. Nothing is sent. The code is `src/sources/trade-probe.sol` for pools against WETH, and `src/sources/unlock-probe.sol` for the rest. A sale that works for us today can still be blocked for you tomorrow.
 
 `metadata-mutability` is left out of the verdict, because every Solana token in the registry has it.
 
@@ -116,7 +120,7 @@ Guessing a token's type would be gamed at once: name a token "USD Yield Vault" a
 
 The three axes rest only on our own readings from public nodes, on both chains.
 
-So do the verdict's trading facts on Ethereum: pools, burned or locked shares, age and the test trade. On Solana, liquidity and age come from DexScreener and holders from RugCheck. `market.sources` says which on every score. When one is down, its figures are null.
+So do the verdict's trading facts on Ethereum: pools, burned or locked shares, age and the test trade. DexScreener adds three things there: which Uniswap v4 pools exist, the size of pools we cannot read (`largestUnreadPoolUsd`), and the age of a token that is older elsewhere. On Solana, liquidity and age come from DexScreener and holders from RugCheck. The exception is pump.fun's launch curve, where most new tokens start, which we read ourselves. `market.sources` says which on every score. When one is down, its figures are null.
 
 `disagreements` is reserved for cross-checking a reading against a third party. Nothing fills it yet. `incident` is the literal `insufficient-data`: we do not read transaction history, and a 0 there would look like a clean record.
 
@@ -132,6 +136,7 @@ So do the verdict's trading facts on Ethereum: pools, burned or locked shares, a
 
 What moved in each is in [UPDATE.md](UPDATE.md). How to change this document is in [CONTRIBUTING.md](CONTRIBUTING.md) §4.
 
+- **0.5.0** (2026-12-31). The verdict judges the largest pool, wherever it is, and reads Uniswap v4.
 - **0.4.1** (2026-12-28). Verdict sentences reworded. No rule changed.
 - **0.4.0** (2026-12-28). The verdict.
 - **0.3.0** (2026-09-14). `metadata-mutability` is read on Ethereum.

@@ -1,8 +1,30 @@
 # Update log
 
-Newest first: what changed, which scores moved, what was not done. Rules for entries are in [CONTRIBUTING.md](CONTRIBUTING.md) §2. The methodology's own version, currently 0.4.1, is explained in [METHODOLOGY.md](METHODOLOGY.md).
+Newest first: what changed, which scores moved, what was not done. Rules for entries are in [CONTRIBUTING.md](CONTRIBUTING.md) §2. The methodology's own version, currently 0.5.0, is explained in [METHODOLOGY.md](METHODOLOGY.md).
 
 Entries before 0.8.0 were condensed on 2026-12-31. The [full original text](https://github.com/decrypto-official/decrypto-safegate/blob/ae2e9b5aec1e9d4ab825c40b32daa63e89d2bcfd/UPDATE.md) stays in git.
+
+---
+
+## 0.10.0, 2026-12-31. Methodology 0.5.0
+
+We called some tokens empty whose money was in a Uniswap v4 pool, which we did not read.
+
+- **Uniswap v4 is read**, pools with hooks included. On 16 real pools our size is 0.90 to 1.00 of DexScreener's, counted the same way.
+- **The test sale runs in the main pool, whatever it trades against.** It used to need WETH. It no longer runs in a side pool, where a failure says little: stETH failed there and read "High risk".
+- **A token whose largest pool we cannot read** is judged on DexScreener's size for it, and is never better than "Not enough data".
+- **pump.fun launch curves are read** on Solana, so a token minutes old gets an answer.
+
+| 218 tokens traded on 2026-12-31 | 0.9.1 | 0.10.0 |
+|---|---|---|
+| Not enough data | 91 | 20 |
+| High risk | 75 | 135 |
+| Be careful | 37 | 49 |
+| No major red flags | 14 | 13 |
+
+Of the tokens that were "High risk", 6 are now "Be careful" and 1 is "Not enough data". 67 brand-new or empty tokens went from "Not enough data" to "High risk". One address was refused both times. The benchmark is unchanged at 20 on 38 coins: none of its blocks is recent enough for v4.
+
+**Not done:** Curve, Balancer and pools against other coins are not read. No benchmark covers v4 or Solana.
 
 ---
 
