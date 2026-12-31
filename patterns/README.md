@@ -8,4 +8,4 @@ One file reads every token of that shape. Thousands of tokens share `Ownable`, s
 
 To add one, copy the closest existing file, then follow [CONTRIBUTING.md](../CONTRIBUTING.md) §5. `schema.json` describes the format, and `npm run validate` checks it.
 
-A shape no pattern reads is never "safe". It shows as `UNKNOWN`, or as a function we could not read. See [METHODOLOGY.md](../METHODOLOGY.md) §6 and §7.
+Not finding a power is not proof that nobody has it. A contract of a shape no pattern knows can read as `ABSENT`. The scan for functions we cannot read is there to catch that, and [LIMITATIONS.md](../LIMITATIONS.md) §5 says where it fails.

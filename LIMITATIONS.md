@@ -13,9 +13,9 @@ Who the team are and what they intend, who really holds a key, private agreement
 ## 3. What the verdict misses
 
 - **A patient or well-funded scam.** On the [benchmark](benchmark/README.md), 11 of 13 rug pulls were called high risk just before they happened. The two called only "Be careful" had the most money in them.
-- **Good coins that are new.** The same rule that catches rugs also flagged 8 of 25 coins that were not rugs, when they were two days old.
-- **Pools we do not look at.** On Ethereum only Uniswap v2 and v3, paired with WETH, USDC, USDT or DAI. A token that trades elsewhere reads "Not enough data".
-- **The test sale happens in the same block as the purchase.** A token that makes buyers wait before selling fails it, although it may be sellable later.
+- **Good coins that are new.** The same rule that catches rugs also flagged 8 of 25 coins that were not rugs, two days after their pool first held $100,000.
+- **Pools we do not look at.** On Ethereum only Uniswap v2 and v3, paired with WETH, USDC, USDT or DAI. A token whose money is elsewhere reads "Not enough data", or wrongly "High risk" when it has a nearly empty pool where we do look. Uniswap v4 and Curve are the common cases.
+- **The test sale happens in the same block as the purchase.** A token that makes buyers wait before selling fails it, although it may be sellable later. So does one that rounds its balances, such as stETH.
 - **Lockers.** A locked pool counts as secured, without reading when the lock ends.
 - **On Solana, other people's data.** DexScreener and RugCheck supply the trading facts and nothing cross-checks them. No sale is simulated.
 
@@ -30,6 +30,8 @@ We read the contract shapes we know. A capability no pattern reads is `UNKNOWN` 
 As a second line of defence we scan the token's code for privileged functions no pattern reads, and publish them as `dictionaryGaps`. That scan matches a table of names we thought to include. **A token using an admin pattern we have never seen can still under-report its capabilities.** On Solana the scan covers the mint's extension list, which is complete, so an unknown extension is always reported. A mint's relationship to any other program is outside what the extension list can tell us.
 
 Some gaps cannot be closed. DAI keeps its list of minters in a form with no fixed place to read, so that gap is on every DAI report.
+
+**Code behind a forwarder we do not follow** is not read at all. stETH can be upgraded, through a kind of proxy we do not know, and we report that as absent.
 
 **The weakest reading in the project** is `ABSENT` for metadata mutability on Ethereum. It rests on our list of functions that can rename a token. One missing from the list makes a token read as unable to change its name when it can. That has happened: a sweep of live tokens in September 2026 found several. `npm run sweep` measures it again.
 

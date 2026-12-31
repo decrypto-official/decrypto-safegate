@@ -21,7 +21,7 @@ import { analyse } from '../src/pipeline.js';
 import { loadPatterns, PatternLoadError } from '../src/patterns/resolve.js';
 import { loadRegistry, findEntry, RegistryLoadError } from '../src/registry/lookup.js';
 import { findDataDir, clearDataDirCache } from '../src/data-root.js';
-import { RpcClient, DEFAULT_EVM_ENDPOINTS, DEFAULT_SOLANA_ENDPOINTS } from '../src/sources/rpc.js';
+import { RpcClient, ARCHIVE_EVM_ENDPOINTS, DEFAULT_EVM_ENDPOINTS, DEFAULT_SOLANA_ENDPOINTS } from '../src/sources/rpc.js';
 import { fetchMint } from '../src/sources/solana.js';
 
 const TIMEOUT = 60_000;
@@ -60,6 +60,12 @@ describeLive('every endpoint in the failover list can do the whole job', () => {
     for (const [method, params] of READS) {
       expect(await client.call(method, params), `${endpoint} ${method}`).toMatch(/^0x/);
     }
+  });
+
+  it.each(ARCHIVE_EVM_ENDPOINTS)('%s, for a past block', { timeout: TIMEOUT, retry: 2 }, async (endpoint) => {
+    const client = new RpcClient({ endpoints: [endpoint], block: 13_500_000 });
+    const supply = await client.call('eth_call', [{ to: UNI_ETH, data: '0x18160ddd' }, client.blockTag]);
+    expect(supply).toBe('0x0000000000000000000000000000000000000000033b2e3c9fd0803ce8000000');
   });
 
   it.each(DEFAULT_SOLANA_ENDPOINTS)('%s', { timeout: TIMEOUT, retry: 2 }, async (endpoint) => {
@@ -1204,7 +1210,9 @@ describe('the documents match the code', () => {
     const read = (file: string) => readFile(join(REPO_ROOT, file), 'utf8');
 
     const root = JSON.parse(await read('package.json')).version;
-    expect(JSON.parse(await read('apps/web/package.json')).version).toBe(root);
+    for (const file of ['apps/web/package.json', 'package-lock.json', 'apps/web/package-lock.json']) {
+      expect(JSON.parse(await read(file)).version, file).toBe(root);
+    }
 
     const updates = await read('UPDATE.md');
     expect(updates.match(/^## (\d+\.\d+\.\d+)/m)?.[1], 'newest UPDATE.md entry').toBe(root);
@@ -1228,10 +1236,17 @@ describe('the documents match the code', () => {
           throw new Error(`${file} links to ${target}, which does not exist`);
         });
       }
-      // "CONTRIBUTING.md §4", "[METHODOLOGY.md](../METHODOLOGY.md) §6"
-      for (const [, name, section] of text.matchAll(/\b(METHODOLOGY|LIMITATIONS|CONTRIBUTING)(?:\.md)?[\])`(./A-Za-z]* §(\d+)/g)) {
-        const target = await readFile(join(REPO_ROOT, `${name}.md`), 'utf8');
-        expect(target, `${file} refers to ${name} §${section}`).toMatch(new RegExp(`^## ${section}\\. `, 'm'));
+      // "CONTRIBUTING.md §4", "[METHODOLOGY.md](../METHODOLOGY.md) §6 and §7",
+      // and a bare "§4", which means this same document.
+      const own = file.replace('.md', '');
+      let named = own;
+      for (const [, name, section] of text.matchAll(/\b(METHODOLOGY|LIMITATIONS|CONTRIBUTING)\b|§(\d+)|\n/g)) {
+        if (name) named = name;
+        else if (!section) named = own;
+        else {
+          const target = await readFile(join(REPO_ROOT, `${named}.md`), 'utf8');
+          expect(target, `${file} refers to ${named} §${section}`).toMatch(new RegExp(`^## ${section}\\. `, 'm'));
+        }
       }
     }
   });

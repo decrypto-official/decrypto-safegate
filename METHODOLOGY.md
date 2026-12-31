@@ -6,7 +6,7 @@ A report has two layers. The **verdict** (§2) answers "should I worry?" with re
 
 ## 1. Two rules
 
-- **Absence is never safety.** What we could not check is `UNKNOWN`. It is shown, and it never counts as good news.
+- **Absence is never safety.** What we could not check never counts as good news.
 - **No bare score.** The verdict comes with its reasons, and an axis with its coverage, in the page, the API and the CLI.
 
 ## 2. The verdict
@@ -26,17 +26,17 @@ One level, and every reason for it. `src/scoring/verdict.ts` is the whole rule s
 | Money in the main pool | under $10,000 | under $100,000 |
 | New and small pool | under 30 days old and under $500,000 | |
 | Age | | under 180 days |
-| Hidden supply (Ethereum) | the pool holds more than the reported total supply | |
+| Hidden supply (Ethereum) | the pool holds more than 101% of the reported total supply | |
 | Pool shares burned or in a known locker (Uniswap v2) | | under 80%, while under 180 days old |
 | Ten largest holders, pools left out (Solana) | 80% or more | 50% or more |
 | Price over 7 days (Ethereum) | | doubled, or halved |
 | Powers on the control and exit axes | | any that is `PRESENT`, or a `dictionaryGaps` entry |
 
-**Checks that decide.** If one of these is missing and nothing is high risk, the level is `unknown`: finding a pool, its size, its age, every control and exit capability, and a finished code scan. On Ethereum also the test sale and the hidden-supply check. Two unread checks are listed but do not decide: holder concentration, which is never read on Ethereum, and pool shares on Uniswap v3.
+**Checks that decide.** If one of these is missing and nothing is high risk, the level is `unknown`: finding a pool, its size, its age, every control and exit capability, and a finished code scan. On Ethereum also the test sale and the hidden-supply check. Unread holder concentration is listed but does not decide. It is never read on Ethereum. Two checks are left out without a word when there is nothing to read: pool shares on Uniswap v3, and the 7-day price of a younger pool.
 
 **The pool figure counts only the other side**, doubled. A token's own side is priced by the token, so a dead coin can show millions of dollars of itself.
 
-**The test trade** runs inside one read-only `eth_call`. The node is asked to imagine our code and some ETH at an empty address, buy 0.01 ETH of the token there and sell it again. Nothing is sent. The code is `src/sources/trade-probe.sol`.
+**The test trade** runs inside one read-only `eth_call`. The node is asked to imagine our code and some ETH at an empty address, buy 0.01 ETH of the token there and sell it again. Nothing is sent. The code is `src/sources/trade-probe.sol`. It needs a pool against WETH, which is the main pool or holds at least $10,000. A sale that works for us today can still be blocked for you tomorrow.
 
 `metadata-mutability` is left out of the verdict, because every Solana token in the registry has it.
 
@@ -50,7 +50,7 @@ The axes are built from seven capabilities. Each gets one state:
 |---|---|
 | `PRESENT` | The capability exists and nothing on record justifies it. |
 | `EXPECTED` | It exists, and a reviewed registry entry justifies it for this exact address. |
-| `ABSENT` | We looked, and it is not there. |
+| `ABSENT` | We looked where we know to look, and did not find it. |
 | `UNKNOWN` | We could not determine it, or no pattern reads it on this chain. |
 
 Several patterns can look for one capability, and any hit wins. The usual proxy slot says USDC cannot be upgraded; an older slot says it can, and that is the truth.
@@ -81,11 +81,11 @@ coverage = resolved signals / applicable signals
 
 Higher is worse. `UNKNOWN` is in neither half of the axis, and lowers coverage instead. `EXPECTED` counts below the line and not above it: the capability is real, and the registry says why it is there. An axis with nothing resolved says `assessed: false` and shows as n/a, never as 0.
 
-All seven capabilities are applicable to every token on every chain. Below 60% coverage, a warning is put first in the limitations.
+All seven capabilities are applicable to every token on every chain. Below 60% coverage, a warning is added to the limitations.
 
 ## 6. Reading a capability
 
-**A pattern** says where to look on one contract shape: a storage slot, a function, an account field, or a Token-2022 extension. It declares what counts as a hit. With `non-empty-value` the returned value decides: `owner()` returning zero means renounced. With `call-success` the function existing decides: `paused()` returning false still proves there is a pause switch.
+**A pattern** says where to look on one contract shape: a storage slot, a function, an account field, or a Token-2022 extension. It declares what counts as a hit. With `non-empty-value` the returned value decides: `owner()` returning zero means renounced, and a fee of 0 means no fee. With `call-success` the function existing decides: `paused()` returning false still proves there is a pause switch.
 
 **Empty return data is not an answer.** Some contracts answer every function with nothing, WETH9 among them. That reads as "function not present".
 
@@ -94,15 +94,15 @@ All seven capabilities are applicable to every token on every chain. Below 60% c
 **Two absences are read without a pattern finding anything:**
 
 - **Solana, legacy Token program.** A capability that only exists as a Token-2022 extension is `ABSENT`. The program has no mechanism for it. This is proof.
-- **Ethereum, `metadata-mutability` only.** It is `ABSENT` when the code cannot be replaced and contains none of the functions we know that change a name, symbol or balance factor. This is weaker: the code is fully listed, but our list of such functions can be incomplete. `npm run sweep` re-measures it. Where the code can be replaced, or part of it could not be read, the answer is `UNKNOWN`.
+- **Ethereum, `metadata-mutability` only.** It is `ABSENT` when the code cannot be replaced and contains none of the functions we know that change a name, symbol or balance factor. This is weaker: the code is fully listed, but our list of such functions can be incomplete. `npm run sweep` re-measures it. The answer is `UNKNOWN` when the code can be replaced, when part of it could not be read, when it has none of a token's own functions (so the real code is somewhere else), or when it does contain such a function, which is then listed as a gap.
 
 ## 7. Functions no pattern reads: `dictionaryGaps` and `gapScan`
 
-A contract can have a privileged function we do not know how to read. On Ethereum we list every function in its bytecode, and in the implementation behind a proxy, and compare them with a table of privileged ones. A beacon proxy is not followed. On Solana we compare the mint's extension list. What no pattern accounts for is published as `dictionaryGaps`.
+A contract can have a privileged function we do not know how to read. On Ethereum we list every function in its bytecode and compare them with a table of privileged ones. Behind a proxy we read the implementation too, for the two proxy kinds whose storage slot we know: EIP-1967 and the older zeppelinos. Beacon proxies, minimal clones and other forwarders are not followed. On Solana we compare the mint's extension list. What no pattern accounts for is published as `dictionaryGaps`.
 
 **This is reported and never scored** on the axes: knowing a function exists is not knowing who may use it. It does ask for caution in the verdict.
 
-A setter whose getter answered "nobody" is explained and not listed: after `owner()` answers zero, `transferOwnership` cannot be called again.
+A function is not listed when the same power was already found another way. Nor is a setter whose getter answered "nobody": after `owner()` answers zero, `transferOwnership` cannot be called again.
 
 `gapScan` says whether the scan `ran`, `failed`, or was `not-applicable`. An empty list only reassures when it says `ran`.
 
@@ -116,7 +116,7 @@ Guessing a token's type would be gamed at once: name a token "USD Yield Vault" a
 
 The three axes rest only on our own readings from public nodes, on both chains.
 
-So do the verdict's trading facts on Ethereum: pools, burned or locked shares, age and the test trade, from chain state at one block. On Solana, liquidity and age come from DexScreener and holders from RugCheck. `market.sources` says which on every score. When one is down, its figures are null, and the verdict treats null as unknown.
+So do the verdict's trading facts on Ethereum: pools, burned or locked shares, age and the test trade. On Solana, liquidity and age come from DexScreener and holders from RugCheck. `market.sources` says which on every score. When one is down, its figures are null.
 
 `disagreements` is reserved for cross-checking a reading against a third party. Nothing fills it yet. `incident` is the literal `insufficient-data`: we do not read transaction history, and a 0 there would look like a clean record.
 
@@ -124,7 +124,7 @@ So do the verdict's trading facts on Ethereum: pools, burned or locked shares, a
 
 `src/scoring/` is pure: no network, files, clock or randomness. The same input and version give byte-identical output.
 
-`inputSnapshotHash` can be recomputed from the observations in the score: every on-chain one as `[capability, patternId or null, value]`, with a failed read as `"unavailable"`, sorted by capability then pattern id, serialised as JSON, SHA-256, first 32 hex characters. Trading facts are not in it, because they change every minute.
+`inputSnapshotHash` can be recomputed from the observations in the score: every on-chain one as `[capability, patternId or null, value]`, sorted by capability then pattern id, serialised as JSON, SHA-256, then `sha256:` and the first 32 hex characters. An observation without a `value` is written as `"unavailable"`, whatever its `read` says. Trading facts are not in it, because they change every minute.
 
 `safegate verify <score.json>` checks the hash, the verdict, the axes, the coverage and the limitations from the file alone. Across methodology versions it checks only the hash. `--live` reads the chain again and lists what changed.
 
