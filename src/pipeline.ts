@@ -272,30 +272,32 @@ async function readImplementations(
     return code;
   };
 
-  // First, and alone: nothing in a clone but its target ever runs, so what its
-  // trailing data looks like must not count.
   const clone = cloneTarget(bytecode);
   if (clone) {
     const code = await follow(clone);
     if (code !== null) implementations[0]!.permanent = !delegates(code);
-  } else {
-    for (const address of implementationAddresses(patterns, patternReads)) await follow(address);
   }
+  // Also behind a clone, whose target can itself hand calls on.
+  for (const address of implementationAddresses(patterns, patternReads)) await follow(address);
 
-  const codes = (): string[] => [...(clone ? [] : [bytecode]), ...implementations.map((i) => i.bytecode)];
-  if (!clone && !codes().some(isTokenCode)) {
-    // A beacon holds the address of the code, for many proxies at once.
-    const beacon = patternReads.find((o) => o.patternId === 'proxy-beacon' && isPositive(o.value))?.value;
-    const answer = typeof beacon === 'string' ? await ethCall(client, beacon, '0x5c60da1b').catch(() => null) : null;
+  // A beacon holds the address of the code, for many proxies at once.
+  const beacon = patternReads.find((o) => o.patternId === 'proxy-beacon' && isPositive(o.value))?.value;
+  if (typeof beacon === 'string') {
+    const answer = await ethCall(client, beacon, '0x5c60da1b').catch(() => null);
     const address = answer?.ok ? wordToAddress(answer.data) : null;
     if (address) await follow(address);
+    else unread = true;
   }
-  if (!codes().some(isTokenCode)) unread = true;
+
+  // Nothing in a clone but its target ever runs, so what its trailing data looks
+  // like must not count.
+  const codes = [...(clone ? [] : [bytecode]), ...implementations.map((i) => i.bytecode)];
+  if (!codes.some(isTokenCode)) unread = true;
 
   // Recent Vyper keeps function names in a table that our scan cannot see. The sign:
   // the token answers a function that is nowhere in the code we scanned.
   const TOTAL_SUPPLY = '0x18160ddd';
-  if (!unread && !codes().some((code) => extractSelectors(code).has(TOTAL_SUPPLY))) {
+  if (!unread && !codes.some((code) => extractSelectors(code).has(TOTAL_SUPPLY))) {
     const answer = await ethCall(client, token, TOTAL_SUPPLY).catch(() => null);
     unread = answer === null || (answer.ok && answer.data.length >= 66);
   }

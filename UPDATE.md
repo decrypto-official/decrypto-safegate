@@ -13,7 +13,7 @@ Some tokens keep their code in another contract. When we did not follow them the
 - **We follow four more kinds**: minimal clones, beacons, and contracts that name the code they use through `implementation()`, such as stETH, or `erc20Impl()`, such as GUSD.
 - **When we cannot find the token's own code**, the scan counts as failed and the verdict is "Not enough data" at best.
 - **`stop()` and `confirmPrint()`** are now recognised as control functions.
-- **A bad test sale** no longer makes a token "High risk" when its larger pool is one we could not value, unless the token is under 30 days old.
+- **A failed test sale** is always stated, also when it may have happened in a side pool. For a token under 30 days old it is always "High risk".
 
 Of 147 Ethereum tokens, 9 read differently (`docs/samples/code-scan-147-2026-12.json`):
 

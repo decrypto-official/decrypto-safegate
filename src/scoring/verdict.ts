@@ -80,11 +80,13 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
   const by = mainPoolUnread ? ' by a price site\u2019s figure' : '';
   /** The list of pools did not answer, so the one we read may be a side pool. */
   const othersUnchecked = chain === 'ethereum' && m.block === null && m.largestUnreadPoolUsd == null;
-  // Is there a larger pool that we could not value? Not asked of a new token, for
-  // which anyone could list a pool full of nothing. New ones are simply empty.
+  // Ours are nearly empty. Is there a larger pool that we could not value? Asked only
+  // then, and not of a new token: anyone can list a pool against a coin they made up,
+  // and a token that cannot be sold must not get out of "high" that way.
+  const nearlyEmpty = money !== null && money < LIMITS.deadPoolUsd;
   const provenNew = (m.poolAgeDays ?? m.firstListedDays ?? Infinity) < LIMITS.newPoolDays;
-  const biggerExists = m.unvaluedPool === true && !provenNew;
-  const biggerPossible = m.unvaluedPool === null && m.poolAgeDays !== null && !young;
+  const biggerExists = nearlyEmpty && m.unvaluedPool === true && !provenNew;
+  const biggerPossible = nearlyEmpty && m.unvaluedPool === null && m.poolAgeDays !== null && !young;
   const mayBeSidePool = (othersUnchecked && !provenNew) || biggerExists || biggerPossible;
 
   // Can you get out?
@@ -113,9 +115,9 @@ export function verdict({ chain, signals, dictionaryGaps, gapScan, market: m }: 
     missing('We found no pool we can read, so we could not check trading.');
   } else if (money < LIMITS.deadPoolUsd && othersUnchecked) {
     missing(`The pools we can read hold only ${usd(money)}, and we could not check whether there are others.`);
-  } else if (money < LIMITS.deadPoolUsd && biggerExists) {
+  } else if (biggerExists) {
     missing(`The pools we could value hold only ${usd(money)}, but a price site lists a larger one that we could not value.`);
-  } else if (money < LIMITS.deadPoolUsd && biggerPossible) {
+  } else if (biggerPossible) {
     missing(`The pools we could value hold only ${usd(money)}, and we could not check whether there is a larger one.`);
   } else if (money < LIMITS.deadPoolUsd) {
     add('high', money < 1 ? 'We found no money in any pool we could value, so there may be nothing to sell into.' : `The largest pool we could value holds only ${usd(money)}${by}, so there may be almost nothing to sell into.`);

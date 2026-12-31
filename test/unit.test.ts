@@ -967,6 +967,27 @@ describe('an absence needs a surface that was actually read', () => {
       expect(result.dictionaryGaps).toHaveLength(1);
     });
 
+    it('follows the code behind the target of a clone too', async () => {
+      const BEHIND = '0x' + 'cd'.repeat(20);
+      const result = await scoreWith((method, params) => {
+        if (method === 'eth_getCode') return { [TARGET]: codeDispatching(TOKEN) + 'f4', [BEHIND]: codeDispatching([MINT]) }[params[0].toLowerCase() as string] ?? CLONE;
+        if (method === 'eth_getStorageAt') return ZERO_WORD;
+        return params[0].data === '0x5c60da1b' ? '0x' + BEHIND.slice(2).padStart(64, '0') : '0x';
+      });
+      expect(result.dictionaryGaps).toHaveLength(1);
+    });
+
+    it('opens a beacon even when the token has functions of its own', async () => {
+      const BEACON = '0x' + 'be'.repeat(20);
+      const read = (answer: string) => scoreWith((method, params) => {
+        if (method === 'eth_getCode') return params[0].toLowerCase() === TARGET ? codeDispatching([MINT]) : codeDispatching(TOKEN);
+        if (method === 'eth_getStorageAt') return params[1].startsWith('0xa3f0ad74') ? '0x' + BEACON.slice(2).padStart(64, '0') : ZERO_WORD;
+        return params[0].to?.toLowerCase() === BEACON ? answer : '0x';
+      });
+      expect((await read('0x' + TARGET.slice(2).padStart(64, '0'))).dictionaryGaps).toHaveLength(1);
+      expect((await read('0x')).gapScan).toBe('failed');
+    });
+
     it('says the scan failed, and gives no clean verdict, when it cannot find the code', async () => {
       const result = await scoreWith((method) => {
         if (method === 'eth_getCode') return '0x6000f4';

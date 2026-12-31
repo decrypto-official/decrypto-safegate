@@ -43,7 +43,7 @@ One level, and every reason for it. `src/scoring/verdict.ts` is the whole rule s
 
 **Age** is that of the oldest pool that holds at least $1,000 now, among our four largest and those DexScreener lists. The main pool counts whatever it holds. Trading in a pool we cannot value is not seen, so the real age can be higher, and the sentence says "at least" or "only".
 
-When we cannot tell whether a larger pool exists, or know that one does, a failed test sale, or a loss of 30% or more, makes the level `unknown` and not `high`. A side pool can fail for reasons of its own. For a token under 30 days old it stays `high`.
+A failed test sale, or a loss of 30% or more, makes the level `unknown` and not `high` when it may have happened in a side pool, which can fail for reasons of its own. That is when DexScreener does not answer, or when our pools hold under $10,000 and a larger one exists or may exist. For a token under 30 days old it stays `high`.
 
 **The test trade** runs inside one read-only `eth_call`. The node is asked to imagine our code at an empty address, buy 0.01 ETH or $30 of the token in its main pool, and sell it again. Nothing is sent. The code is `src/sources/trade-probe.sol` for pools against WETH, and `src/sources/unlock-probe.sol` for the rest. On v4 it copies a real sale: through the address of Uniswap's router, for a stranger who asks for the trade and holds the tokens, swapping first and paying second. It fails if anyone is left owing the exchange. A sale that works for us today can still be blocked for you tomorrow.
 
@@ -141,7 +141,7 @@ So do the verdict's trading facts on Ethereum: pools, burned or locked shares, a
 
 What moved in each is in [UPDATE.md](UPDATE.md). How to change this document is in [CONTRIBUTING.md](CONTRIBUTING.md) §4.
 
-- **0.5.1** (2026-12-31). A bad test sale is not held against a token whose larger pool we could not value.
+- **0.5.1** (2026-12-31). A failed sale in what may be a side pool is stated in the verdict, and held against tokens under 30 days old.
 - **0.5.0** (2026-12-31). The verdict judges the largest pool, wherever it is, and reads Uniswap v4.
 - **0.4.1** (2026-12-28). Verdict sentences reworded. No rule changed.
 - **0.4.0** (2026-12-28). The verdict.

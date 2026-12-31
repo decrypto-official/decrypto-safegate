@@ -110,7 +110,8 @@ describe('the verdict', () => {
       const side = { liquidityUsd: 900, largestUnreadPoolUsd: 0, unvaluedPool: true };
       expect(verdict(input({}, { ...side, sellWorks: false })).level).toBe('unknown');
       expect(verdict(input({}, { ...side, roundTripLossPct: 45 })).level).toBe('unknown');
-      expect(verdict(input({}, { ...side, liquidityUsd: 27_000, roundTripLossPct: 99 })).level).toBe('unknown');
+      // With real money in our pool a listing against a made-up coin is no excuse.
+      expect(verdict(input({}, { ...side, liquidityUsd: 200_000, sellWorks: false })).level).toBe('high');
       expect(verdict(input({}, { ...side, unvaluedPool: false, sellWorks: false })).level).toBe('high');
       expect(verdict(input({}, { ...side, poolAgeDays: 3, sellWorks: false })).level).toBe('high');
     });
