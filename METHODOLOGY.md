@@ -68,7 +68,7 @@ Each capability counts towards one axis, the one where it does the most damage.
 | `mint-authority` | control | 10 | `minter()`, MintableToken, capped schedule, Circle's `masterMinter()` | mint authority |
 | `freeze-authority` | control | 10 | three spellings of the blacklist getter | freeze authority |
 | `admin-authority` | control | 8 | Ownable, DSAuth, AccessControl, timelock, proxy admin | Token-2022 confidential transfer authority |
-| `upgradeability` | control | 8 | proxy slots, UUPS | Token-2022 mint close authority |
+| `upgradeability` | control | 8 | proxy slots, UUPS, `implementation()` | Token-2022 mint close authority |
 | `transfer-restriction` | exit | 7 | pausable | Token-2022 permanent delegate, transfer hook |
 | `fee-control` | exit | 5 | Tether's fee switch, launchpad fee totals | Token-2022 transfer fee |
 | `metadata-mutability` | transparency | 1 | balances computed from a factor; absence, see §6 | Metaplex update authority, Token-2022 metadata |
@@ -102,7 +102,7 @@ All seven capabilities are applicable to every token on every chain. Below 60% c
 
 ## 7. Functions no pattern reads: `dictionaryGaps` and `gapScan`
 
-A contract can have a privileged function we do not know how to read. On Ethereum we list every function in its bytecode and compare them with a table of privileged ones. Behind a proxy we read the implementation too, for the two proxy kinds whose storage slot we know: EIP-1967 and the older zeppelinos. Beacon proxies, minimal clones and other forwarders are not followed. On Solana we compare the mint's extension list. What no pattern accounts for is published as `dictionaryGaps`.
+A contract can have a privileged function we do not know how to read. On Ethereum we list every function in its bytecode and compare them with a table of privileged ones. When the code is somewhere else we follow it: through the EIP-1967 and zeppelinos slots, a beacon, an `implementation()` function, or the address written into a minimal clone. If none of the code we end up with has a token's own functions, the scan counts as failed, because we scanned a forwarder and not the token. On Solana we compare the mint's extension list. What no pattern accounts for is published as `dictionaryGaps`.
 
 **This is reported and never scored** on the axes: knowing a function exists is not knowing who may use it. It does ask for caution in the verdict.
 

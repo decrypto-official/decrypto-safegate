@@ -128,8 +128,8 @@ export default async function GuidePage() {
                     <span className="state state-ABSENT">No</span>
                     <div className="under">ABSENT</div>
                   </th>
-                  <td>We looked for it and it is genuinely not there.</td>
-                  <td>The one answer that is actually reassuring.</td>
+                  <td>We looked everywhere we know to look, and did not find it.</td>
+                  <td>Good news, though a power hidden in a way we have never seen would also read as No.</td>
                 </tr>
                 <tr>
                   <th scope="row">
