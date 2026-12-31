@@ -21,7 +21,7 @@ import { analyse } from '../src/pipeline.js';
 import { loadPatterns, PatternLoadError } from '../src/patterns/resolve.js';
 import { loadRegistry, findEntry, RegistryLoadError } from '../src/registry/lookup.js';
 import { findDataDir, clearDataDirCache } from '../src/data-root.js';
-import { RpcClient, DEFAULT_EVM_ENDPOINTS, DEFAULT_SOLANA_ENDPOINTS } from '../src/sources/rpc.js';
+import { RpcClient, ARCHIVE_EVM_ENDPOINTS, DEFAULT_EVM_ENDPOINTS, DEFAULT_SOLANA_ENDPOINTS } from '../src/sources/rpc.js';
 import { fetchMint } from '../src/sources/solana.js';
 
 const TIMEOUT = 60_000;
@@ -60,6 +60,12 @@ describeLive('every endpoint in the failover list can do the whole job', () => {
     for (const [method, params] of READS) {
       expect(await client.call(method, params), `${endpoint} ${method}`).toMatch(/^0x/);
     }
+  });
+
+  it.each(ARCHIVE_EVM_ENDPOINTS)('%s, for a past block', { timeout: TIMEOUT, retry: 2 }, async (endpoint) => {
+    const client = new RpcClient({ endpoints: [endpoint], block: 13_500_000 });
+    const supply = await client.call('eth_call', [{ to: UNI_ETH, data: '0x18160ddd' }, client.blockTag]);
+    expect(supply).toBe('0x0000000000000000000000000000000000000000033b2e3c9fd0803ce8000000');
   });
 
   it.each(DEFAULT_SOLANA_ENDPOINTS)('%s', { timeout: TIMEOUT, retry: 2 }, async (endpoint) => {
@@ -1176,7 +1182,7 @@ describe('an unscanned contract does not read as a clean one', () => {
 /**
  * Documentation that cannot quietly go stale.
  *
- * METHODOLOGY.md §3 lists the capability-to-axis mapping, and LIMITATIONS.md
+ * METHODOLOGY.md §4 lists the capability-to-axis mapping, and LIMITATIONS.md
  * describes what the tool cannot see. Both were briefly wrong after 0.1.4
  * shipped, because the code gained an ability the prose still said it lacked.
  *
@@ -1195,6 +1201,53 @@ describe('the documents match the code', () => {
         methodology.includes(capability),
         `METHODOLOGY.md does not mention ${capability}, so the published mapping is incomplete`
       ).toBe(true);
+    }
+  });
+
+  it('states the same versions everywhere', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const { METHODOLOGY_VERSION } = await import('../src/scoring/model2.js');
+    const read = (file: string) => readFile(join(REPO_ROOT, file), 'utf8');
+
+    const root = JSON.parse(await read('package.json')).version;
+    for (const file of ['apps/web/package.json', 'package-lock.json', 'apps/web/package-lock.json']) {
+      expect(JSON.parse(await read(file)).version, file).toBe(root);
+    }
+
+    const updates = await read('UPDATE.md');
+    expect(updates.match(/^## (\d+\.\d+\.\d+)/m)?.[1], 'newest UPDATE.md entry').toBe(root);
+    expect(updates, 'UPDATE.md header').toContain(`currently ${METHODOLOGY_VERSION}`);
+
+    const methodology = await read('METHODOLOGY.md');
+    expect(methodology).toContain(`**Version ${METHODOLOGY_VERSION}.**`);
+    expect(methodology, 'METHODOLOGY.md version list').toContain(`- **${METHODOLOGY_VERSION}** (`);
+  });
+
+  it('has no broken link or section reference between documents', async () => {
+    const { readFile, access } = await import('node:fs/promises');
+    const documents = [
+      'README.md', 'METHODOLOGY.md', 'LIMITATIONS.md', 'CONTRIBUTING.md', 'CLAUDE.md', 'UPDATE.md',
+      'GOVERNANCE.md', 'DISCLOSURE.md', 'benchmark/README.md', 'patterns/README.md', '.github/pull_request_template.md',
+    ];
+    for (const file of documents) {
+      const text = await readFile(join(REPO_ROOT, file), 'utf8');
+      for (const [, target] of text.matchAll(/\]\((?!https?:|#)([^)#]+)\)/g)) {
+        await access(join(REPO_ROOT, dirname(file), target!)).catch(() => {
+          throw new Error(`${file} links to ${target}, which does not exist`);
+        });
+      }
+      // "CONTRIBUTING.md §4", "[METHODOLOGY.md](../METHODOLOGY.md) §6 and §7",
+      // and a bare "§4", which means this same document.
+      const own = file.replace('.md', '');
+      let named = own;
+      for (const [, name, section] of text.matchAll(/\b(METHODOLOGY|LIMITATIONS|CONTRIBUTING)\b|§(\d+)|\n/g)) {
+        if (name) named = name;
+        else if (!section) named = own;
+        else {
+          const target = await readFile(join(REPO_ROOT, `${named}.md`), 'utf8');
+          expect(target, `${file} refers to ${named} §${section}`).toMatch(new RegExp(`^## ${section}\\. `, 'm'));
+        }
+      }
     }
   });
 
@@ -1228,11 +1281,6 @@ describe('the documents match the code', () => {
 
 /**
  * The gap census.
- *
- * METHODOLOGY.md §7 keeps a question open — should a dictionary gap reduce
- * coverage? — until there are real numbers. The census produces them, so its
- * arithmetic is load-bearing on that decision. Wrong numbers here would argue
- * for the wrong answer, convincingly.
  *
  * The walk itself needs live RPC. `summarise` is pure and is what gets checked.
  */

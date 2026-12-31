@@ -1,7 +1,7 @@
 /**
  * The verdict: one level, and every reason for it.
  *
- * PURE, like the rest of this folder. METHODOLOGY.md §13 is the prose version
+ * PURE, like the rest of this folder. METHODOLOGY.md §2 is the prose version
  * and benchmark/ is where the thresholds are measured.
  *
  * Two rules decide everything here:

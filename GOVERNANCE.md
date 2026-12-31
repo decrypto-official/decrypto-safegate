@@ -20,9 +20,9 @@ Paid services may be built on Safegate, by the maintainer or anyone else, under 
 
 | Decision | Who | How |
 |---|---|---|
-| Pattern additions | Any contributor proposes, maintainer merges | Meets `CONTRIBUTING.md`, passes CI |
-| Registry additions | Any contributor proposes, maintainer merges | Two evidence kinds, named approver, review date |
-| Methodology change | Maintainer | Version bump plus a `seed-scores` before/after table |
+| Pattern additions | Any contributor proposes, maintainer merges | `CONTRIBUTING.md` §5, passes CI |
+| Registry additions | Any contributor proposes, maintainer merges | `CONTRIBUTING.md` §6 |
+| Methodology or verdict change | Maintainer | `CONTRIBUTING.md` §4: a version bump and measured before-and-after numbers |
 | Governance change | Maintainer | Public PR, never a silent edit |
 
 There is a single maintainer today. That is a weakness. The mitigation is Apache-2.0: if the project stalls or is captured, the dictionary, registry and engine can be taken and continued by anyone.

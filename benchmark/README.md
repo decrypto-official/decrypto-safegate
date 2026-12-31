@@ -35,6 +35,6 @@ Set before the new logic was scored. Lower is better.
 ## What this does not show
 
 - **Newness does most of the work.** Nine of the eleven high-risk calls rest on the pool being under 30 days old and holding under $500,000. The other two failed a test sale. The base rate supports the rule: [one study](https://arxiv.org/abs/2201.07220) labelled 26,957 of 27,588 Uniswap tokens as scams. But a scam that waits a month, or starts with more money, gets "Be careful", as SAFEREUM and CP3R did.
-- **It is loud about good coins too.** Rugs die within days and the other coins were scored at 30 days, so `npm run benchmark` also scores the others on day 2. Eight of 25 are then called high risk, SPX and Mog among them. The cost is 38, against 160 for the old reading.
+- **It is loud about good coins too.** Rugs die within days and the other coins were scored at 30 days, so `npm run benchmark` also scores the others two days after their pool first held $100,000. Eight of 25 are then called high risk, SPX and Mog among them. The cost is 38, against 160 for the old reading.
 - **Solana is not in it.** No free service answers for past Solana state. The Solana rules use the same thresholds and are checked on a handful of tokens by hand.
 - **38 coins is few**, and well-known survivors are not a random sample. Treat the numbers as "clearly better than before", not as an accuracy rate.
