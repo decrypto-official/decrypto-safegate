@@ -25,7 +25,7 @@ What it prints for USDC on Solana, on 2026-12-31, after the token's name:
 ```
 VERDICT       No major red flags
   ok Its main pool holds $2.5 million.
-  ok It has traded for 4 years.
+  ok It has traded for at least 4 years.
   ok We found nobody who can create, freeze, block or tax it, beyond what is
      expected for this token.
    ? We could not read how concentrated the holders are.

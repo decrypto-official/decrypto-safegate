@@ -59,7 +59,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -123,7 +124,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -182,7 +184,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -246,7 +249,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -305,7 +309,8 @@
     "sellWorks": true,
     "roundTripLossPct": 10.3,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -364,7 +369,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -423,7 +429,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -482,7 +489,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -550,7 +558,8 @@
     "sellWorks": false,
     "roundTripLossPct": 100,
     "sellFailure": "TransferHelper: TRANSFER_FROM_FAILED",
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -614,7 +623,8 @@
     "sellWorks": false,
     "roundTripLossPct": 100,
     "sellFailure": "TransferHelper: TRANSFER_FROM_FAILED",
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -686,7 +696,8 @@
     "sellWorks": true,
     "roundTripLossPct": 8.4,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -745,7 +756,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -809,7 +821,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -868,7 +881,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -925,7 +939,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -984,7 +999,8 @@
     "sellWorks": true,
     "roundTripLossPct": 12.2,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -1041,7 +1057,8 @@
     "sellWorks": true,
     "roundTripLossPct": 4.5,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -1100,7 +1117,8 @@
     "sellWorks": true,
     "roundTripLossPct": 4.5,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -1157,7 +1175,8 @@
     "sellWorks": true,
     "roundTripLossPct": 4.5,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -1216,7 +1235,8 @@
     "sellWorks": true,
     "roundTripLossPct": 4.5,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -1273,7 +1293,8 @@
     "sellWorks": true,
     "roundTripLossPct": 4.5,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -1332,7 +1353,8 @@
     "sellWorks": true,
     "roundTripLossPct": 4.5,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -1389,7 +1411,8 @@
     "sellWorks": true,
     "roundTripLossPct": 4.4,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -1453,7 +1476,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -1515,7 +1539,8 @@
     "sellWorks": true,
     "roundTripLossPct": 2,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -1574,7 +1599,8 @@
     "sellWorks": true,
     "roundTripLossPct": 2,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -1631,7 +1657,8 @@
     "sellWorks": true,
     "roundTripLossPct": 2,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -1690,7 +1717,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -1747,7 +1775,8 @@
     "sellWorks": true,
     "roundTripLossPct": 2,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -1806,7 +1835,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -1863,7 +1893,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -1922,7 +1953,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -1979,7 +2011,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -2043,7 +2076,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -2105,7 +2139,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -2173,7 +2208,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -2239,7 +2275,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -2298,7 +2335,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -2355,7 +2393,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -2414,7 +2453,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -2471,7 +2511,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -2530,7 +2571,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -2587,7 +2629,8 @@
     "sellWorks": null,
     "roundTripLossPct": null,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -2659,7 +2702,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -2729,7 +2773,8 @@
     "sellWorks": null,
     "roundTripLossPct": null,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -2788,7 +2833,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -2845,7 +2891,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -2909,7 +2956,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -2971,7 +3019,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -3039,7 +3088,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -3105,7 +3155,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -3177,7 +3228,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -3247,7 +3299,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -3306,7 +3359,8 @@
     "sellWorks": true,
     "roundTripLossPct": 2,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -3363,7 +3417,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -3422,7 +3477,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -3479,7 +3535,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -3543,7 +3600,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -3605,7 +3663,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -3664,7 +3723,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -3721,7 +3781,8 @@
     "sellWorks": true,
     "roundTripLossPct": 2,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  },
@@ -3780,7 +3841,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   },
   "early": {
@@ -3837,7 +3899,8 @@
     "sellWorks": true,
     "roundTripLossPct": 0.6,
     "sellFailure": null,
-    "topHoldersPct": null
+    "topHoldersPct": null,
+    "poolHasHook": false
    }
   }
  }

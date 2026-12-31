@@ -7,7 +7,7 @@
 | | Rug pulls (13) | Faded hype (10) | Lasted (15) | Cost |
 |---|---|---|---|---|
 | Old reading (0.3.0) | **13 looked fine** | 9 looked fine, 1 caution | 12 looked fine, 3 caution | 160 |
-| New verdict (0.4.0) | 11 high risk, 2 caution, **0 looked fine** | 10 caution | 14 caution, 1 low | 20 |
+| New verdict (0.4.0, unchanged in 0.5.0) | 11 high risk, 2 caution, **0 looked fine** | 10 caution | 14 caution, 1 low | 20 |
 
 On the 14 held-out coins alone: 60 before, 8 after. They were scored once, after every rule and threshold was fixed.
 

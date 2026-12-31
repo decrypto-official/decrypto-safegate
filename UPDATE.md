@@ -1,8 +1,32 @@
 # Update log
 
-Newest first: what changed, which scores moved, what was not done. Rules for entries are in [CONTRIBUTING.md](CONTRIBUTING.md) §2. The methodology's own version, currently 0.4.1, is explained in [METHODOLOGY.md](METHODOLOGY.md).
+Newest first: what changed, which scores moved, what was not done. Rules for entries are in [CONTRIBUTING.md](CONTRIBUTING.md) §2. The methodology's own version, currently 0.5.0, is explained in [METHODOLOGY.md](METHODOLOGY.md).
 
 Entries before 0.8.0 were condensed on 2026-12-31. The [full original text](https://github.com/decrypto-official/decrypto-safegate/blob/ae2e9b5aec1e9d4ab825c40b32daa63e89d2bcfd/UPDATE.md) stays in git.
+
+---
+
+## 0.10.0, 2026-12-31. Methodology 0.5.0
+
+We called some tokens empty whose money was in a Uniswap v4 pool, which we did not read.
+
+- **Uniswap v4 is read**, pools with hooks included. On 16 real pools our size is 0.90 to 1.00 of DexScreener's, counted the same way.
+- **The test sale runs in the main pool, whatever it trades against.** It used to need WETH. A failure in what may be a side pool no longer counts against the token: stETH failed there and read "High risk".
+- **The test sale is harder to cheat.** On v4 it copies a real sale step by step, and it comes from a new address each time. Ten ways to cheat are kept as live tests.
+- **A token whose largest pool we cannot read** is judged on DexScreener's size for it, and is never better than "Not enough data". When DexScreener does not answer, neither is any other token on Ethereum. Before an established token is called empty, we ask whether a price site lists a larger pool that we could not value.
+- **A pool that runs extra code** able to change fees or stop trades is "Be careful".
+- **pump.fun launch curves are read** on Solana, so a token minutes old gets an answer.
+
+| 218 tokens traded on 2026-12-31 | 0.9.1 | 0.10.0 |
+|---|---|---|
+| Not enough data | 91 | 22 |
+| High risk | 75 | 133 |
+| Be careful | 37 | 49 |
+| No major red flags | 14 | 13 |
+
+From "Not enough data", 66 brand-new or empty tokens became "High risk" and 9 "Be careful". From "High risk", 6 became "Be careful" and 2 "Not enough data". Three "Be careful" and one "No major red flags" became "Not enough data", because their largest pool is one we cannot read. One address was refused both times. Every token, and the 16 pool sizes, are in `docs/samples/verdict-218-2026-12.json`. The benchmark is unchanged at 20 on 38 coins: none of its blocks is recent enough for v4.
+
+**Not done:** Curve, Balancer and pools against other coins are not read. No benchmark covers v4 or Solana.
 
 ---
 

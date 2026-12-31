@@ -183,7 +183,7 @@ export interface AxisResult {
  */
 export interface MarketFacts {
   /** Where the figures came from. Only `onchain` is our own reading. */
-  sources: Array<'onchain' | 'dexscreener' | 'rugcheck'>;
+  sources: Array<'onchain' | 'dexscreener' | 'geckoterminal' | 'rugcheck'>;
   /** Block the reading was made at. Null when it was made at the latest block. */
   block: number | null;
   /** Null: could not be looked up. False: looked, and there is no pool where we look. */
@@ -191,6 +191,20 @@ export interface MarketFacts {
   pool: string | null;
   /** Twice the quote side of the deepest pool, in US dollars. The token's own side is worth what the token is. */
   liquidityUsd: number | null;
+  /**
+   * Size of the largest pool DexScreener lists that we could not read. Zero when
+   * there is none. Null when it was not asked or did not answer. Theirs, not ours.
+   */
+  largestUnreadPoolUsd?: number | null;
+  /**
+   * Only looked up when the pools we can value are nearly empty. True: a price site
+   * lists a larger one that we could not value. Null: we could not find out.
+   */
+  unvaluedPool?: boolean | null;
+  /** Looked up with `unvaluedPool`: days since any pool was first listed, whatever it holds. */
+  firstListedDays?: number | null;
+  /** Code attached to the main pool can change or stop a trade. Uniswap v4 only. */
+  poolHasHook?: boolean;
   /** Share of a Uniswap v2 pool's shares that are burned or in a known locker. Null elsewhere. */
   liquiditySecuredPct: number | null;
   /** Share of total supply sitting in that pool. Above 100 means supply exists that the token does not admit to. */

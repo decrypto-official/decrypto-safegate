@@ -14,10 +14,13 @@ Who the team are and what they intend, who really holds a key, private agreement
 
 - **A patient or well-funded scam.** On the [benchmark](benchmark/README.md), 11 of 13 rug pulls were called high risk just before they happened. The two called only "Be careful" had the most money in them.
 - **Good coins that are new.** The same rule that catches rugs also flagged 8 of 25 coins that were not rugs, two days after their pool first held $100,000.
-- **Pools we do not look at.** On Ethereum only Uniswap v2 and v3, paired with WETH, USDC, USDT or DAI. A token whose money is elsewhere reads "Not enough data", or wrongly "High risk" when it has a nearly empty pool where we do look. Uniswap v4 and Curve are the common cases.
-- **The test sale happens in the same block as the purchase.** A token that makes buyers wait before selling fails it, although it may be sellable later. So does one that rounds its balances, such as stETH.
+- **Pools we do not look at.** On Ethereum we read Uniswap v2, v3 and v4. A token whose money is mostly elsewhere, on Curve for example, reads "Not enough data". So does one in a v4 pool that was opened in an unusual way, because its settings cannot be looked up. This depends on a price site listing that pool against a coin we know. If none does, we take a smaller pool for the main one: rETH's largest is on Curve against osETH, and we judge it on one of $128,000.
+- **A v4 token that taxes transfers** fails the test sale, as it does in Uniswap's own router, although a special contract could sell it.
+- **A token can behave for the test.** It can let small, first or same-block sales through, or sales by a contract, and block yours. A sale that works in our test is good evidence, not proof.
+- **Hooks.** Code attached to a Uniswap v4 pool can change fees or stop trades. We say when it is there, and do not read it.
+- **The test sale happens in the same block as the purchase.** A token that makes buyers wait before selling fails it, although it may be sellable later.
 - **Lockers.** A locked pool counts as secured, without reading when the lock ends.
-- **On Solana, other people's data.** DexScreener and RugCheck supply the trading facts and nothing cross-checks them. No sale is simulated.
+- **On Solana, other people's data.** DexScreener and RugCheck supply the trading facts, except on pump.fun's launch curve, and nothing cross-checks them. No sale is simulated.
 
 ## 4. Holder concentration is not our own reading
 

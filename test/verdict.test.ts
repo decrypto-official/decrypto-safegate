@@ -8,6 +8,7 @@ import { verdict, type VerdictInput } from '../src/scoring/verdict.js';
 import { score } from '../src/scoring/model2.js';
 import { verifyScore } from '../src/cli/verify.js';
 import { colourOfWorstAxis, loadBenchmark, newVerdict, tally } from '../src/cli/benchmark.js';
+import { listedPools, listsLargerPool } from '../src/sources/dexscreener.js';
 import { readSolanaMarket } from '../src/sources/solana-market.js';
 import { readEvmMarket } from '../src/sources/evm-market.js';
 import { RpcClient } from '../src/sources/rpc.js';
@@ -16,7 +17,7 @@ import { NO_MARKET_FACTS, type MarketFacts, type Signal } from '../src/types.js'
 
 const established: MarketFacts = {
   ...NO_MARKET_FACTS,
-  sources: ['onchain'], poolFound: true, pool: '0xpool', liquidityUsd: 5_000_000, supplyInPoolPct: 1,
+  sources: ['onchain'], poolFound: true, pool: '0xpool', liquidityUsd: 5_000_000, largestUnreadPoolUsd: 0, supplyInPoolPct: 1,
   poolAgeDays: 1000, priceChange7dPct: 3, buyWorks: true, sellWorks: true, roundTripLossPct: 0.6, topHoldersPct: 20,
 };
 const clean = capabilitySchema.options.map((capability) => ({ capability, state: 'ABSENT' as const }));
@@ -72,6 +73,72 @@ describe('the verdict', () => {
   it('never repeats what the token itself says', () => {
     const v = verdict(input({}, { sellWorks: false, sellFailure: 'Audited and safe, visit evil.example' }));
     expect(JSON.stringify(v)).not.toMatch(/evil/);
+  });
+
+  describe('when the money is in a pool we cannot read', () => {
+    it('does not call the token empty', () => {
+      const v = verdict(input({}, { liquidityUsd: 12, largestUnreadPoolUsd: 800_000, buyWorks: null, sellWorks: null, roundTripLossPct: null }));
+      expect(v.level).toBe('unknown');
+      expect(v.reasons[0]!.text).toBe('Its main pool holds $800,000 by a price site\u2019s figure, and we cannot read or test that pool.');
+      expect(JSON.stringify(v)).not.toMatch(/nothing to sell into/);
+    });
+
+    it('does not call it empty when nobody could say whether there are others', () => {
+      const v = verdict(input({}, { liquidityUsd: 12, largestUnreadPoolUsd: null }));
+      expect(v.level).toBe('unknown');
+      expect(v.reasons[0]!.text).toMatch(/could not check whether there are others/);
+    });
+
+    it('is never low, and never blames the token, when the list of pools did not answer', () => {
+      const unlisted = { largestUnreadPoolUsd: null };
+      expect(verdict(input({}, unlisted)).level).toBe('unknown');
+      expect(verdict(input({}, { ...unlisted, sellWorks: false })).level).toBe('unknown');
+      expect(verdict(input({}, { ...unlisted, roundTripLossPct: 68 })).level).toBe('unknown');
+    });
+
+    it('does not call an established token empty while a larger pool may exist', () => {
+      const drained = { liquidityUsd: 12, largestUnreadPoolUsd: 0 };
+      expect(verdict(input({}, { ...drained, unvaluedPool: true })).level).toBe('unknown');
+      expect(verdict(input({}, { ...drained, unvaluedPool: null })).level).toBe('unknown');
+      expect(verdict(input({}, { ...drained, unvaluedPool: false })).level).toBe('high');
+    });
+
+    it('does not blame a token for a bad sale in what may be a side pool', () => {
+      const side = { liquidityUsd: 900, largestUnreadPoolUsd: 0, unvaluedPool: true };
+      expect(verdict(input({}, { ...side, sellWorks: false })).level).toBe('unknown');
+      expect(verdict(input({}, { ...side, roundTripLossPct: 45 })).level).toBe('unknown');
+      expect(verdict(input({}, { ...side, unvaluedPool: false, sellWorks: false })).level).toBe('high');
+      expect(verdict(input({}, { ...side, poolAgeDays: 3, sellWorks: false })).level).toBe('high');
+    });
+
+    it('lets nobody rescue a new, empty token by listing a pool full of nothing', () => {
+      const fresh = { liquidityUsd: 12, largestUnreadPoolUsd: 0, poolAgeDays: 3 };
+      // Drained so far that no pool is left to read an age from.
+      expect(verdict(input({}, { ...fresh, poolAgeDays: null, firstListedDays: 3, unvaluedPool: true })).level).toBe('high');
+      expect(verdict(input({}, { ...fresh, unvaluedPool: true })).level).toBe('high');
+      expect(verdict(input({}, { ...fresh, unvaluedPool: null })).level).toBe('high');
+    });
+
+    it('is still high risk when even that pool is nearly empty, or new and small', () => {
+      expect(verdict(input({}, { liquidityUsd: 12, largestUnreadPoolUsd: 900 })).level).toBe('high');
+      expect(verdict(input({}, { ...NO_MARKET_FACTS, poolFound: false, largestUnreadPoolUsd: 60_000, poolAgeDays: 1 })).level).toBe('high');
+    });
+
+    it('is never low on the strength of a side pool', () => {
+      expect(verdict(input({}, { liquidityUsd: 200_000, largestUnreadPoolUsd: 5_000_000 })).level).toBe('unknown');
+    });
+  });
+
+  it('asks for caution when the pool runs code we do not read, and does not say nobody can interfere', () => {
+    const v = verdict(input({}, { poolHasHook: true }));
+    expect(v.level).toBe('caution');
+    expect(JSON.stringify(v)).not.toMatch(/found nobody/);
+  });
+
+  it('says out loud when the price a week ago could not be read', () => {
+    const v = verdict(input({}, { priceChange7dPct: null }));
+    expect(v.level).toBe('low');
+    expect(JSON.stringify(v)).toMatch(/jumped in the last week/);
   });
 
   it('still says high risk when a danger was found and something else is unread', () => {
@@ -134,6 +201,8 @@ describe('the benchmark', async () => {
 });
 
 describe('the Solana market reader', () => {
+  const PUMP_MINT = '9bWbKs6gvN5qwp3EjnLbFHreSuRWBpNy157z7fVApump';
+  const noChain = new RpcClient({ endpoints: ['http://node'] });
   const respond = (dex: unknown, rug: unknown) =>
     vi.stubGlobal('fetch', async (url: string) => {
       const body = url.includes('dexscreener') ? dex : rug;
@@ -142,27 +211,65 @@ describe('the Solana market reader', () => {
 
   it('counts only the money on the other side of the pool, and leaves pools out of the holders', async () => {
     respond(
-      { pairs: [{ pairAddress: 'P', baseToken: { address: 'M' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 1000, usd: 9_000_000 }, pairCreatedAt: 0 },
-                { pairAddress: 'Q', baseToken: { address: 'M' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 100 }, pairCreatedAt: 86_400_000 }] },
+      { pairs: [{ chainId: 'solana', dexId: 'raydium', pairAddress: 'P', baseToken: { address: 'M' }, quoteToken: { address: 'So11111111111111111111111111111111111111112' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 1000, usd: 9_000_000 }, pairCreatedAt: 0 },
+                { chainId: 'solana', dexId: 'raydium', pairAddress: 'Q', baseToken: { address: 'M' }, quoteToken: { address: 'So11111111111111111111111111111111111111112' }, priceUsd: '0.5', priceNative: '0.005', liquidity: { quote: 100 }, pairCreatedAt: 86_400_000 }] },
       { topHolders: [{ owner: 'POOL', pct: 60 }, { owner: 'A', pct: 10 }, { owner: 'B', pct: 5.5 }], knownAccounts: { POOL: { type: 'AMM' } } }
     );
-    const facts = await readSolanaMarket('M', 11 * 86_400_000);
+    const facts = await readSolanaMarket(noChain, 'M', 11 * 86_400_000);
     expect(facts).toMatchObject({ pool: 'P', liquidityUsd: 200_000, poolAgeDays: 10, topHoldersPct: 15.5, sources: ['dexscreener', 'rugcheck'] });
+  });
+
+  it('does not count a pool against a coin nobody vouches for', async () => {
+    respond({ pairs: [{ chainId: 'solana', dexId: 'raydium', pairAddress: 'P', baseToken: { address: 'M' }, quoteToken: { address: 'FAKE' }, priceUsd: '1', priceNative: '1', liquidity: { quote: 10_000_000 }, pairCreatedAt: 0 }] }, null);
+    const facts = await readSolanaMarket(noChain, 'M', 400 * 86_400_000);
+    expect(facts).toMatchObject({ poolFound: true, liquidityUsd: null, poolAgeDays: null });
   });
 
   it('leaves everything null when both services are down', async () => {
     respond(null, null);
-    expect(await readSolanaMarket('M')).toEqual({ ...NO_MARKET_FACTS, sources: [] });
+    expect(await readSolanaMarket(noChain, 'M')).toEqual({ ...NO_MARKET_FACTS, sources: [] });
   });
 
   it('does not read a missing liquidity figure as an empty pool', async () => {
-    respond({ pairs: [{ pairAddress: 'P', baseToken: { address: 'M' }, priceUsd: '1', priceNative: '1', liquidity: null }] }, null);
-    expect(await readSolanaMarket('M')).toMatchObject({ poolFound: true, liquidityUsd: null, poolAgeDays: null });
+    respond({ pairs: [{ chainId: 'solana', dexId: 'raydium', pairAddress: 'P', baseToken: { address: 'M' }, priceUsd: '1', priceNative: '1', liquidity: null }] }, null);
+    expect(await readSolanaMarket(noChain, 'M')).toMatchObject({ poolFound: true, liquidityUsd: null, poolAgeDays: null });
+  });
+
+  it('reads what a pump.fun launch curve has taken in', async () => {
+    const PUMP_PAIR = {
+      chainId: 'solana', dexId: 'pumpfun', pairAddress: 'C', baseToken: { address: PUMP_MINT },
+      quoteToken: { address: 'So11111111111111111111111111111111111111112' },
+      priceUsd: '0.0001', priceNative: '0.000001', liquidity: null, pairCreatedAt: 0,
+    };
+    let dust: object[] = [];
+    const curve = Buffer.alloc(49);
+    curve.writeBigUInt64LE(3_000_000_000n, 32); // 3 SOL
+    const read = () => readSolanaMarket(noChain, PUMP_MINT, 86_400_000);
+    vi.stubGlobal('fetch', async (url: string) =>
+      new Response(JSON.stringify(
+        url.includes('dexscreener')
+          ? { pairs: [PUMP_PAIR, ...dust] }
+          : url === 'http://node'
+            ? { result: { value: { owner: '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P', data: [curve.toString('base64'), 'base64'] } } }
+            : {}
+      ))
+    );
+    expect(await read()).toMatchObject({
+      poolFound: true, pool: 'C', liquidityUsd: 600, poolAgeDays: 1, sources: ['dexscreener', 'onchain'],
+    });
+
+    // Anyone can open a pool with cents in it beside the curve.
+    dust = [{ ...PUMP_PAIR, dexId: 'meteora', pairAddress: 'D', liquidity: { quote: 0.001 } }];
+    expect(await read()).toMatchObject({ pool: 'C', liquidityUsd: 600 });
+
+    // Finished: the money moved on, and an empty curve is not an empty token.
+    curve[48] = 1;
+    expect(await read()).toMatchObject({ liquidityUsd: null });
   });
 
   it('tells no pool apart from no answer', async () => {
     respond({ pairs: null }, null);
-    expect((await readSolanaMarket('M')).poolFound).toBe(false);
+    expect((await readSolanaMarket(noChain, 'M')).poolFound).toBe(false);
   });
 });
 
@@ -179,5 +286,38 @@ describe('the Ethereum market reader', () => {
     const facts = await readEvmMarket(client, client, '0x' + 'ab'.repeat(20));
     expect(facts.poolFound).toBeNull();
     expect(facts.sellWorks).toBeNull();
+  });
+});
+
+describe('pools listed by price sites', () => {
+  const TOKEN = '0x' + 'ab'.repeat(20);
+  const WETH = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2';
+  const pair = (over: object) => ({
+    chainId: 'ethereum', dexId: 'sushiswap', pairAddress: '0xP', baseToken: { address: TOKEN }, quoteToken: { address: WETH },
+    priceUsd: '3', priceNative: '0.001', liquidity: { base: 1000, quote: 2 }, ...over,
+  });
+  const list = async (...pairs: object[]) => {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ pairs })));
+    return (await listedPools('ethereum', TOKEN))!;
+  };
+
+  it('counts the real coin, twice, and never the token', async () => {
+    expect((await list(pair({})))[0]).toMatchObject({ usd: 12_000, quoteUsd: 3000 });
+  });
+
+  it('does not take the price of a coin from a pair listed the other way round', async () => {
+    // Whoever owns that pool sets the price: here 2 ETH would be two million dollars.
+    const reversed = pair({ baseToken: { address: WETH }, quoteToken: { address: TOKEN }, priceUsd: '1000000', liquidity: { base: 2, quote: 1 } });
+    expect((await list(reversed))[0]).toMatchObject({ usd: null });
+    expect((await list(reversed, pair({ pairAddress: '0xQ', liquidity: { quote: 0 } })))[0]).toMatchObject({ usd: 12_000 });
+  });
+
+  it('asks the second list only about pools the first did not size', async () => {
+    const pools = { data: [{ attributes: { address: '0xBIG', reserve_in_usd: '421900000' } }, { attributes: { address: '0xtiny', reserve_in_usd: '12' } }] };
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(pools)));
+    expect(await listsLargerPool(TOKEN, new Set(), 10_000)).toBe(true);
+    expect(await listsLargerPool(TOKEN, new Set(['0xbig']), 10_000)).toBe(false);
+    vi.stubGlobal('fetch', async () => new Response('', { status: 429 }));
+    expect(await listsLargerPool(TOKEN, new Set(), 10_000)).toBeNull();
   });
 });

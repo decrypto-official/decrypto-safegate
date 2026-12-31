@@ -138,7 +138,7 @@ export async function analyse(chain: Chain, address: string, options: AnalyseOpt
         `${address} is ${what}, not a token mint, so there is nothing to score.`);
     }
 
-    const marketRead = readSolanaMarket(address);
+    const marketRead = readSolanaMarket(client, address);
 
     // The metadata account is where name, symbol, URI and their update
     // authority live. A failed read stays UNKNOWN; a missing account is a
