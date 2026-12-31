@@ -58,6 +58,7 @@ const PRIVILEGED_FUNCTIONS: PrivilegedFunction[] = [
 
   // Supply.
   { signature: 'mint(address,uint256)', capability: 'mint-authority', implies: 'new supply can be created' },
+  { signature: 'confirmPrint(bytes32)', capability: 'mint-authority', implies: 'new supply can be created' },
   { signature: 'setMinter(address)', capability: 'mint-authority', implies: 'the minting authority can be reassigned' },
   { signature: 'addMinter(address)', capability: 'mint-authority', implies: 'additional minters can be appointed' },
   { signature: 'mint(uint256)', capability: 'mint-authority', implies: 'new supply can be created' },

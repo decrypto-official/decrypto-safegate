@@ -404,7 +404,7 @@ describe('the gap scan follows a proxy to its implementation', () => {
   it('declares it on the patterns that read the code itself, and on nothing else', async () => {
     const patterns = await loadPatterns();
     const pointing = patterns.filter((p) => p.method.pointsTo === 'implementation').map((p) => p.id).sort();
-    expect(pointing).toEqual(['proxy-eip1967', 'proxy-implementation-getter', 'proxy-zeppelinos']);
+    expect(pointing).toEqual(['proxy-eip1967', 'proxy-erc20impl', 'proxy-implementation-getter', 'proxy-zeppelinos']);
   });
 });
 
@@ -602,8 +602,8 @@ describe('the scorer', () => {
     expect(result.limitations.some((l) => /two thirds/.test(l))).toBe(false);
   });
 
-  it('carries methodology 0.5.0', () => {
-    expect(score({ ...input, signals: [] }).methodologyVersion).toBe('0.5.0');
+  it('carries methodology 0.5.1', () => {
+    expect(score({ ...input, signals: [] }).methodologyVersion).toBe('0.5.1');
   });
 });
 

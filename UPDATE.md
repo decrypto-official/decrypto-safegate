@@ -1,6 +1,6 @@
 # Update log
 
-Newest first: what changed, which scores moved, what was not done. Rules for entries are in [CONTRIBUTING.md](CONTRIBUTING.md) §2. The methodology's own version, currently 0.5.0, is explained in [METHODOLOGY.md](METHODOLOGY.md).
+Newest first: what changed, which scores moved, what was not done. Rules for entries are in [CONTRIBUTING.md](CONTRIBUTING.md) §2. The methodology's own version, currently 0.5.1, is explained in [METHODOLOGY.md](METHODOLOGY.md).
 
 Entries before 0.8.0 were condensed on 2026-12-31. The [full original text](https://github.com/decrypto-official/decrypto-safegate/blob/ae2e9b5aec1e9d4ab825c40b32daa63e89d2bcfd/UPDATE.md) stays in git.
 

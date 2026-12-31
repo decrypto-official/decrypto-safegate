@@ -1,6 +1,6 @@
 # Methodology
 
-**Version 0.5.0.** Every score names the version it was computed under. This document exists so that a stranger can recompute any Safegate result by hand, disagree with it precisely, and be right.
+**Version 0.5.1.** Every score names the version it was computed under. This document exists so that a stranger can recompute any Safegate result by hand, disagree with it precisely, and be right.
 
 A report has two layers. The **verdict** (§2) answers "should I worry?" with reasons. The **three axes** (§3 to §7) underneath it measure what the token's code allows. Neither predicts anything, and nothing in either means safe.
 
@@ -43,7 +43,7 @@ One level, and every reason for it. `src/scoring/verdict.ts` is the whole rule s
 
 **Age** is that of the oldest pool that holds at least $1,000 now, among our four largest and those DexScreener lists. The main pool counts whatever it holds. Trading in a pool we cannot value is not seen, so the real age can be higher, and the sentence says "at least" or "only".
 
-When we cannot tell whether a larger pool exists, or know that one does, a bad test sale makes the level `unknown` and not `high`. A side pool can fail for reasons of its own.
+When we cannot tell whether a larger pool exists, or know that one does, a bad test sale makes the level `unknown` and not `high`. A side pool can fail for reasons of its own. For a token under 30 days old it stays `high`.
 
 **The test trade** runs inside one read-only `eth_call`. The node is asked to imagine our code at an empty address, buy 0.01 ETH or $30 of the token in its main pool, and sell it again. Nothing is sent. The code is `src/sources/trade-probe.sol` for pools against WETH, and `src/sources/unlock-probe.sol` for the rest. On v4 it copies a real sale: through the address of Uniswap's router, for a stranger who asks for the trade and holds the tokens, swapping first and paying second. It fails if anyone is left owing the exchange. A sale that works for us today can still be blocked for you tomorrow.
 
@@ -107,7 +107,7 @@ All seven capabilities are applicable to every token on every chain. Below 60% c
 
 ## 7. Functions no pattern reads: `dictionaryGaps` and `gapScan`
 
-A contract can have a privileged function we do not know how to read. On Ethereum we list every function in its bytecode and compare them with a table of privileged ones. When the code is somewhere else we follow it: through the EIP-1967 and zeppelinos slots, a beacon, an `implementation()` function, or the address written into a minimal clone. If none of the code we end up with has a token's own functions, the scan counts as failed, because we scanned a forwarder and not the token. On Solana we compare the mint's extension list. What no pattern accounts for is published as `dictionaryGaps`.
+A contract can have a privileged function we do not know how to read. On Ethereum we list every function in its bytecode and compare them with a table of privileged ones. When the code is somewhere else we follow it: through the EIP-1967 and zeppelinos slots, a beacon, an `implementation()` or `erc20Impl()` function, or the address written into a minimal clone. A contract counts as a clone only when its code can do nothing but forward to that one address. If none of the code we end up with has `transfer`, `balanceOf` and `totalSupply`, the scan counts as failed, because we scanned a forwarder and not the token. On Solana we compare the mint's extension list. What no pattern accounts for is published as `dictionaryGaps`.
 
 **This is reported and never scored** on the axes: knowing a function exists is not knowing who may use it. It does ask for caution in the verdict.
 
@@ -141,6 +141,7 @@ So do the verdict's trading facts on Ethereum: pools, burned or locked shares, a
 
 What moved in each is in [UPDATE.md](UPDATE.md). How to change this document is in [CONTRIBUTING.md](CONTRIBUTING.md) §4.
 
+- **0.5.1** (2026-12-31). A bad test sale is not held against a token whose larger pool we could not value.
 - **0.5.0** (2026-12-31). The verdict judges the largest pool, wherever it is, and reads Uniswap v4.
 - **0.4.1** (2026-12-28). Verdict sentences reworded. No rule changed.
 - **0.4.0** (2026-12-28). The verdict.

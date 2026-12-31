@@ -67,7 +67,7 @@ A pattern says where to look for one power on one contract shape. It makes no ju
 - `presenceIndicatedBy`: `call-success` when the function existing is the finding, `extension-present` for a Token-2022 extension, `non-empty-value` when the returned value decides. A number read that way counts 0 as nothing.
 - `nonEmptyMeans: capability-absent` is for a flag that says the power was switched off. Only with `non-empty-value`.
 - `callArgs` only for a view function that needs a dummy argument, and only with `call-success`.
-- `pointsTo: implementation` only on a storage slot that holds the address of the code that runs. A beacon slot holds the beacon, so it must not.
+- `pointsTo: implementation` only when the address read, from a storage slot or a call, is that of the code that runs. A beacon slot holds the beacon, so it must not.
 - Write it from the chain and public code. Copying from a commercial scanner is a legal problem, in a project whose value is being trustworthy.
 
 ## 6. Adding a registry entry

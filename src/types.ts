@@ -197,8 +197,8 @@ export interface MarketFacts {
    */
   largestUnreadPoolUsd?: number | null;
   /**
-   * Only looked up when the pools we can value are nearly empty. True: a price site
-   * lists a larger one that we could not value. Null: we could not find out.
+   * True: a price site lists a pool larger than any we can value, against a coin we do
+   * not know. Null: ours are nearly empty, and we could not find out.
    */
   unvaluedPool?: boolean | null;
   /** Looked up with `unvaluedPool`: days since any pool was first listed, whatever it holds. */

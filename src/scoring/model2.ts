@@ -15,7 +15,7 @@ import { verdict } from './verdict.js';
 import type { Axis, AxisResult, Disagreement, DictionaryGap, GapScanStatus, MarketFacts, Score, Signal, UnverifiedReference, Chain } from '../types.js';
 import { CAPABILITY_WEIGHT } from '../signals/normalise.js';
 
-export const METHODOLOGY_VERSION = '0.5.0';
+export const METHODOLOGY_VERSION = '0.5.1';
 
 /** Always present, regardless of the token. These are the honest bounds of the method. */
 export const STANDING_LIMITATIONS = [
