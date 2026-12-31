@@ -103,8 +103,18 @@ describe('the verdict', () => {
       expect(verdict(input({}, { ...drained, unvaluedPool: false })).level).toBe('high');
     });
 
+    it('does not blame a token for a bad sale in what may be a side pool', () => {
+      const side = { liquidityUsd: 900, largestUnreadPoolUsd: 0, unvaluedPool: true };
+      expect(verdict(input({}, { ...side, sellWorks: false })).level).toBe('unknown');
+      expect(verdict(input({}, { ...side, roundTripLossPct: 45 })).level).toBe('unknown');
+      expect(verdict(input({}, { ...side, unvaluedPool: false, sellWorks: false })).level).toBe('high');
+      expect(verdict(input({}, { ...side, poolAgeDays: 3, sellWorks: false })).level).toBe('high');
+    });
+
     it('lets nobody rescue a new, empty token by listing a pool full of nothing', () => {
       const fresh = { liquidityUsd: 12, largestUnreadPoolUsd: 0, poolAgeDays: 3 };
+      // Drained so far that no pool is left to read an age from.
+      expect(verdict(input({}, { ...fresh, poolAgeDays: null, firstListedDays: 3, unvaluedPool: true })).level).toBe('high');
       expect(verdict(input({}, { ...fresh, unvaluedPool: true })).level).toBe('high');
       expect(verdict(input({}, { ...fresh, unvaluedPool: null })).level).toBe('high');
     });

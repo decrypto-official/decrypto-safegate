@@ -151,6 +151,11 @@ export async function listsLargerPool(token: string, known: ReadonlySet<string>,
 
 /** Days since the oldest listed pool with real money in it. Anyone can open an empty one early. */
 export function ageOf(listed: ListedPool[], now: number = Date.now()): number | null {
-  const created = listed.filter((p) => (p.usd ?? 0) >= 1000 && p.createdAt).map((p) => p.createdAt as number);
+  return firstListed(listed.filter((p) => (p.usd ?? 0) >= 1000), now);
+}
+
+/** Days since the oldest listed pool, whatever it holds. The token has not traded for longer. */
+export function firstListed(listed: ListedPool[], now: number = Date.now()): number | null {
+  const created = listed.filter((p) => p.createdAt).map((p) => p.createdAt as number);
   return created.length === 0 ? null : Math.round((now - Math.min(...created)) / 8_640_000) / 10;
 }

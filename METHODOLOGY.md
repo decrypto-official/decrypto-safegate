@@ -37,15 +37,15 @@ One level, and every reason for it. `src/scoring/verdict.ts` is the whole rule s
 
 **The main pool** is the one with the most money. On Ethereum we read Uniswap v2, v3 and v4 pools against ETH, WETH, USDC, USDT and DAI. DexScreener lists the rest, with a size, so that a token whose money is elsewhere is not called empty. A size counts only when the other coin is ETH, SOL, or one of the large stablecoins and wrapped coins named in `src/sources/dexscreener.ts`: anyone can pair a token with millions of a coin they made up. A pool against any other coin has no figure we trust. When the largest pool is one we cannot read, its size can still make the level `high`, but never better than `unknown`.
 
-**Before we call a token empty** we ask whether DexScreener, or GeckoTerminal on Ethereum, lists a pool of $10,000 or more that we could not value. If one does, the level is `unknown`, unless the token is under 30 days old: listing a pool full of nothing is free. GeckoTerminal often refuses to answer. Then a token older than 180 days is `unknown` too, and a younger one is `high`.
+**Before we call a token empty** we ask whether DexScreener, or GeckoTerminal on Ethereum, lists a pool of $10,000 or more that we could not value. If one does, the level is `unknown`, unless the token is under 30 days old, or was first listed less than 30 days ago: listing a pool full of nothing is free. GeckoTerminal often refuses to answer. Then a token older than 180 days is `unknown` too, and a younger one is `high`.
 
 **The pool figure counts only the other side**, doubled. A token's own side is priced by the token, so a dead coin can show millions of dollars of itself. On Uniswap v4 every pool shares one contract, so there is no balance to look up. There we ask what the pool would pay out for selling into it until the price has fallen a hundredfold.
 
 **Age** is that of the oldest pool that holds at least $1,000 now, among our four largest and those DexScreener lists. The main pool counts whatever it holds. Trading in a pool we cannot value is not seen, so the real age can be higher, and the sentence says "at least" or "only".
 
-If DexScreener does not answer, a bad test sale makes the level `unknown` and not `high`, because it may have run in a side pool.
+When we cannot tell whether a larger pool exists, or know that one does, a bad test sale makes the level `unknown` and not `high`. A side pool can fail for reasons of its own.
 
-**The test trade** runs inside one read-only `eth_call`. The node is asked to imagine our code at an empty address, buy 0.01 ETH or $30 of the token in its main pool, and sell it again. Nothing is sent. The code is `src/sources/trade-probe.sol` for pools against WETH, and `src/sources/unlock-probe.sol` for the rest. On v4 it copies a real sale: from the address of Uniswap's router, with the tokens held by someone else, swapping first and paying second. It fails if anyone is left owing the exchange. A sale that works for us today can still be blocked for you tomorrow.
+**The test trade** runs inside one read-only `eth_call`. The node is asked to imagine our code at an empty address, buy 0.01 ETH or $30 of the token in its main pool, and sell it again. Nothing is sent. The code is `src/sources/trade-probe.sol` for pools against WETH, and `src/sources/unlock-probe.sol` for the rest. On v4 it copies a real sale: through the address of Uniswap's router, for a stranger who asks for the trade and holds the tokens, swapping first and paying second. It fails if anyone is left owing the exchange. A sale that works for us today can still be blocked for you tomorrow.
 
 `metadata-mutability` is left out of the verdict, because every Solana token in the registry has it.
 
